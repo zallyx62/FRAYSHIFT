@@ -39,6 +39,17 @@ Do not assign either RIXE licence by directory name alone. The following remain 
 
 A file being stored in a RIXE directory does not prove that it is original, authored by the owner, or rights-cleared.
 
+### Other project and repository files — licence scope still to classify
+
+The following tracked files are **not expressly assigned** to either RIXE licence by the path lists above:
+
+- `fps.uproject` and `Config/**` (project descriptor and Unreal configuration);
+- `.github/**` (workflow and Dependabot configuration);
+- `.gitattributes` and `.gitignore` (repository configuration);
+- `ASSET_PROVENANCE_MANIFEST.json` (generated asset-inventory metadata).
+
+Some configuration entries may be original RIXE changes, while others may originate from Unreal defaults, templates or third-party tooling. Do not infer ownership or apply PolyForm/CC BY-NC to these files by directory or repository location alone. Classify their origin and rights before declaring a licence; this is a scope gap, not a conclusion that no rights exist.
+
 ## 4. Epic Games and Unreal Engine
 
 Official terms to check at the time of each release:
