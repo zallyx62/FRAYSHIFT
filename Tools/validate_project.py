@@ -216,6 +216,12 @@ def main() -> None:
     input_ini = (ROOT / "Config/DefaultInput.ini").read_text(encoding="utf-8")
     require("bEnableMouseSmoothing=False" in input_ini, "DefaultInput.ini: mouse smoothing must remain disabled")
 
+    editor_user_ini = (ROOT / "Config/DefaultEditorPerProjectUserSettings.ini").read_text(encoding="utf-8")
+    require(
+        "bAutoStartServer=False" in editor_user_ini,
+        "DefaultEditorPerProjectUserSettings.ini: shared MCP server auto-start must remain disabled",
+    )
+
     metadata = load_json(TOOLS / "weapons_meta.json")
     require(isinstance(metadata, dict) and metadata, "weapons_meta.json must contain weapon metadata")
     for name, data in metadata.items():
