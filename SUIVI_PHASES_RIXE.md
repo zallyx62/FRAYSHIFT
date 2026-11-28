@@ -8,7 +8,7 @@ Ce document enregistre l'avancement réellement démontré et les preuves associ
 
 ## 1. État de référence GitHub — audit du 29 novembre 2026 (snapshot live)
 
-**Vérifié le 29 novembre 2026**, après la fusion de la PR #67 (correction documentaire des cibles de shaders) :
+**Vérifié le 29 novembre 2026**, immédiatement après la fusion de la PR #67 et avant la création de la présente PR #68. Les valeurs ci-dessous sont le snapshot exact à cet instant (base `main` : `f8a7a1305e7573be34fb5287a27bd10ae742a92c`) :
 
 | Élément | État vérifié |
 |---|---|
