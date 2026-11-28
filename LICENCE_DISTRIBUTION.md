@@ -20,8 +20,9 @@ L'EULA Unreal actuelle (consultée le 28 novembre 2026) :
 
 - Définit les « Examples » comme le code, les illustrations et les autres contenus situés dans les dossiers Samples et Templates de l'installation (§1).
 - Autorise la distribution des Examples, y compris modifiés, en code source ou objet à tout tiers (§5(b)).
-- Interdit de combiner, distribuer ou utiliser la technologie sous licence avec du code/contenu sous une licence qui imposerait directement ou indirectement d'autres termes à tout ou partie de cette technologie (§6(c)).
-- Cite GPL, LGPL (sauf simple liaison dynamique de bibliothèque partagée) et CC BY-SA comme exemples de licences non compatibles. Elle ne nomme ni PolyForm Noncommercial ni CC BY-NC 4.0 ; cette absence n'est pas une approbation expresse.
+- La section 6(c) interdit d'utiliser, de combiner ou de distribuer la Licensed Technology avec du code/contenu dont la licence imposerait directement ou indirectement d'autres termes à tout ou partie de cette technologie. Elle ne dit pas que tout contenu non commercial est automatiquement incompatible.
+- Les exemples cités sont GPL, LGPL (sauf simple liaison dynamique de bibliothèque partagée) et CC BY-SA. Elle ne nomme ni PolyForm Noncommercial ni CC BY-NC 4.0 : cette absence n'est ni une approbation expresse ni une interdiction nominative.
+- Point important pour Fab : l'EULA §1 exclut explicitement les assets téléchargés depuis une marketplace opérée par Epic, Fab compris, de la définition de Licensed Technology. Ils relèvent de la licence de contenu affichée sur la fiche. Pour les ressources gratuites Standard ou CC BY, conserver cette licence distincte et ne jamais appliquer PolyForm/CC BY-NC à l'asset Fab.
 - Pour un produit distribué incorporant la Licensed Technology, impose que celle-ci soit en code objet et fasse partie intégrante/inséparable du produit (§4). Les conditions de l'EULA imposent également certaines clauses à l'accord utilisateur final et aux crédits.
 
 Le README indique que le projet provient du modèle « First Person / Arena Shooter ». Il faut encore prouver, pour les fichiers réellement présents, qu'ils proviennent bien de la distribution Samples/Templates d'Unreal 5.8 et sont des « Examples » au sens de l'EULA. Ne pas étendre automatiquement cette autorisation aux assets Starter Content, Fab, Learn, Quixel, plugins ou packs externes.
