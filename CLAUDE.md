@@ -58,6 +58,7 @@ Follow the autonomy, budget, security and licensing rules in specification secti
 - Do not submit PolyForm- or CC BY-NC-covered RIXE content to Fab without written Epic permission and a separate legal review.
 - Do not merge external contributions into an official or commercial release until a separate signed contributor agreement has been reviewed and grants the owner the required commercial rights. A pull request is not an assignment.
 - The official game must preserve content/cosmetic parity: same official catalogue and access rules for all players; no paid-exclusive or platform-exclusive skins. Local graphics presets may adapt rendering only.
+- Treat the Unreal MCP server as a local editor control surface, not a network service: keep shared auto-start disabled, keep the listener on loopback, and do not add untrusted origins or expose its port remotely.
 - Protect credentials and private data; back up affected data before risky operations and verify recovery. Stop if impact or rollback is unclear.
 
 Autonomy applies only inside the approved scope.
