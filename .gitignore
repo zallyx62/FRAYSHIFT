@@ -23,6 +23,11 @@ Plugins/*/Intermediate/
 Thumbs.db
 .DS_Store
 
+# Fab Standard source assets are kept local; do not publish raw source files.
+/FabPrivate/
+/Content/FabPrivate/
+ASSET_PROVENANCE_COMPARISON.json
+
 # Python — caches et environnements locaux
 __pycache__/
 *.py[cod]
