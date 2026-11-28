@@ -3,6 +3,8 @@
 **Statut : BLOQUANT POUR LA DISTRIBUTION D'UNE BUILD PUBLIQUE OU COMMERCIALE.**  
 Le dépôt source est actuellement public. Le présent registre ne constitue ni une validation juridique ni une autorisation d'Epic.
 
+**Limite importante :** le statut `BLOCKED_PENDING_VERIFICATION` des 539 assets Unreal est une règle de suivi, pas un contrôle d'accès. Tant que ces fichiers restent versionnés dans ce dépôt public, ils sont accessibles au clonage et au téléchargement ; la CI ne bloque pas cette exposition. Leur présence publique n'établit pas à elle seule une violation, mais elle ne doit pas être confondue avec une interdiction technique de redistribution. Aucun asset ni historique Git n'est supprimé ou réécrit dans le cadre de cet audit.
+
 ## Architecture de licences retenue
 
 - **Logiciel et code source RIXE originaux : PolyForm Noncommercial 1.0.0**, dans le périmètre strict de `THIRD_PARTY_NOTICES.md` et du fichier `LICENSE`.

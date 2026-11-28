@@ -24,6 +24,12 @@ Le dépôt contient **539 fichiers Unreal binaires** (`.uasset` / `.umap`) dans 
 - Les chemins RIXE sont des indices de classement, pas une preuve d'auteur ou de titularité.
 - Les external actors/objects ne peuvent pas être correctement classés sans analyser leurs références et leur map dans Unreal.
 
+## Exposition du dépôt public — limite du statut « bloqué »
+
+Le dépôt GitHub est public et ces 539 fichiers binaires restent présents dans son arbre Git. La valeur `BLOCKED_PENDING_VERIFICATION` du manifeste est un **statut de contrôle documentaire/CI uniquement** : elle n'empêche ni l'accès au dépôt, ni le clonage, ni le téléchargement des fichiers ou de leur historique. La validation CI vérifie que le statut de contrôle reste prudent ; elle ne met pas les assets à l'abri.
+
+En conséquence, il ne faut pas décrire ces 539 fichiers comme techniquement privés ou inaccessibles. Leur exposition publique actuelle n'est pas, à elle seule, une conclusion juridique sur leur licéité, mais elle signifie que le risque d'accès/redistribution existe déjà tant que les droits ne sont pas établis. Cet audit ne modifie pas la visibilité du dépôt et ne supprime ni ne réécrit aucun binaire. Une décision distincte devra être prise sur l'exposition publique de chaque catégorie si sa provenance ne peut pas être justifiée.
+
 ## Décision de licence et de redistribution
 
 Tous les éléments du manifeste portent actuellement :
