@@ -1,67 +1,124 @@
-# RIXE — audit de provenance des assets Unreal
+# RIXE — audit de provenance et comparaison des assets Unreal
 
-**Date de l'inventaire : 28 novembre 2026**  
-**Branche source observée :** `main` (arbre Git utilisé pour construire `ASSET_PROVENANCE_MANIFEST.json`)  
-**Statut juridique : BLOQUANT — aucune clearance globale des assets n'est établie par cet inventaire.**
+**Inventaire :** arbre Git de main au 28 novembre 2026  
+**Moteur du projet :** Unreal Engine 5.8  
+**Statut :** inventaire exhaustif des chemins binaires ; provenance exacte à confirmer par comparaison à un projet UE 5.8 vierge.
 
 ## Résultat quantifié
 
-Le dépôt contient **539 fichiers Unreal binaires** (`.uasset` / `.umap`) dans `Content/`. Le manifeste `ASSET_PROVENANCE_MANIFEST.json` recense chacun d'eux par chemin, taille et empreinte Git blob SHA-1.
+Le manifeste ASSET_PROVENANCE_MANIFEST.json contient les 539 paquets Unreal présents dans Content : 536 fichiers .uasset et 3 fichiers .umap, pour 167 184 780 octets (159,44 Mio). Chaque entrée conserve le chemin, la taille et l'empreinte Git blob SHA-1.
 
-| Classement provisoire par chemin | Fichiers | Signification |
+| Classement actuel du manifeste | Nombre | Taille approximative | Conclusion possible |
+|---|---:|---:|---|
+| EPIC_TEMPLATE_CANDIDATE_UNVERIFIED | 251 | 153,26 Mio | Forte correspondance de dossiers avec le modèle officiel First Person / Arena Shooter ; les binaires exacts ne sont pas encore comparés |
+| RIXE_CANDIDATE_UNVERIFIED | 75 | 5,20 Mio | Contenu placé dans Content/Rixe ; le chemin ne prouve pas l'auteur ni les droits |
+| MIXED_MAP_DATA_UNVERIFIED | 213 | 0,98 Mio | Paquets externalisés de deux cartes ; leurs références et leur origine doivent être examinées |
+| **Total** | **539** | **159,44 Mio** | Inventaire complet, clearance non attribuée |
+
+## 1. Recensement détaillé des 251 candidats au template Epic
+
+Les 251 paquets sont distribués ainsi :
+
+| Dossier dans Content | Fichiers | Correspondance avec la documentation Epic UE 5.8 |
 |---|---:|---|
-| Candidats au contenu du template Epic | 251 | Dossiers ressemblant au template ; l'origine Samples/Templates et le statut « Example » au sens de l'EULA restent à prouver |
-| Candidats RIXE | 75 | Chemins sous `Content/Rixe/` ; cela ne prouve ni l'auteur, ni la propriété, ni l'absence de dépendances tierces |
-| Données de maps mixtes | 213 | External Actors/Objects ; retrouver la map propriétaire, les références et la source |
-| Origine indéterminée | 0 | Aucun classement fiable à partir du chemin |
-| **Total** | **539** | Tous les fichiers restent non vérifiés |
+| Characters | 128 | Epic documente Characters/Mannequins pour le mesh, les matériaux, textures, animations et rigs du personnage à la première personne |
+| FirstPerson | 8 | Epic documente les Blueprints et le niveau de base du modèle First Person dans ce dossier |
+| LevelPrototyping | 29 | Epic indique que la géométrie des niveaux du modèle se trouve ici |
+| Variant_Shooter | 50 | Epic documente les Blueprints d'armes, animations, IA et interface de la variante Arena Shooter dans ce dossier |
+| Weapons | 27 | Epic documente ce dossier comme contenant les assets des différents types d'armes |
+| Input | 9 | Emplacement plausible pour les ressources d'entrée du template ; le guide UE 5.8 First Person consulté ne détaille pas ces neuf fichiers individuellement |
+| **Total** | **251** | Les cinq premières familles représentent 242 correspondances de dossiers explicitement documentées ; Input demeure à contrôler |
 
-## Ce qui a été vérifié
+Cette correspondance de structure est un indice sérieux, pas une preuve binaire. Les 242 fichiers situés dans les dossiers directement documentés sont de forts candidats au contenu fourni avec le template. La documentation ne donne toutefois pas leurs SHA-1 et ne certifie pas les fichiers précis présents dans ce dépôt.
 
-- Les chemins, tailles et empreintes des fichiers binaires sont issus de l'arbre Git de `main`.
-- Aucun fichier Unreal n'a été supprimé, déplacé ou modifié dans cet audit.
-- Les chemins de template sont des indices de classement, pas une preuve de provenance.
-- Les chemins RIXE sont des indices de classement, pas une preuve d'auteur ou de titularité.
-- Les external actors/objects ne peuvent pas être correctement classés sans analyser leurs références et leur map dans Unreal.
+## 2. Recensement des 213 external actors / objects
 
-## Exposition du dépôt public — limite du statut « bloqué »
+Les 213 fichiers sont regroupés sous les dossiers d'acteurs et objets externalisés :
 
-Le dépôt GitHub est public et ces 539 fichiers binaires restent présents dans son arbre Git. La valeur `BLOCKED_PENDING_VERIFICATION` du manifeste est un **statut de contrôle documentaire/CI uniquement** : elle n'empêche ni l'accès au dépôt, ni le clonage, ni le téléchargement des fichiers ou de leur historique. La validation CI vérifie que le statut de contrôle reste prudent ; elle ne met pas les assets à l'abri.
+| Chemin de carte | External Actors | External Objects | Total |
+|---|---:|---:|---:|
+| FirstPerson / Lvl_FirstPerson | 63 | 1 | 64 |
+| Variant_Shooter / Lvl_ArenaShooter | 139 | 10 | 149 |
+| **Total** | **202** | **11** | **213** |
 
-En conséquence, il ne faut pas décrire ces 539 fichiers comme techniquement privés ou inaccessibles. Leur exposition publique actuelle n'est pas, à elle seule, une conclusion juridique sur leur licéité, mais elle signifie que le risque d'accès/redistribution existe déjà tant que les droits ne sont pas établis. Cet audit ne modifie pas la visibilité du dépôt et ne supprime ni ne réécrit aucun binaire. Une décision distincte devra être prise sur l'exposition publique de chaque catégorie si sa provenance ne peut pas être justifiée.
+Ces chemins relient les paquets à deux cartes du projet. Ils ne donnent pas à eux seuls les droits de chaque mesh, matériau, texture, Blueprint ou référence utilisée par les acteurs.
 
-## Décision de licence et de redistribution
+**Point de contrôle à ne pas masquer :** la documentation Epic UE 5.8 consultée nomme la carte de la variante Arena Shooter Lvl_Shooter, tandis que le dépôt contient Lvl_ArenaShooter.umap et ses external actors. Cette différence peut provenir d'un renommage local de la carte, mais elle doit être vérifiée dans Unreal Editor. Elle empêche de traiter les 149 paquets de cette carte comme une preuve d'origine Epic sans examen supplémentaire.
 
-Tous les éléments du manifeste portent actuellement :
-- `license = UNASSIGNED_PENDING_VERIFICATION`
-- `redistribution = BLOCKED_PENDING_VERIFICATION`
-- `source_evidence = null`
-- `rights_holder = null`
+## 3. Recensement des 75 candidats RIXE
 
-C'est volontaire : il serait incorrect d'appliquer PolyForm ou CC BY-NC à un fichier simplement parce qu'il se trouve dans un dossier RIXE. Il serait également incorrect de supposer qu'un fichier venant d'un template peut être redistribué sans démontrer qu'il est un « Example » couvert par la clause pertinente de l'EULA.
+| Dossier Content/Rixe | Fichiers |
+|---|---:|
+| Blueprints | 6 |
+| Input | 10 |
+| Maps | 1 |
+| Materials | 6 |
+| Meshes | 1 |
+| UI | 8 |
+| Weapons | 43 |
+| **Total** | **75** |
 
-Les ressources acquises via Fab doivent être identifiées individuellement et rester sous le Fab EULA ainsi que la licence précise affichée sur la fiche ; les produits migrés de l'ancien UE Marketplace peuvent conserver leur licence historique. Le résumé Fab Standard permet l'intégration et la distribution commerciale d'un projet contenant l'asset, mais interdit sa redistribution comme ressource autonome ; le texte complet du Fab EULA prévaut. Les contenus acquis via Learn ou d'anciens canaux Quixel/Marketplace peuvent relever de l'Epic Content License Agreement ou des conditions en vigueur à la date d'acquisition. Ne pas appliquer automatiquement les règles d'un canal à un autre. Les contenus gratuits Megascans peuvent avoir des restrictions propres selon le programme et la date d'acquisition. Vérifier les conditions exactes de chaque élément.
+La famille Weapons contient 8 Blueprints, 17 matériaux et 18 meshes. Le chemin Content/Rixe rend ces fichiers candidats au contenu RIXE, mais il ne prouve pas à lui seul l'auteur, la titularité ni l'absence de dépendances Epic ou tierces. La carte Lvl_RixeRange.umap peut aussi intégrer des éléments d'autres sources.
 
-## Preuves nécessaires pour débloquer un fichier
+## 4. Ce qui est démontré à ce stade
 
-Pour chaque entrée du manifeste, renseigner et conserver :
-1. le nom exact de l'asset / pack et sa page fournisseur ou sa source dans l'installation UE 5.8 ;
-2. l'auteur / titulaire des droits et la date d'acquisition ou de création ;
-3. la licence et sa version, ainsi que la preuve d'achat ou de téléchargement lorsque pertinente ;
-4. les conditions de redistribution source, objet, modification et attribution ;
-5. les dépendances référencées par l'asset, y compris textures, sons, polices, plugins et autres packs ;
-6. la décision de licence RIXE éventuelle, uniquement si le titulaire possède réellement les droits nécessaires.
+- Les 539 chemins, tailles et empreintes Git sont enregistrés individuellement dans le manifeste.
+- Les 242 paquets des cinq familles de dossiers documentées par Epic ont une forte correspondance structurelle avec le template First Person / Arena Shooter d'Unreal 5.8.
+- Les 9 paquets Input sont un candidat plausible, mais leur correspondance exacte n'est pas établie par le guide First Person UE 5.8 utilisé.
+- Les 213 external actors / objects sont associés, par leur arborescence, aux cartes FirstPerson et Arena Shooter du dépôt ; les références internes ne sont pas analysées ici.
+- Les 75 paquets Content/Rixe sont isolés comme candidats au contenu propre du jeu, sans déclaration de propriété automatique.
 
-Un asset ne peut passer à `CLEARED` qu'après examen de ces preuves. Toute modification du binaire change son empreinte et oblige à réexaminer l'entrée. Le validateur CI compare les chemins, tailles et empreintes du manifeste afin qu'une nouvelle version ne récupère pas silencieusement l'ancienne clearance.
+Tous les 539 conservent actuellement :
+- source_evidence = null ;
+- rights_holder = null ;
+- license = UNASSIGNED_PENDING_VERIFICATION ;
+- redistribution = BLOCKED_PENDING_VERIFICATION.
 
-## Limites de cet audit
+La valeur BLOCKED_PENDING_VERIFICATION est un statut de suivi et non un verrou d'accès. Les 539 binaires restent présents dans le dépôt GitHub public et son historique. Ce rapport ne les a ni supprimés, ni déplacés, ni modifiés.
 
-Le connecteur GitHub permet de lire les chemins et métadonnées des blobs, mais pas de charger ces paquets binaires dans Unreal Engine ni d'inspecter leur graphe de dépendances. Cet audit n'est donc **pas** une validation juridique finale ni une analyse interne des paquets. Il établit l'inventaire exact et empêche qu'une provenance inconnue soit présentée comme vérifiée.
+## 5. Comparaison exacte avec un projet UE 5.8 vierge
 
-## Sources officielles à recontrôler avant chaque release
+Un outil a été ajouté : Tools/audit_template_provenance.py. Il compare le SHA-1 Git blob de chaque fichier du manifeste avec les fichiers d'un dossier Content de référence.
 
-- [Unreal Engine EULA](https://www.unrealengine.com/eula/unreal) — distingue Engine Code, Examples et Starter Content ; section 5(b) autorise la redistribution des Examples, mais il faut établir que chaque fichier relève réellement de cette définition.
-- [Epic Content License Agreement](https://www.unrealengine.com/eula/content) — notamment les sections sur le partage de projets, la distribution source du contenu, les licences non compatibles et les conditions propres aux contenus gratuits.
-- [Fab](https://www.fab.com/) — vérifier la licence affichée pour chaque produit acquis.
+Procédure à exécuter sur Windows avec l'installation Unreal 5.8 :
+1. Créer un nouveau projet depuis le modèle First Person avec la variante Arena Shooter dans la même installation UE 5.8 que celle utilisée pour RIXE.
+2. Ne copier aucun contenu depuis le projet RIXE et ne modifier ni ouvrir/sauvegarder les assets du projet de référence.
+3. Laisser Unreal terminer la création du projet, puis fermer l'éditeur.
+4. Depuis la racine du dépôt RIXE, lancer :
 
-**Conclusion :** l'inventaire est exhaustif pour les 539 paquets Unreal présents dans l'arbre Git observé. Leur provenance et leurs droits restent individuellement à établir ; aucun ne doit être considéré comme juridiquement autorisé à la redistribution sur la seule base de son chemin.
+   python Tools/audit_template_provenance.py --reference-content "C:\CHEMIN\ProjetVierge\Content"
+
+5. Le rapport local ASSET_PROVENANCE_COMPARISON.json classe chaque entrée selon sa comparaison :
+   - EXACT_PATH_AND_BINARY_MATCH : même chemin relatif et même SHA-1 Git blob ; preuve forte que les octets sont identiques au fichier de référence.
+   - EXACT_BINARY_MATCH_DIFFERENT_PATH : même contenu binaire retrouvé sous un autre chemin du projet de référence.
+   - SAME_PATH_DIFFERENT_BINARY : chemin présent, mais octets différents ; cela peut résulter d'une modification, d'une sauvegarde, d'une version ou d'une sérialisation différente.
+   - NO_MATCH_FOUND : aucun chemin identique ni binaire identique trouvé ; cela ne prouve pas une origine tierce.
+
+Le script ne change jamais le manifeste, la licence ou le statut de redistribution. Un résultat exact prouve une identité binaire avec le dossier de référence fourni ; il faut donc s'assurer que ce dossier provient bien d'un projet neuf et non modifié du template officiel UE 5.8.
+
+Les GUID et références des external actors / objects peuvent être propres au projet et rendre les comparaisons binaires négatives même si la carte vient du template. Pour ces 213 fichiers, compléter par une inspection dans Unreal Editor : ouvrir les deux cartes, utiliser le Reference Viewer et examiner les dépendances des acteurs externalisés. Ne jamais conclure « tiers » sur un simple échec de hash.
+
+## 6. Exposition du dépôt public
+
+Le dépôt GitHub est public. Le statut prudent du manifeste ne rend pas les binaires privés : ils sont clonables et téléchargeables. Ce point est distinct de leur licéité. La présente mise à jour n'altère pas les fichiers existants ni l'historique Git.
+
+## 7. Politique sur les modèles gratuits Fab
+
+Pour les nouveaux modèles gratuits Fab, appliquer la décision FAB_UNREAL_LICENSE_DECISION_2026-11-28.md :
+- accepter uniquement les fiches affichant Fab Standard ou CC BY ;
+- pour Fab Standard, garder les sources brutes hors du GitHub public et intégrer l'asset dans le projet selon les conditions ;
+- pour CC BY, conserver l'attribution, le lien et la version de licence ;
+- traiter séparément toute fiche migrée sous l'ancienne licence UE Marketplace.
+
+Aucun modèle Fab ne doit recevoir PolyForm Noncommercial ou CC BY-NC parce qu'il est intégré à RIXE.
+
+## Sources officielles utilisées
+
+- Unreal Engine EULA : https://www.unrealengine.com/eula/unreal
+- Unreal Engine 5.8 — First Person Template : https://dev.epicgames.com/documentation/en-us/unreal-engine/first-person-template-in-unreal-engine?application_version=5.8
+- Fab — Licences et tarification : https://dev.epicgames.com/documentation/fr-fr/fab/licenses-and-pricing-in-fab
+- Fab — Téléchargement de produits gratuits : https://dev.epicgames.com/documentation/en-us/fab/purchasing-and-downloading-assets-in-fab
+- Epic — Contenu gratuit distribué sur Fab : https://dev.epicgames.com/documentation/unreal-engine/free-epic-games-content-for-unreal-engine?lang=en-US
+- Epic Community Forum — réponse historique sur CC BY : https://forums.unrealengine.com/t/licensing-and-eula-of-engine/108354
+
+**Conclusion :** le manifeste recense exhaustivement les 539 paquets. Les chemins de 242 fichiers correspondent aux familles explicitement documentées par Epic UE 5.8 ; les 9 fichiers Input sont plausibles, les 213 external actors / objects sont liés par arborescence à deux cartes, et les 75 fichiers Content/Rixe sont des candidats au contenu RIXE. La preuve binaire n'est pas encore faite : elle sera obtenue ou infirmée fichier par fichier en exécutant le comparateur sur un projet UE 5.8 vierge.
