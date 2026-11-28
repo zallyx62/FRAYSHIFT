@@ -8,6 +8,7 @@ This file defines the agent workflow, not the product specification. Keep produc
 - `CAHIER_DES_CHARGES_RIXE.md`: generated aggregate mirror of `spec/`; do not edit it directly.
 - `UNREAL.md`: implementation and technical state actually observed in Unreal.
 - `DECISIONS_GAMEPLAY_2026-11-25.md`: approved gameplay decisions and provisional tuning values; read it whenever combat, scoring, sprint, ADS or respawn behaviour is involved.
+- `DECISIONS_SETTINGS_LICENSE_2026-11-28.md`: owner-approved settings and licensing decisions, including FOV, graphics presets, intended health policy, official content/cosmetic parity and licence scope; read it whenever these topics are involved. It records decisions, not proof of implementation.
 - `DECISIONS_SETTINGS_LICENSE_2026-11-28.md`: owner-approved licence and content-parity decisions.
 - `SUIVI_PHASES_RIXE.md`: verified progress, evidence, blockers and repository audit.
 - `LICENSE`, `LICENSE-ARTWORK.md`, `LICENCE_DISTRIBUTION.md` and `THIRD_PARTY_NOTICES.md`: authoritative software/artwork licence texts, scope, asset provenance and release blockers.
@@ -21,7 +22,7 @@ At each new session:
 
 1. Inspect the actual workspace: repository, branch, HEAD, `git status`, untracked/local changes, available tools and Unreal version. Never discard or overwrite work you do not understand.
 2. Fetch current remote state. Verify `main`, the task branch, open PRs, relevant CI runs and whether `jeu-unreal` matches `main`.
-3. Read this file and `SUIVI_PHASES_RIXE.md`. Consult `UNREAL.md`, `DECISIONS_GAMEPLAY_2026-11-25.md` and the licence register whenever relevant. The decision record resolves the Phase 2 gameplay questions it explicitly covers; do not ask the owner to decide them again unless a genuine conflict or new scope question exists.
+3. Read this file and `SUIVI_PHASES_RIXE.md`. Consult `UNREAL.md`, `DECISIONS_GAMEPLAY_2026-11-25.md`, `DECISIONS_SETTINGS_LICENSE_2026-11-28.md` and the licence register whenever relevant. The approved decision records resolve the questions they explicitly cover; do not ask the owner to decide them again unless a genuine conflict or new scope question exists. They do not prove that the corresponding Unreal settings or gameplay have been implemented.
 4. Search `spec/INDEX.md` for the task; read the complete relevant section files in `spec/`, their dependencies and acceptance criteria. These files are authoritative. Do not edit the generated `CAHIER_DES_CHARGES_RIXE.md` mirror directly. After editing spec files, run `python Tools/split_spec.py join` and `python Tools/split_spec.py check` before committing.
 5. Briefly report the verified handoff: phase, last code commit actually tested, changes since that evidence, blockers and next verifiable action.
 
