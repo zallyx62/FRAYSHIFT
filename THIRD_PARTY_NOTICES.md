@@ -91,6 +91,8 @@ The shared default in `Config/DefaultEditorPerProjectUserSettings.ini` sets `bAu
 
 The official RIXE release must provide the same base-game content and the same official cosmetic catalogue to all players. No paid-exclusive skin, paid cosmetic advantage, platform-exclusive catalogue, or region-exclusive official skin is permitted. Official cosmetics use the same availability and unlock rules for everyone. Local graphics presets may scale rendering for hardware performance, but must not withhold game content or create a competitive gameplay advantage. This is a product rule and does not change third-party asset licences or guarantee identical pixels across different hardware.
 
+The file-level inventory is maintained in `ASSET_PROVENANCE_MANIFEST.json`, with the human-readable status in `ASSET_PROVENANCE_AUDIT.md`. The manifest currently covers all 539 `.uasset` / `.umap` files in the audited Git tree. Every entry remains `UNASSIGNED_PENDING_VERIFICATION` and `BLOCKED_PENDING_VERIFICATION`; the CI checks coverage, file size and Git blob hash so changed/new assets cannot silently inherit a prior status.
+
 ## 9. Release evidence still required
 
 Before public release of a source snapshot or packaged game:
