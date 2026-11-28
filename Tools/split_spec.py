@@ -58,8 +58,11 @@ def split_text(text: str) -> list[tuple[str, str, str]]:
                 unnumbered += 1
                 prefix = f"000-{unnumbered}"
             name = f"{prefix}-{slugify(title_for_slug)}.md"
-        while name in used:  # duplicate section numbers stay distinct
-            name = name.replace(".md", "-b.md")
+        base_name = name
+        collision_index = 2
+        while name in used:
+            name = f"{base_name[:-3]}-{collision_index}.md"
+            collision_index += 1
         used.add(name)
         result.append((name, title, "".join(body)))
     return result
