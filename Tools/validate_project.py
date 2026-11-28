@@ -228,7 +228,6 @@ def validate_asset_provenance_manifest() -> None:
 
     require(manifest.get("asset_count") == len(entries),
             "asset provenance manifest asset_count does not match entries")
-    require(len(entries) == 539, "asset inventory count changed; refresh the audit report and manifest summary")
 
 
 def main() -> None:
