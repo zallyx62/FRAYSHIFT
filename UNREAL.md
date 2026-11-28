@@ -21,7 +21,7 @@ Base project: "First Person" template, "Arena Shooter" variant (Blueprint).
 
 ## Done in the editor
 
-- **Project:** name "RIXE", start map and game map = `Variant_Shooter/Lvl_ArenaShooter`, default game mode = `BP_ShooterGameMode`. The MCP server auto-starts with the editor only when the optional local MCP plugins are installed; this is developer tooling, not a game runtime service.
+- **Project:** name "RIXE", start map and game map = `Variant_Shooter/Lvl_ArenaShooter`, default game mode = `BP_ShooterGameMode`. The shared project default keeps the editor MCP server auto-start **off** (`Config/DefaultEditorPerProjectUserSettings.ini`). A developer may start it on demand with `ModelContextProtocol.StartServer` or explicitly opt in through **Edit > Editor Preferences > Agentic Workflows > Model Context Protocol**. The personal preference is stored under ignored `Saved/Config/<Platform>Editor/EditorPerProjectUserSettings.ini`, not shared with other contributors. Keep the listener on loopback: Epic documents the editor MCP service as unauthenticated and not intended for remote use ([Unreal MCP security and setup](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor)).
 - **"Twilight" art direction** (`Content/Rixe/Materials`):
   - `MI_Rixe_Wall`, `MI_Rixe_Floor`: dark concrete with a fine grid for walls and floors;
   - `MI_Rixe_Red`, `MI_Rixe_Blue`: team colours, applied automatically according to the side of the arena;
