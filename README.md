@@ -6,7 +6,7 @@ FPS d'arène par équipes, en cours de construction sous **Unreal Engine 5.8** (
 
 ## État
 
-Voir [UNREAL.md](UNREAL.md) pour le détail des modifications faites dans Unreal.
+Voir [UNREAL.md](UNREAL.md) pour le détail des modifications faites dans Unreal. L'état de la protection des branches et la configuration GitHub à activer sont décrits dans [GITHUB_BRANCH_PROTECTION.md](GITHUB_BRANCH_PROTECTION.md) ; les protections serveur ne sont pas encore actives.
 
 ## Reprendre le projet avec Claude
 
