@@ -15,7 +15,7 @@ const { clamp, lerp, smooth, hex, m4, PI, TAU } = E;
 const rnd = (a = 1, b) => b == null ? Math.random() * a : a + Math.random() * (b - a);
 const rid = n => { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < n; i++) s += c[Math.random() * c.length | 0]; return s; };
 const num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? v : d;
-const cleanText = (t, n = 200) => String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f-\u009f​-‏ -‮⁠-⁯﻿]/g, '').slice(0, n);
+const cleanText = (t, n = 200) => String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').slice(0, n);
 const INFRAME = !!(window.claude && window.claude.use);
 const QS = new URLSearchParams(location.search);
 const isFr = /^fr/i.test(navigator.language || 'fr');
