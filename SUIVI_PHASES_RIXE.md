@@ -6,6 +6,26 @@
 
 Ce document enregistre l'avancement réellement démontré et les preuves associées. Il ne remplace ni le cahier des charges, ni les consignes de travail de `CLAUDE.md`, ni le journal d'implémentation Unreal, ni le registre spécialisé des licences.
 
+## 1. État de référence GitHub — audit du 28 novembre 2026 (snapshot live)
+
+**Vérifié le 28 novembre 2026 à 20:32 UTC**, après le commit `2c93b39bd1dbee0bfc9cd62f9e6b38c5026e6db4` :
+
+| Élément | État vérifié |
+|---|---|
+| Branche canonique `main` | `2c93b39bd1dbee0bfc9cd62f9e6b38c5026e6db4` |
+| Branche miroir `jeu-unreal` | SHA identique à `main` |
+| Branches distantes listées par l'API | 51 |
+| Pull requests ouvertes | 0 |
+| Protection de `main` et `jeu-unreal` | Non active : `protected=false` |
+| Rulesets de dépôt retournés par l'API | Aucun |
+| Validation GitHub Actions de `main` | Réussie — [exécution 46186935557](https://github.com/zallyx62/fps-/actions/runs/46186935557) |
+| Synchronisation de `jeu-unreal` | Réussie — [exécution 46186935670](https://github.com/zallyx62/fps-/actions/runs/46186935670) |
+| Validation GitHub Actions de `jeu-unreal` | Réussie — [exécution 46186948938](https://github.com/zallyx62/fps-/actions/runs/46186948938) |
+
+Les 51 branches comprennent des branches historiques de documentation, maintenance et travaux de phase. Elles sont conservées : leur présence ne prouve pas qu'elles contiennent du travail encore nécessaire ou inutile, et aucune branche n'a été supprimée pendant cet audit. Les workflows verts attestent uniquement les contrôles statiques et tests d'outils définis dans `.github/workflows/validate.yml` ; ils ne compilent pas Unreal, ne valident pas les Blueprints et ne démontrent ni le réseau ni une build Windows récente.
+
+**Limite administrative :** les protections serveur restent désactivées. L'intégration GitHub disponible dans cette session ne fournit pas d'action d'écriture pour les rulesets/protections ; ce point reste donc une opération de paramètres GitHub, non corrigible par un commit de fichiers.
+
 ## 1. État de référence GitHub — audit du 24 novembre 2026
 
 > **Historical snapshot, superseded.** Historical state verified on 25 November 2026: `main` = `jeu-unreal` = `19c4ab5` (merge of PR #31), then PR #32 (M5 + L8) merged as `40270b4`. Superseded by the live snapshot below; always re-read GitHub before relying on branch counts.
