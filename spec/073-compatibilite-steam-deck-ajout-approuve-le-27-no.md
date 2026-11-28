@@ -18,7 +18,7 @@ RIXE doit être jouable confortablement sur Steam Deck. Cette compatibilité ne 
 - Profil d'interface « Steam Deck » sélectionné automatiquement lorsqu'il est détecté, avec possibilité de le changer.
 
 ### 73.4 Performances et autonomie
-- Ajouter un préréglage graphique « Steam Deck » aux préréglages de la section 30.
+- Ne pas créer un septième préréglage prédéfini : conserver les six préréglages et le mode Personnalisé de la section 30. Proposer un profil de réglages recommandé « Steam Deck » enregistrable parmi les profils personnalisés nommés, modifiable par le joueur et sélectionnable automatiquement à la détection du matériel si celui-ci le souhaite.
 - Proposer un plafond d'images par seconde et un mode économie de batterie. Ces réglages ne modifient pas la simulation compétitive.
 - Mesurer images par seconde, stabilité, température et autonomie sur matériel réel, et publier les résultats sans les surévaluer.
 
