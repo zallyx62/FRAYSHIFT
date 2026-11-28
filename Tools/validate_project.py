@@ -230,7 +230,30 @@ def validate_asset_provenance_manifest() -> None:
             "asset provenance manifest asset_count does not match entries")
 
 
+def validate_spec_splitter_collisions() -> None:
+    """Regression-test repeated section headings without touching the working tree."""
+    from split_spec import split_text
+
+    source = (
+        "# Preamble\\n"
+        "## 1. Repeated heading\\n"
+        "first body\\n"
+        "## 1. Repeated heading\\n"
+        "second body\\n"
+        "## 1. Repeated heading\\n"
+        "third body\\n"
+        "## 1. Repeated heading\\n"
+        "fourth body\\n"
+    )
+    parts = split_text(source)
+    names = [name for name, _, _ in parts]
+    require(len(names) == len(set(names)), "spec splitter generated duplicate filenames")
+    require("".join(body for _, _, body in parts) == source,
+            "spec splitter collision handling changed the source text")
+
+
 def main() -> None:
+    validate_spec_splitter_collisions()
     validate_asset_provenance_manifest()
     validate_spec_structure()
     project = load_json(ROOT / "fps.uproject")
