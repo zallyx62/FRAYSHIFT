@@ -170,7 +170,68 @@ def validate_spec_structure() -> None:
             require(re.search(r"\S\.-\s+[A-ZÀ-ÖØ-öø-ÿ]", line) is None,
                     f"malformed joined Markdown bullets in {path.relative_to(ROOT)}:{line_number}")
 
+def validate_asset_provenance_manifest() -> None:
+    """Require every committed Unreal package to have a hash-pinned rights/provenance record."""
+    manifest_path = ROOT / "ASSET_PROVENANCE_MANIFEST.json"
+    manifest = load_json(manifest_path)
+    require(manifest.get("schema_version") == 1, "asset provenance manifest schema_version must be 1")
+    entries = manifest.get("assets")
+    require(isinstance(entries, list), "asset provenance manifest assets must be a list")
+    recorded = {}
+    for entry in entries:
+        require(isinstance(entry, dict), "asset provenance manifest contains a non-object entry")
+        path_text = entry.get("path")
+        require(isinstance(path_text, str) and path_text, "asset manifest entry has no path")
+        require(path_text not in recorded, f"duplicate asset manifest path: {path_text}")
+        recorded[path_text] = entry
+
+    actual_paths = {
+        path.relative_to(ROOT).as_posix()
+        for path in (ROOT / "Content").rglob("*")
+        if path.is_file() and path.suffix.lower() in {".uasset", ".umap"}
+    }
+    require(set(recorded) == actual_paths,
+            f"asset manifest coverage mismatch: {len(actual_paths - set(recorded))} unlisted, "
+            f"{len(set(recorded) - actual_paths)} missing from Content")
+
+    for path_text, entry in recorded.items():
+        path = ROOT / path_text
+        require(path.is_file(), f"asset manifest path does not exist: {path_text}")
+        require(entry.get("bytes") == path.stat().st_size, f"asset manifest size changed: {path_text}")
+        require(entry.get("source_classification") in {
+            "RIXE_CANDIDATE_UNVERIFIED",
+            "EPIC_TEMPLATE_CANDIDATE_UNVERIFIED",
+            "MIXED_MAP_DATA_UNVERIFIED",
+            "UNDETERMINED",
+        }, f"invalid provenance classification: {path_text}")
+        require(entry.get("license") == "UNASSIGNED_PENDING_VERIFICATION",
+                f"unverified asset must not be assigned a RIXE licence: {path_text}")
+        require(entry.get("redistribution") == "BLOCKED_PENDING_VERIFICATION",
+                f"unverified asset must remain blocked from redistribution: {path_text}")
+        require(entry.get("source_evidence") is None or isinstance(entry.get("source_evidence"), str),
+                f"invalid source evidence field: {path_text}")
+        require(entry.get("rights_holder") is None or isinstance(entry.get("rights_holder"), str),
+                f"invalid rights holder field: {path_text}")
+
+        # GitHub stores ordinary binary blobs by Git object SHA-1. Compare the checked-out
+        # bytes to the recorded blob so an asset replacement cannot silently inherit clearance.
+        try:
+            result = subprocess.run(
+                ["git", "hash-object", "--", path_text],
+                cwd=ROOT, check=False, capture_output=True, text=True, timeout=30,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise SystemExit(f"FAILED: cannot hash asset ({path_text}): {exc}") from exc
+        require(result.returncode == 0, f"git hash-object failed for {path_text}: {result.stderr[-500:]}")
+        require(result.stdout.strip() == entry.get("git_blob_sha"),
+                f"asset content changed; provenance evidence must be re-reviewed: {path_text}")
+
+    require(manifest.get("asset_count") == len(entries),
+            "asset provenance manifest asset_count does not match entries")
+
+
 def main() -> None:
+    validate_asset_provenance_manifest()
     validate_spec_structure()
     project = load_json(ROOT / "fps.uproject")
     require(project.get("EngineAssociation") == "5.8", "fps.uproject must target Unreal Engine 5.8")
