@@ -40,6 +40,10 @@ L'accord Marketplace d'Epic définit une « Prohibited License » qui inclut des
 
 Les chemins proposés dans `THIRD_PARTY_NOTICES.md` sont des périmètres candidats, pas une preuve que chaque fichier est détenu ou librement redistribuable.
 
+## Inventaire fichier par fichier — état au 28 novembre 2026
+
+Le dépôt contient 539 fichiers `.uasset` / `.umap` dans l'arbre Git audité : 251 candidats au template Epic, 75 candidats RIXE et 213 données de maps externalisées. Ces catégories sont fondées sur les chemins, pas sur l'inspection interne des paquets. Le manifeste `ASSET_PROVENANCE_MANIFEST.json` conserve le chemin, la taille et l'empreinte Git de chaque fichier ; `ASSET_PROVENANCE_AUDIT.md` décrit la méthode et les preuves requises. À ce jour, les 539 entrées restent sans licence RIXE attribuée et bloquées pour redistribution tant que leur provenance, leurs titulaires et leurs conditions ne sont pas prouvés. La CI vérifie que le manifeste couvre tous les paquets binaires et qu'aucun contenu n'a changé sans réexamen.
+
 ## Règles de distribution à appliquer
 
 1. **Dépôt source :** PolyForm pour le code RIXE d'origine, CC BY-NC pour l'art et la documentation RIXE d'origine ; chaque fichier doit être classé et droits vérifiés. Les contenus Epic/tiers restent sous leurs licences propres.

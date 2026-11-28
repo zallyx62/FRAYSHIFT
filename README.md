@@ -6,7 +6,7 @@ FPS d'arène par équipes, en cours de construction sous **Unreal Engine 5.8** (
 
 ## État
 
-Voir [UNREAL.md](UNREAL.md) pour le détail des modifications faites dans Unreal.
+Voir [UNREAL.md](UNREAL.md) pour le détail des modifications faites dans Unreal. L'état de la protection des branches et la configuration GitHub à activer sont décrits dans [GITHUB_BRANCH_PROTECTION.md](GITHUB_BRANCH_PROTECTION.md) ; les protections serveur ne sont pas encore actives.
 
 ## Reprendre le projet avec Claude
 
@@ -54,7 +54,7 @@ basculant (Menu > Commandes).
 
 Le code source et les outils logiciels originaux de RIXE sont mis à disposition en **source disponible** sous [PolyForm Noncommercial 1.0.0](LICENSE). Les créations artistiques et la documentation originales (modèles 3D, textures, skins, sons, musiques, animations, illustrations, documents) relèvent de [CC BY-NC 4.0](LICENSE-ARTWORK.md). Chaque licence ne couvre que les éléments originaux et vérifiés listés dans [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Les usages, modifications et redistributions non commerciaux sont autorisés sous leurs conditions ; **aucun droit commercial n'est accordé aux utilisateurs**. Le titulaire peut accorder séparément une licence commerciale écrite pour les droits qu'il détient réellement. Ces licences ne sont pas de l'open source au sens de l'OSI.
 
-Les licences RIXE ne couvrent jamais Unreal Engine, les éléments Epic, les plugins ou les autres contenus tiers : ceux-ci restent sous leurs licences propres. La redistribution des exemples officiels Unreal n'est permise que si leur provenance depuis les dossiers Samples/Templates de l'installation et leur statut d'« Examples » au sens de l'EULA sont confirmés. Les contenus Fab/Marketplace, Learn et Quixel nécessitent un contrôle distinct. Voir [LICENCE_DISTRIBUTION.md](LICENCE_DISTRIBUTION.md). Aucun contenu placé sous PolyForm Noncommercial ou CC BY-NC 4.0 ne doit être soumis à Fab sans autorisation écrite d'Epic et revue juridique.
+Les licences RIXE ne couvrent jamais Unreal Engine, les éléments Epic, les plugins ou les autres contenus tiers : ceux-ci restent sous leurs licences propres. Voir aussi l'[inventaire de provenance des assets](ASSET_PROVENANCE_AUDIT.md) et le [manifeste fichier par fichier](ASSET_PROVENANCE_MANIFEST.json) : tant que les preuves ne sont pas réunies, les 539 paquets Unreal recensés restent bloqués pour redistribution. La redistribution des exemples officiels Unreal n'est permise que si leur provenance depuis les dossiers Samples/Templates de l'installation et leur statut d'« Examples » au sens de l'EULA sont confirmés. Les contenus Fab/Marketplace, Learn et Quixel nécessitent un contrôle distinct. Voir [LICENCE_DISTRIBUTION.md](LICENCE_DISTRIBUTION.md). Aucun contenu placé sous PolyForm Noncommercial ou CC BY-NC 4.0 ne doit être soumis à Fab sans autorisation écrite d'Epic et revue juridique.
 
 **Parité du contenu :** le jeu officiel doit proposer à tous les joueurs le même contenu de base et le même catalogue de skins/cosmétiques, sans skin payant exclusif, avantage payant ou catalogue différent selon la plateforme ou la région. Les cosmétiques officiels suivent les mêmes règles de disponibilité et de déblocage pour tous. Les réglages graphiques locaux peuvent adapter le rendu aux performances de chaque machine ; ils ne doivent pas retirer de contenu, modifier le gameplay ou procurer un avantage compétitif. Cela ne promet pas un rendu pixel pour pixel identique sur des matériels différents.
 
