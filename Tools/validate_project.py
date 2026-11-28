@@ -140,7 +140,7 @@ def validate_spec_structure() -> None:
             in_fence = not in_fence
             continue
         if not in_fence:
-            match = re.match(r"^## (\\d+)\\.\\s", line)
+            match = re.match(r"^## (\d+)\.\s", line)
             if match:
                 section_numbers.append(int(match.group(1)))
     require(section_numbers, "the aggregate specification has no numbered sections")
@@ -153,7 +153,7 @@ def validate_spec_structure() -> None:
         if path.name == "INDEX.md":
             continue
         for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
-            require(re.search(r"\\S\\.-\\s+[A-ZÀ-ÖØ-öø-ÿ]", line) is None,
+            require(re.search(r"\S\.-\s+[A-ZÀ-ÖØ-öø-ÿ]", line) is None,
                     f"malformed joined Markdown bullets in {path.relative_to(ROOT)}:{line_number}")
 
 def main() -> None:
