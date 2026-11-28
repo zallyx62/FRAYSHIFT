@@ -9,7 +9,6 @@ This file defines the agent workflow, not the product specification. Keep produc
 - `UNREAL.md`: implementation and technical state actually observed in Unreal.
 - `DECISIONS_GAMEPLAY_2026-11-25.md`: approved gameplay decisions and provisional tuning values; read it whenever combat, scoring, sprint, ADS or respawn behaviour is involved.
 - `DECISIONS_SETTINGS_LICENSE_2026-11-28.md`: owner-approved settings and licensing decisions, including FOV, graphics presets, intended health policy, official content/cosmetic parity and licence scope; read it whenever these topics are involved. It records decisions, not proof of implementation.
-- `DECISIONS_SETTINGS_LICENSE_2026-11-28.md`: owner-approved licence and content-parity decisions.
 - `SUIVI_PHASES_RIXE.md`: verified progress, evidence, blockers and repository audit.
 - `LICENSE`, `LICENSE-ARTWORK.md`, `LICENCE_DISTRIBUTION.md` and `THIRD_PARTY_NOTICES.md`: authoritative software/artwork licence texts, scope, asset provenance and release blockers.
 - This file: session workflow, change control, safety and working conventions.
