@@ -1,30 +1,32 @@
 # RIXE — Suivi vérifiable des phases
 
-**Dernière mise à jour :** 28 novembre 2026  
+**Dernière mise à jour :** 29 novembre 2026  
 **Dépôt :** `zallyx62/fps-`  
 **Référence fonctionnelle :** dernière version approuvée de `CAHIER_DES_CHARGES_RIXE.md`.
 
 Ce document enregistre l'avancement réellement démontré et les preuves associées. Il ne remplace ni le cahier des charges, ni les consignes de travail de `CLAUDE.md`, ni le journal d'implémentation Unreal, ni le registre spécialisé des licences.
 
-## 1. État de référence GitHub — audit du 28 novembre 2026 (snapshot live)
+## 1. État de référence GitHub — audit du 29 novembre 2026 (snapshot pré-PR #68)
 
-**Vérifié le 28 novembre 2026 à 20:32 UTC**, après le commit `2c93b39bd1dbee0bfc9cd62f9e6b38c5026e6db4` :
+**Vérifié le 29 novembre 2026**, immédiatement après la fusion de la PR #67 et avant la création de la présente PR #68. Les valeurs ci-dessous sont le snapshot exact à cet instant (base `main` : `f8a7a1305e7573be34fb5287a27bd10ae742a92c`) :
 
 | Élément | État vérifié |
 |---|---|
-| Branche canonique `main` | `2c93b39bd1dbee0bfc9cd62f9e6b38c5026e6db4` |
+| Branche canonique `main` | `f8a7a1305e7573be34fb5287a27bd10ae742a92c` |
 | Branche miroir `jeu-unreal` | SHA identique à `main` |
-| Branches distantes listées par l'API | 51 |
+| Branches distantes listées par l'API | 58 |
 | Pull requests ouvertes | 0 |
 | Protection de `main` et `jeu-unreal` | Non active : `protected=false` |
 | Rulesets de dépôt retournés par l'API | Aucun |
-| Validation GitHub Actions de `main` | Réussie — [exécution 46186935557](https://github.com/zallyx62/fps-/actions/runs/46186935557) |
-| Synchronisation de `jeu-unreal` | Réussie — [exécution 46186935670](https://github.com/zallyx62/fps-/actions/runs/46186935670) |
-| Validation GitHub Actions de `jeu-unreal` | Réussie — [exécution 46186948938](https://github.com/zallyx62/fps-/actions/runs/46186948938) |
+| Validation GitHub Actions de `main` | Réussie — [exécution 46202778112](https://github.com/zallyx62/fps-/actions/runs/46202778112) |
+| Synchronisation de `jeu-unreal` | Réussie — [exécution 46202778144](https://github.com/zallyx62/fps-/actions/runs/46202778144) |
+| Validation GitHub Actions de `jeu-unreal` | Réussie — [exécution 46202791584](https://github.com/zallyx62/fps-/actions/runs/46202791584) |
 
-Les 51 branches comprennent des branches historiques de documentation, maintenance et travaux de phase. Elles sont conservées : leur présence ne prouve pas qu'elles contiennent du travail encore nécessaire ou inutile, et aucune branche n'a été supprimée pendant cet audit. Les workflows verts attestent uniquement les contrôles statiques et tests d'outils définis dans `.github/workflows/validate.yml` ; ils ne compilent pas Unreal, ne valident pas les Blueprints et ne démontrent ni le réseau ni une build Windows récente.
+La PR #67 corrige la description des cibles de shaders dans `UNREAL.md` pour l'aligner sur `Config/DefaultEngine.ini`. Sa validation de pull request a réussi avant fusion. Les 58 branches sont conservées : aucune branche n'a été supprimée pendant cet audit. Leur présence ne prouve pas qu'elles contiennent du travail encore nécessaire ou inutile ; ne pas les supprimer sans comparaison de leurs commits et de leurs arbres.
 
-**Limite administrative :** les protections serveur restent désactivées. L'intégration GitHub disponible dans cette session ne fournit pas d'action d'écriture pour les rulesets/protections ; ce point reste donc une opération de paramètres GitHub, non corrigible par un commit de fichiers.
+Les workflows verts attestent uniquement les contrôles statiques et tests d'outils définis dans `.github/workflows/validate.yml` ; ils ne compilent pas Unreal, ne valident pas les Blueprints et ne démontrent ni le réseau ni une build Windows récente.
+
+**Limite administrative :** les protections serveur restent désactivées. L'API retourne `protected=false` pour les branches et aucun ruleset ; la lecture détaillée de la protection de branche répond `403 Resource not accessible by integration`. L'intégration GitHub disponible ne fournit pas d'action d'écriture pour les rulesets/protections ; ce point reste une opération de paramètres GitHub, non corrigible par un commit de fichiers.
 
 ## 1. État de référence GitHub — audit du 24 novembre 2026
 
