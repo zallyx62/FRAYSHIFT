@@ -235,15 +235,15 @@ def validate_spec_splitter_collisions() -> None:
     from split_spec import split_text
 
     source = (
-        "# Preamble\\n"
-        "## 1. Repeated heading\\n"
-        "first body\\n"
-        "## 1. Repeated heading\\n"
-        "second body\\n"
-        "## 1. Repeated heading\\n"
-        "third body\\n"
-        "## 1. Repeated heading\\n"
-        "fourth body\\n"
+        "# Preamble\n"
+        "## 1. Repeated heading\n"
+        "first body\n"
+        "## 1. Repeated heading\n"
+        "second body\n"
+        "## 1. Repeated heading\n"
+        "third body\n"
+        "## 1. Repeated heading\n"
+        "fourth body\n"
     )
     parts = split_text(source)
     names = [name for name, _, _ in parts]
