@@ -357,6 +357,11 @@ La chronologie est un ordre de dépendances, pas une promesse de durée. Toute e
 - Sur itch.io, activer « $0 or Donate » ou « No payments » selon le choix du propriétaire. Les dons restent facultatifs.
 - Ne pas dépendre des dons pour payer des serveurs permanents : privilégier l'hébergement par les joueurs et des services gratuits dans leurs limites.
 
+### Règles de financement et de création cosmétique complémentaires
+- Les cosmétiques créés pour RIXE peuvent proposer des variations d'apparence, de couleur, d'emblème, de pose ou d'effets purement visuels, après validation des droits, de la qualité et de l'équité.
+- Toute offre ou tout lot cosmétique officiel doit rester soumis à la parité de catalogue et de déblocage : aucun skin officiel ne peut être rendu exclusivement payant, ni retiré du catalogue commun au profit d'une plateforme, d'une région ou d'un groupe de joueurs.
+- Les dons volontaires et le soutien communautaire restent facultatifs, sans contrepartie de gameplay ni accès privilégié au catalogue. Ce ne sont jamais des revenus garantis et le développement ne doit pas dépendre de recettes hypothétiques.
+
 ### Gestion stricte du budget
 - Coût autorisé par défaut : 0 €.
 - Aucun abonnement payant, achat d'asset, plugin payant, publicité, serveur, nom de domaine ou frais de boutique sans approbation préalable.
@@ -1045,7 +1050,8 @@ Ces cinq fonctionnalités sont approuvées pour RIXE. Elles complètent les syst
 - Permettre au joueur d'utiliser un stand de tir ou un espace d'entraînement pendant que le matchmaking recherche une partie, lorsque l'architecture réseau et les ressources le permettent.
 - Permettre de tester les armes, accessoires, déplacements, cibles mobiles et équipements disponibles.
 - Afficher clairement l'état de recherche et avertir le joueur lorsqu'une partie est trouvée.
-- Prévoir un transfert vers la partie avec un chargement fiable et un délai raisonnable ; ne pas faire perdre au joueur une place confirmée à cause d'une transition défaillante.- L'entraînement est isolé du match : aucun dégât, score, défi, statistique, replay officiel ou progression compétitive ne doit être attribué.
+- Prévoir un transfert vers la partie avec un chargement fiable et un délai raisonnable ; ne pas faire perdre au joueur une place confirmée à cause d'une transition défaillante.
+- L'entraînement est isolé du match : aucun dégât, score, défi, statistique, replay officiel ou progression compétitive ne doit être attribué.
 - Aucune information sur les équipes adverses, la carte en cours ou les positions de la partie recherchée ne doit être divulguée.
 - Si l'entraînement simultané n'est pas techniquement viable ou dépasse le budget/performance, proposer une version légère ou différer la fonction plutôt que fragiliser le matchmaking.
 
@@ -2750,3 +2756,378 @@ Permettre à chaque joueur de personnaliser l’arrière-plan de l’écran de c
 - Cette fonctionnalité est une exigence approuvée et planifiée ; elle n’est pas réputée implémentée tant que l’import local, l’adaptation d’image et les tests correspondants ne sont pas présents et vérifiés dans une build.
 - Respecter le budget cible de 0 €, le fonctionnement hors ligne lorsque pertinent et les règles générales de stabilité et de protection des données de RIXE.
 
+## 73. Compatibilité Steam Deck — ajout approuvé le 27 novembre 2026
+
+RIXE doit être jouable confortablement sur Steam Deck. Cette compatibilité ne modifie ni les règles, ni les armes, ni les cartes, ni la simulation serveur : elle ne doit donner aucun avantage ni aucun désavantage de gameplay (section 16).
+
+### 73.1 Voie technique et budget
+- Voie initiale : le client Windows exécuté via Proton, ajouté comme jeu non-Steam, sans frais. Étudier ensuite une build Linux native, conformément à la section 16 (étape 4).
+- Ne pas engager de frais de publication sur la boutique Steam ni aucune dépense sans accord explicite préalable (budget 0 €, sections 13 et 27.8). Vérifier la compatibilité de la licence du dépôt et des contenus Epic avec toute distribution sur cette boutique (sections 14 et 25).
+- Ne jamais afficher ni revendiquer un label de compatibilité Steam Deck avant des tests sur matériel réel.
+
+### 73.2 Commandes
+- Prise en charge de la manette intégrée, de Steam Input, du gyroscope et des pads tactiles, avec une disposition de commandes par défaut fournie et modifiable.
+- Appliquer les mêmes limites d'aide à la visée et d'équité entre périphériques que pour les autres manettes (sections 16 et 32). Le gyroscope et les pads ne doivent pas contourner ces limites.
+- Toutes les actions disponibles au clavier et à la souris doivent rester accessibles à la manette, y compris le chat, la roue de communication et les pings.
+
+### 73.3 Interface
+- Interface lisible et utilisable en environ 1280×800 (écran de 7 à 7,4 pouces) : tailles de texte, marqueurs et HUD vérifiés à distance de jeu portable.
+- Menus entièrement navigables à la manette, avec clavier virtuel pour la saisie de texte.
+- Profil d'interface « Steam Deck » sélectionné automatiquement lorsqu'il est détecté, avec possibilité de le changer.
+
+### 73.4 Performances et autonomie
+- Ajouter un préréglage graphique « Steam Deck » aux préréglages de la section 30.
+- Proposer un plafond d'images par seconde et un mode économie de batterie. Ces réglages ne modifient pas la simulation compétitive.
+- Mesurer images par seconde, stabilité, température et autonomie sur matériel réel, et publier les résultats sans les surévaluer.
+
+### 73.5 Mise en veille et réseau
+- Après une mise en veille ou une perte de connexion, reprendre proprement : reconnexion à la partie ou retour au lobby, sans état incohérent ni pénalité injuste.
+- Vérifier le fonctionnement d'EOS, du chat vocal et de la protection anti-triche sous Proton/Linux. Documenter toute limite ; ne pas affaiblir la protection pour contourner une incompatibilité.
+
+### 73.6 Critères d'acceptation
+- Une session complète (lobby, partie, retour au lobby) est jouée sur un Steam Deck réel, avec preuves et limites enregistrées dans `SUIVI_PHASES_RIXE.md`.
+- Tout élément non testé est marqué « non exécuté / non vérifié » avec la raison.
+- Cette section ne devient un jalon qu'après la première build Windows jouable (section 24) et ne bloque aucun jalon antérieur.
+
+## 74. Parrainage de joueurs — ajout approuvé le 27 novembre 2026
+
+Permettre à un joueur expérimenté d'accompagner volontairement un débutant. Le parrainage prolonge la protection des débutants (section 39) et les groupes persistants (sections 27.4 et 36) ; il ne crée ni canal social parallèle, ni avantage de gameplay.
+
+Le parrainage constitue un accompagnement mutuel structuré, pas un simple système de recommandation ou de réputation entre joueurs (section 39.3) ; il doit réutiliser les groupes, invitations, blocages et outils de modération existants.
+
+### 74.1 Principe et participation
+- Participation facultative des deux côtés : un joueur peut se proposer comme parrain, accepter ou refuser une proposition, et quitter le parrainage à tout moment sans pénalité.
+- Parrain éligible selon des critères transparents : ancienneté ou niveau minimal, absence de sanction récente, pas de signalement fondé récent. Les critères exacts sont des valeurs de réglage à définir par tests.
+- Le jumelage passe par une invitation de groupe ou par une proposition dans le lobby ; ne jamais forcer un jumelage ni placer un débutant dans un groupe sans son accord.
+
+### 74.2 Récompenses
+- Récompenses uniquement cosmétiques et gratuites ; aucun avantage compétitif, aucun contenu vendu (sections 1 et 27.8).
+- Le parrain est récompensé lorsque le filleul franchit des étapes vérifiées côté serveur : tutoriel terminé, nombre minimal de parties jouées, premiers objectifs accomplis. Ne rien accorder pour un simple jumelage.
+- Plafonner les récompenses par période et protéger contre le farming, les comptes multiples et la collusion. Les récompenses ne doivent pas devenir inaccessibles uniquement parce qu'une période a été manquée (section 42).
+
+### 74.3 Confiance et protection
+- Le parrain ne voit aucune donnée privée du filleul au-delà de ce que le filleul a choisi de partager.
+- Blocage, sourdine et signalement restent disponibles dans le parrainage (section 27.7). Un parrain signalé de manière fondée perd son éligibilité.
+- Aucun parrain ne peut contraindre un filleul à jouer, à rester ou à communiquer.
+
+### 74.4 Critères d'acceptation
+- Jumelage, acceptation, refus, fin de parrainage, attribution et plafonnement des récompenses testés avec plusieurs comptes.
+- Aucune récompense attribuée en cas de comptes liés ou de parties fictives détectés.
+
+## 75. Réglage du champ de vision (FOV) — ajout approuvé le 27 novembre 2026
+
+### 75.1 Réglage
+- Ajouter dans les paramètres un curseur de champ de vision avec aperçu immédiat, valeur par défaut et bouton de réinitialisation.
+- Valeur minimale actuelle : 70 et valeur par défaut : 70 (choix de configuration retenu le 28 novembre 2026, à confirmer après tests de confort et de lisibilité). Valeur maximale : 120 (décision du propriétaire).
+- Définir et documenter clairement la mesure utilisée (champ horizontal, comme dans Unreal). Adapter automatiquement le rendu aux ratios d'écran, y compris 16:10 et ultralarges (sections 16, 72.2 et 73.3).
+
+### 75.2 Équité
+- Le plafond de 120 s'applique à toutes les plateformes, tous les modes et toutes les playlists, y compris classées.
+- Le FOV ne change ni les hitboxes, ni la visibilité serveur, ni les règles de tir : seul le rendu local change. Vérifier qu'aucune valeur ne permet de voir à travers un décor ou d'obtenir une information cachée.
+- Prévoir que le zoom de visée (ADS) soit défini de façon cohérente avec le FOV choisi et que la sensibilité reste prévisible (section 32).
+- Le FOV des armes vues à la première personne peut être réglé séparément dans les limites de lisibilité ; il ne doit pas masquer la visée ni la zone d'impact.
+
+### 75.3 Confort
+- Proposer une option de réduction du balancement de caméra (head bob) et des effets de mouvement, complétant les options d'accessibilité (sections 22 et 30). Cette option ne doit pas modifier la simulation.
+- Signaler discrètement l'impact possible d'un FOV élevé sur les performances, et vérifier le comportement sur le préréglage Steam Deck.
+
+### 75.4 Critères d'acceptation
+- Valeurs 120 et minimale testées sur plusieurs ratios d'écran, avec et sans ADS ; la valeur est enregistrée et rechargée.
+- Aucun gain de visibilité hors champ normal démontré ; limites et résultats consignés dans `SUIVI_PHASES_RIXE.md`.
+
+## 76. Indicateur sonore visuel — ajout approuvé le 27 novembre 2026
+
+Afficher à l'écran la direction et l'intensité de certains sons importants, pour les joueurs sourds ou malentendants et pour les environnements bruyants ou sans casque.
+
+Cet indicateur développe les indices visuels facultatifs déjà prévus par l'accessibilité (section 22.3). Il doit réutiliser le même système de réglages et de traitement audio-visuel, sans créer un second système d'indicateurs.
+
+### 76.1 Fonctionnement
+- Indicateur facultatif, réglable : activation, opacité, taille, position et catégories de sons concernées (pas, tirs, rechargements, explosions, interactions).
+- Afficher une direction relative au joueur et une intensité ; il ne doit afficher aucune position exacte, aucun identifiant d'adversaire et aucune distance précise.
+- Utiliser des formes et des couleurs lisibles pour les joueurs daltoniens, sans dépendre uniquement de la couleur (section 22).
+
+### 76.2 Équité
+- L'indicateur ne montre que ce que le personnage peut réellement entendre : mêmes seuils, mêmes atténuations, même occlusion que l'audio spatial (section 33). Il ne révèle rien à travers un mur au-delà de ce que le son permet déjà.
+- Un son inaudible (arme silencieuse, trop lointain) ne s'affiche pas. L'indicateur ne doit jamais fournir plus d'information que l'audio.
+- Disponible dans tous les modes, y compris classés, comme option d'accessibilité ouverte à tous ; désactivé par défaut.
+
+### 76.3 Critères d'acceptation
+- Comparer l'indicateur et l'audio pour chaque catégorie : aucun son affiché sans être audible, aucune fuite d'information.
+- Mesurer le coût de performance et vérifier la lisibilité sur plusieurs résolutions, dont Steam Deck.
+
+## 77. Sons de touche et d'élimination au choix — ajout approuvé le 28 novembre 2026
+
+Permettre à chaque joueur de choisir les sons qui confirment un impact ou une élimination. Réglage purement personnel, sans effet sur la simulation.
+
+### 77.1 Sons et réglages
+- Proposer une petite bibliothèque de sons originaux, chacun avec un aperçu, pour : touche normale, touche à la tête, élimination, assistance et dégâts subis.
+- Permettre de choisir un son par catégorie, de régler le volume de chaque catégorie et de désactiver chaque son.
+- Fournir un réglage par défaut sobre et lisible. Prévoir une réinitialisation.
+- Utiliser uniquement des sons créés pour RIXE ou dont les droits de redistribution sont établis (section 25). Ne pas reproduire de sons d'un autre jeu.
+- Ne pas prévoir l'importation de fichiers audio personnels dans cette version.
+
+### 77.2 Équité et fiabilité
+- Déclencher ces sons à partir des retours de dégâts confirmés par le serveur, jamais d'une estimation du client (section 27.6).
+- Les sons ne sont entendus que par le joueur concerné. Ils ne doivent révéler aucune information que le joueur ne connaîtrait pas autrement.
+- Ils ne doivent pas masquer les sons de jeu importants : plafonner leur volume et vérifier leur mixage avec l'audio spatial (section 33).
+
+### 77.3 Critères d'acceptation
+- Chaque catégorie testée avec plusieurs armes, en tir rapide, avec latence élevée et avec plusieurs clients.
+- Le choix est enregistré, rechargé et synchronisé comme les autres préférences (section 18).
+
+## 78. Mode Horde coopératif contre des bots — ajout approuvé le 28 novembre 2026
+
+Une équipe de joueurs affronte des vagues de bots croissantes. Ce mode est distinct de la campagne scénarisée (section 50) : pas de scénario, uniquement des manches de survie rejouables.
+
+Le mode Horde est également distinct du mode Infection (section 57) : les joueurs humains y affrontent ensemble des bots contrôlés par l'IA et ne changent pas d'équipe en cours de partie.
+
+### 78.1 Règles de base
+- Un groupe de joueurs humains (effectif à définir par tests) fait face à des vagues successives de bots, avec une courte pause entre les vagues.
+- Plusieurs niveaux de difficulté : nombre, résistance et comportement des bots évoluent par paliers lisibles. Aucune vague ne doit être impossible par construction.
+- Les bots suivent les mêmes règles de tir, de déplacement et d'apparition que dans les autres modes ; leur création et leurs décisions restent sous autorité serveur (section 3).
+- Tir ami désactivé par défaut. Condition de fin : survivre à un nombre défini de vagues, ou être éliminés ensemble.
+- Réapparition des joueurs éliminés entre les vagues ou selon une règle simple et lisible, à déterminer par tests.
+
+### 78.2 Progression et séparation
+- Résultats, progression et récompenses clairement séparés des modes classés et du matchmaking compétitif (sections 27.3 et 42). Aucun avantage compétitif.
+- Récompenses cosmétiques et statistiques coopératives uniquement.
+
+### 78.3 Limites techniques
+- Plafonner le nombre de bots simultanés selon les mesures de performances et de réseau, y compris sur Steam Deck (sections 8 et 73).
+- Gérer le départ, l'arrivée et la reconnexion d'un joueur en cours de partie sans bloquer la vague (section 27.2).
+
+### 78.4 Critères d'acceptation
+- Plusieurs vagues jouées de bout en bout avec plusieurs clients, avec mesures de performance au nombre maximal de bots.
+- Aucun bot ne contourne les règles de réapparition ou de tir du serveur.
+
+## 79. Code de partie partageable — ajout approuvé le 28 novembre 2026
+
+Permettre de rejoindre une partie ou un salon avec un code court envoyé par n'importe quel moyen (message, réseau social, voix), sans liste d'amis ni application externe.
+
+### 79.1 Fonctionnement
+- L'hôte ou le chef de groupe génère un code court, facile à lire et à copier. Un champ « Rejoindre avec un code » est accessible depuis le menu principal.
+- Le code est temporaire : durée de validité, nombre d'utilisations et révocation par l'hôte.
+- Le code ne contient aucune donnée personnelle (adresse réseau, nom, identifiant de compte).
+- Fonctionne avec les parties privées et les salons EOS, et reste compatible avec le chemin de diagnostic LAN/direct (section 27.10).
+
+### 79.2 Sécurité et respect des choix
+- Longueur et alphabet du code suffisants pour résister à une recherche par essais ; limiter les tentatives par joueur et par période.
+- Respecter les listes de blocage, les préférences de cross-play et les règles de confidentialité (sections 18 et 27.7). Refuser clairement si le salon est plein, la version incompatible ou la connexion insuffisante (section 61).
+- Un lien cliquable qui ouvre le jeu n'est étudié que si la plateforme le permet sans coût.
+
+### 79.3 Critères d'acceptation
+- Création, partage, utilisation, expiration, révocation, code erroné et salon plein testés avec plusieurs comptes.
+- Aucune fuite de donnée personnelle par le code ; limitation de tentatives démontrée.
+
+## 80. Parties sans score individuel — ajout approuvé le 28 novembre 2026
+
+Proposer une playlist « Détente » sans pression statistique individuelle.
+
+### 80.1 Règles
+- Pendant et après la partie, ne pas afficher de classement individuel, de ratio éliminations/morts ni de score personnel comparé aux autres. Afficher le résultat d'équipe et les objectifs.
+- Le joueur peut consulter volontairement un résumé personnel privé, s'il le souhaite.
+- Les éliminations restent visibles dans la mesure nécessaire à la lisibilité du combat ; le niveau de détail est à décider par tests.
+- Ces parties n'affectent ni le rang, ni la calibration, ni les classements officiels (sections 39 et 42).
+
+### 80.2 Intégrité
+- Le serveur continue d'enregistrer les données nécessaires à l'anti-triche, à la modération et à l'équilibrage, sans les exposer aux joueurs (sections 5 et 27.7).
+- Les règles d'abandon et de conduite restent applicables.
+
+### 80.3 Critères d'acceptation
+- Aucune statistique individuelle visible dans les écrans de la playlist, vérifiée sur tous les écrans de fin de partie.
+- Aucun effet sur le rang ou les statistiques officielles démontré.
+
+## 81. Secrets de carte (easter eggs) — ajout approuvé le 28 novembre 2026
+
+Cacher quelques secrets dans les cartes officielles pour encourager l'exploration et la discussion entre joueurs.
+
+### 81.1 Règles de conception
+- Aucun secret n'apporte d'avantage de combat, de position, d'information ou de progression compétitive. Récompenses uniquement cosmétiques ou symboliques.
+- Aucun secret ne bloque un joueur, un objectif ou un déplacement, et aucun ne crée de position inatteignable ou d'abri exploitable.
+- Aucune obligation de les trouver pour progresser. Aucun secret ne dépend uniquement de l'audio ou d'une couleur (section 22).
+- Éviter toute référence à une œuvre, une marque ou une personne réelle (section 25).
+- Les éléments interactifs sont validés par le serveur et répliqués de la même façon pour tous.
+
+### 81.2 Exposition
+- Ne pas les révéler par l'interface. Possibilité de les désactiver dans les playlists classées.
+- Documenter chaque secret dans une liste interne pour les tests, sans la publier.
+
+### 81.3 Critères d'acceptation
+- Chaque secret testé pour les exploits (sortie de carte, collision, avantage) et pour son effet sur les performances.
+
+## 82. Mode Peinture — conquête de surface — ajout approuvé le 28 novembre 2026
+
+Deux équipes, rouge et bleue, couvrent la carte de leur couleur. À la fin du temps imparti, l'équipe qui contrôle le plus de surface gagne. Les armes conservent leurs dégâts et on élimine toujours les adversaires.
+
+Le calcul repose sur la surface peignable contrôlée par chaque équipe, et non sur la capture de points fixes du mode Domination (section 51). Le contrôle territorial coloré ne doit pas créer un système de score parallèle.
+
+### 82.1 Originalité et droits
+- Le mode doit avoir une identité propre : pas de personnages, noms, visuels, sons, interface ni capacités reprises d'un autre jeu, notamment le déplacement dans la peinture.
+- Faire examiner le mode dans l'audit de droits et le registre `LICENCE_DISTRIBUTION.md` (sections 14 et 25) avant toute distribution.
+
+### 82.2 Règles
+- Les impacts des armes peignent une petite zone ; des outils dédiés (grenade de peinture, tir de zone) couvrent plus de surface. Les armes classiques et leur équilibre restent inchangés.
+- Seules les surfaces marquées comme peignables par la carte comptent. Seules les surfaces atteignables par les joueurs sont comptabilisées, pour éviter les exploits.
+- Peindre sur une zone déjà peinte la remplace. Prévoir une limite de cadence pour éviter la saturation.
+- Effets de la peinture, à mesurer par tests : légère vitesse en plus sur sa couleur, légère réduction sur la couleur adverse, rechargement plus rapide sur sa couleur. Aucune invulnérabilité ni cachette absolue.
+- Égalité : prolongation selon la section 70.
+
+### 82.3 Autorité serveur et réseau
+- Le serveur décide de la surface couverte, à partir d'une grille grossière ou de cellules prédéfinies. Le rendu des traces est local et visuel.
+- Mesurer la bande passante et le coût de réplication avant toute extension. Prévoir une solution dégradée si les limites sont dépassées.
+- Les bots peignent selon les mêmes règles.
+
+### 82.4 Cartes, lisibilité et accessibilité
+- Prévoir au moins une carte ou une variante dédiée, planifiée après le lancement (sections 3 et 33.7).
+- Peinture lisible en toutes conditions : motifs ou textures en plus de la couleur pour les daltoniens, contraste suffisant, pas de confusion avec les couleurs d'équipe de l'interface (sections 22 et 30).
+- Tester sur Steam Deck et sur matériel modeste (section 73).
+
+### 82.5 Ordre de réalisation
+- Aucun développement avant la première build jouable (section 24) et la validation de l'autorité serveur (section 12, phase 3). Prototype d'abord sur une carte de test, avec comptage serveur sur grille.
+
+### 82.6 Critères d'acceptation
+- Un match de bout en bout avec calcul serveur, rendu cohérent chez tous les clients, absence d'exploit de comptage, et mesures de performance et de réseau consignées dans `SUIVI_PHASES_RIXE.md`.
+
+## 83. Site vitrine gratuit — ajout approuvé le 28 novembre 2026
+
+Créer un site public simple présentant RIXE, pour que les joueurs puissent le découvrir, suivre son avancement et trouver l'information officielle.
+
+### 83.1 Contenu
+- Présentation du jeu, captures et vidéos réellement disponibles, modes, état d'avancement et feuille de route honnête. Ne jamais présenter une fonction planifiée comme livrée.
+- Notes de mise à jour, problèmes connus et décisions d'équilibrage (section 27.5), lien vers l'état des services (section 68) et vers le signalement de bugs (section 69).
+- Page de téléchargement ou d'inscription aux tests, activée seulement lorsque la distribution est autorisée (sections 14 et 25 et `LICENCE_DISTRIBUTION.md`).
+- Règles de conduite, politique de confidentialité claire et contact officiel.
+
+### 83.2 Contraintes
+- Budget 0 € : hébergement statique gratuit, sous-domaine gratuit. Aucun nom de domaine, service payant ou abonnement sans accord explicite préalable (sections 13 et 27.8).
+- Aucun traceur publicitaire ; collecte de données minimale, avec consentement lorsque requis. Aucune publicité.
+- Contenus (images, polices, musiques) sous droits clairs, listés dans le registre de licences.
+- Site léger, accessible (contrastes, navigation clavier, texte alternatif), lisible sur téléphone, et traduisible (section 31).
+- Aucun secret ni identifiant dans le dépôt du site (section 11).
+
+### 83.3 Critères d'acceptation
+- Site en ligne vérifié par son lien réel, liens internes valides, contenu relu par le propriétaire avant publication, et mention de ce qui n'est pas encore disponible.
+
+## 84. Mode Bagarre (mêlée uniquement) — ajout approuvé le 28 novembre 2026
+
+Mode par équipes au corps à corps, en cohérence avec l'identité de RIXE. Il utilise les armes de mêlée de l'arsenal (sections 55 et 71) lorsqu'elles existent.
+
+### 84.1 Règles
+- Pas d'armes à distance. Équipes rouge et bleue, score d'élimination ou d'objectif simple, durée courte, selon la structure d'un mode par équipes existant.
+- Déplacement rapide mais contrôlé : sprint, saut, glissade éventuelle (section 43), sans invulnérabilité ni avantage réseau.
+- Fenêtres d'attaque, portée, temps de récupération et dégâts définis par des données équilibrables, sans coup instantané imparable. Une parade ou un blocage est étudié par tests, sans être obligatoire.
+- Tir ami désactivé dans les modes standards (section 34.2).
+
+### 84.2 Autorité serveur et réseau
+- Le serveur valide les coups : portée, angle, timing et collisions. Les clients ne font que présenter et prédire visuellement dans des limites validées (section 16).
+- Définir une tolérance de latence adaptée à la mêlée et une limite de ping pour protéger l'équité ; ne jamais présenter une estimation client comme preuve (section 27.6).
+- Les bots suivent les mêmes règles.
+
+### 84.3 Cartes et lisibilité
+- Utiliser des cartes ou configurations alternatives à lignes de vue courtes (section 33.7). Retours visuels et sonores clairs pour les coups, les blocages et les éliminations.
+- Aide à la visée limitée et uniforme entre périphériques (sections 16 et 32).
+
+### 84.4 Critères d'acceptation
+- Plusieurs clients à latences variées : aucun coup validé hors portée ou hors fenêtre, retour cohérent pour les deux joueurs, et mesures consignées dans `SUIVI_PHASES_RIXE.md`.
+
+## 85. Guerres de clans — ajout approuvé le 28 novembre 2026
+
+Ajouter une compétition saisonnière entre clans, une fois les clans persistants disponibles (section 27.4). Cette section dépend de ce système et des tournois communautaires (section 56) ; elle ne les remplace pas.
+
+### 85.1 Fonctionnement
+- Défis entre clans planifiés par leurs responsables, selon des formats adaptés (par exemple 2v2, 5v5), ou rencontres prévues dans une saison.
+- Chaque saison a une durée, des règles, un classement et une clôture publiés à l'avance, sans réinitialisation surprise.
+- Récompenses cosmétiques gratuites, par exemple emblème ou titre de clan. Aucun avantage compétitif ; rien d'inaccessible définitivement parce qu'une saison a été manquée (section 42).
+
+### 85.2 Intégrité et protection
+- Résultats calculés par le serveur à partir de parties vérifiées ; les modes communautaires ou expérimentaux ne comptent pas (section 38).
+- Protéger contre le boost, les comptes fictifs, les parties arrangées et la collusion. Nombre minimal de membres actifs et plafonds par période, à régler par tests.
+- Nom, emblème et description des clans soumis aux règles de modération, avec signalement et contestation (section 27.7).
+- Pas de classement public humiliant : afficher le haut du classement et la position de son propre clan (section 38).
+
+### 85.3 Critères d'acceptation
+- Création de défi, rencontre, résultat, classement, clôture de saison et contestation testés avec plusieurs clans de test.
+- Tentatives de boost ou de collusion détectées ou bloquées selon les règles définies.
+## 86. Fiction légère d'arène — ajout approuvé le 28 novembre 2026
+
+Donner à RIXE un univers original et discret, sans lourdeur narrative, pour renforcer son identité.
+
+### 86.1 Contenu
+- Brève fiction autour des équipes rouge et bleue et de la raison d'être des arènes, déclinée en quelques lignes pour chaque carte et chaque mode.
+- Utilisation dans les écrans de sélection de carte, de chargement (section 72) et les menus, sous forme de courts textes. Rien n'est obligatoire à lire.
+- Ton, noms et éléments validés par le propriétaire avant intégration.
+
+### 86.2 Contraintes
+- Aucune influence sur le gameplay, l'équilibre ou la progression.
+- Contenu entièrement original : aucune référence à une œuvre, marque ou personne réelle (section 25), et aucun propos haineux ou politique.
+- Textes courts, traduisibles et adaptables (section 31), lisibles et accessibles (section 22).
+
+### 86.3 Critères d'acceptation
+- Textes relus et approuvés, aucun élément emprunté, et affichage correct dans toutes les langues prises en charge.
+
+## 87. Choix automatique du meilleur hôte — ajout approuvé le 28 novembre 2026
+
+Pour les parties hébergées par un joueur, désigner automatiquement l'hôte le plus adapté parmi les joueurs du lobby, au lieu de laisser le hasard ou le créateur du salon décider. Cette section complète la documentation du NAT, du pare-feu et de l'avantage de l'hôte (section 5) et l'étude de la migration d'hôte ; elle ne promet pas la migration d'hôte.
+
+### 87.1 Mesure et sélection
+- Avant le lancement d'une partie, mesurer pour chaque candidat à l'hébergement : latence, gigue, pertes, vers chacun des autres joueurs, ainsi que le type de connexion (accessibilité réseau, NAT) et la stabilité récente.
+- Tenir compte de l'appareil : écarter ou pénaliser un hôte sur batterie, en veille agressive ou sur un matériel dont les performances sont insuffisantes (sections 8 et 73).
+- Calculer un score déterministe et documenté ; choisir l'hôte qui offre la meilleure expérience à l'ensemble des joueurs, pas à un seul, et non un hôte qui avantage une équipe.
+- Réévaluer avant le début de la partie, jamais en plein match. Prévoir une solution de secours si aucun candidat n'est acceptable : message clair au lieu d'une partie injouable (section 61).
+
+### 87.2 Choix et confidentialité
+- Option « Ne jamais être hôte », respectée sans pénalité. Le consentement à héberger est explicite.
+- L'adresse réseau d'un joueur n'est exposée qu'à ce que l'hébergement impose, jamais affichée ni enregistrée de façon visible (section 27.7).
+- Afficher l'hôte retenu et la qualité de connexion, sans exposer de données privées.
+- Ne pas favoriser durablement les mêmes joueurs : répartir l'hébergement lorsque plusieurs candidats sont équivalents.
+
+### 87.3 Équité et intégrité
+- Rester conforme aux limites d'intégrité d'un hôte joueur (section 5) : l'autorité des règles ne passe pas aux clients et l'hôte ne peut s'accorder aucun avantage. Ne pas présenter un hôte joueur comme équivalent à un serveur dédié indépendant.
+- Respecter les règles des sections 17 et 38 pour les parties dont les résultats comptent.
+
+### 87.4 Critères d'acceptation
+- Plusieurs clients sur des machines et réseaux distincts, avec NAT, latences et pertes variées : l'hôte retenu offre mesurablement la meilleure expérience globale par rapport à une désignation aléatoire.
+- Option « Ne jamais être hôte » et solution de secours testées. Résultats et limites consignés dans `SUIVI_PHASES_RIXE.md`.
+
+## 88. Couleurs d'alliés et d'ennemis personnalisables — ajout approuvé le 28 novembre 2026
+
+Permettre à chaque joueur de choisir les couleurs qui représentent ses alliés et ses ennemis, pour une lisibilité adaptée à sa vue, à son écran et à ses préférences. Cette option complète le daltonisme et le contraste prévus aux sections 22 et 30.
+
+### 88.1 Réglages
+- Choix d'une couleur pour les alliés et d'une couleur pour les ennemis, avec des palettes prédéfinies adaptées aux principaux types de daltonisme et un sélecteur personnalisé avec aperçu en situation.
+- S'applique aux contours, marqueurs, noms, indicateurs de dégâts, radar ou carte, traînées de tir et éléments de repérage. Les couleurs officielles rouge et bleu restent la valeur par défaut et reviennent par une commande de réinitialisation.
+- Les choix sont locaux : ils changent ce que voit le joueur, jamais ce que voient les autres. Ils sont synchronisés avec les autres préférences (section 18).
+
+### 88.2 Équité et lisibilité
+- Contrôler automatiquement le contraste des couleurs choisies avec les décors et entre elles ; avertir ou refuser une combinaison qui rendrait un ennemi plus difficile à repérer qu'avec le réglage par défaut.
+- Cette option ne doit apporter aucune information supplémentaire (pas de contour à travers un mur au-delà de ce que prévoient déjà les règles du jeu) et ne modifie ni les règles, ni la visibilité serveur.
+- Ne pas dépendre uniquement de la couleur : conserver formes, icônes ou motifs distinctifs (section 22).
+- Mode diffusion et spectateurs : conserver les couleurs d'équipe officielles pour la lisibilité (section 60).
+
+### 88.3 Interactions
+- Mode Peinture (section 82) : la peinture alliée et la peinture ennemie suivent ces couleurs, avec des motifs pour rester distinctes.
+- Vérifier le rendu sur les décors, éclairages et appareils pris en charge, y compris Steam Deck (section 73).
+
+### 88.4 Critères d'acceptation
+- Chaque palette testée sur toutes les cartes, avec simulation de daltonisme et conditions d'éclairage variées ; aucun gain de visibilité hors règles démontré.
+
+## 89. Regarder la partie d'un ami — ajout approuvé le 28 novembre 2026
+
+Permettre à un joueur d'observer en direct la partie d'un ami, par exemple en attendant une place, sans occuper un emplacement de joueur. Cette section s'appuie sur le mode diffusion et la protection contre le stream sniping (section 60) ; elle ne les remplace pas.
+
+Cette observation en direct est distincte des replays après match (section 20), de la caméra de mort (section 36.3) et de l'observation des coéquipiers après élimination propre à certains modes. Elle doit réutiliser les contrôles de spectateur, de confidentialité et de délai déjà prévus.
+
+### 89.1 Fonctionnement
+- Chaque joueur règle qui peut le regarder : personne, ses amis ou son groupe. La valeur par défaut est la plus protectrice raisonnable, à décider par tests.
+- Le spectateur voit la partie du point de vue de l'ami, sans caméra libre. Il peut demander à rejoindre dès qu'une place se libère, dans le respect des règles de remplissage (section 27.2).
+- L'ami peut mettre fin à l'observation à tout moment. Les joueurs bloqués ne peuvent pas observer.
+
+### 89.2 Équité et protection
+- Dans les parties dont les résultats comptent, appliquer un délai d'affichage et des règles identiques à celles du mode diffusion afin d'empêcher un spectateur de transmettre des informations en direct aux joueurs (sections 38 et 60).
+- Aucun canal de communication entre spectateurs et joueurs de la partie observée : ni texte, ni voix d'équipe. Les spectateurs communiquent entre eux seulement.
+- Plafonner le nombre de spectateurs par partie selon la capacité de l'hôte et la bande passante ; ne jamais dégrader la partie des joueurs (sections 8 et 87).
+- Ne montrer au spectateur que ce que voit l'ami, sans exposer de données privées (section 27.7).
+
+### 89.3 Critères d'acceptation
+- Invitation, observation, fin d'observation, place libérée, refus par réglage et blocage testés avec plusieurs comptes.
+- Mesure de l'impact des spectateurs sur la bande passante et la latence des joueurs. Aucune information en avance sur le jeu transmise au spectateur dans les parties à enjeu.

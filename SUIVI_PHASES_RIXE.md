@@ -8,7 +8,7 @@ Ce document enregistre l'avancement réellement démontré et les preuves associ
 
 ## 1. État de référence GitHub — audit du 24 novembre 2026
 
-> **Historical snapshot, superseded.** Current state verified on 25 November 2026: `main` = `jeu-unreal` = `19c4ab5` (merge of PR #31), then PR #32 (M5 + L8) merged as `40270b4`; 25 remote branches (`main`, `jeu-unreal`, 10 `docs/*`, 4 `maintenance/*`, 9 `phase1/*`/`phase2/*`). Always re-read the live state before relying on this section.
+> **Historical snapshot, superseded.** Historical state verified on 25 November 2026: `main` = `jeu-unreal` = `19c4ab5` (merge of PR #31), then PR #32 (M5 + L8) merged as `40270b4`. Superseded by the live snapshot below; always re-read GitHub before relying on branch counts.
 
 L'état ci-dessous a été relevé directement sur GitHub avant cette PR de maintenance, au commit `345295ea2ab8d2b6417f1b81f4e3d0d26290cbf1`.
 
@@ -29,6 +29,8 @@ L'état ci-dessous a été relevé directement sur GitHub avant cette PR de main
 
 L'arborescence récursive a été récupérée intégralement, sans troncature. La comparaison des blobs ne détecte que les fichiers strictement identiques ; elle ne révèle pas les doublons fonctionnels à l'intérieur des Blueprints ou des assets Unreal.
 
+**Snapshot live vérifié au début de la consolidation du 28 novembre 2026 :** `main` = `jeu-unreal` = `99689e41c2affd4476e42750830e64594ed82e58` ; 40 branches distantes ; 0 pull request ouverte. Les workflows #163 (`main`) et #164 (`jeu-unreal`) ont réussi sur ce SHA. Le nouveau travail documentaire part de ce point et ne modifie aucun Blueprint.
+
 ### Branches historiques
 
 À la date de référence, le dépôt comptait 14 branches : `main`, `jeu-unreal`, dix anciennes branches `docs/*` et deux branches `maintenance/*`. La comparaison déjà effectuée des dix branches documentaires avec `main` n'a révélé que des différences documentaires et l'ancien fichier `Tools/.gitignore`, déjà supprimé de `main`. Leurs pull requests associées sont fusionnées ; elles peuvent être supprimées après vérification finale de leurs références.
@@ -45,7 +47,7 @@ GitHub renvoie `protected=false` pour les deux branches et aucun ruleset n'est p
 
 ## 2. Autorité du cahier des charges
 
-Le cahier des charges contient 72 sections principales numérotées au 28 novembre 2026. La section 72, ajoutée le 27 novembre 2026, est le dernier ajout approuvé connu à cette date.
+Le cahier des charges consolidé contient désormais **89 sections principales numérotées** au 28 novembre 2026. Les sections 73 à 89 proviennent du fichier fourni par le propriétaire ; elles ont été conservées, intégrées aux fichiers sources `spec/` et harmonisées avec les décisions plus récentes de GitHub. Leur présence dans le cahier indique une exigence approuvée, pas une implémentation.
 
 - Le cahier des charges reste l'unique autorité pour les fonctionnalités approuvées, exclusions, décisions, priorités, dépendances et critères d'acceptation.
 - Aucune exigence approuvée ne peut être supprimée, rétrogradée ou rendue facultative sans décision explicite du propriétaire.
@@ -103,7 +105,7 @@ Mettre à jour ce registre dans le même lot de travail lorsqu'un test réel, un
 - Indiquer explicitement les contrôles non exécutés et leur raison.
 - Ne pas laisser entendre qu'une surveillance automatique continue entre les sessions est en place.
 
-**Prochaine action projet :** the current next action is the one stated in the most recent numbered section below. As of 25 November 2026: audit item 14 is done except its M6 weapon-actor part (section 23); the next item is audit item 14b (replicated authority-only weapons) or item 15 (L14), as the owner prefers. The four pending owner decisions are settled by the decision record `DECISIONS_GAMEPLAY_2026-11-25.md` (owner direction: follow XDefiant, Call of Duty and Apex Legends). The earlier next action of this section (first Windows Development build) was completed in section 8.
+**Prochaine action projet (état vérifié au 28 novembre 2026) :** reproduire et corriger en priorité la régression de travel du serveur d'écoute après la première victoire sur build empaquetée (SUIVI section 24 et AUDIT_PHASE2 section 6, item 15). Tester séparément l'hébergement en ligne de commande `?listen` et le bouton « Héberger ». Ensuite traiter L14 et les défauts de reconnexion/arrivée tardive recensés dans les sections 20, 22 et 24. L'item 14b (armes répliquées) est déjà traité dans la section 24 ; il ne faut plus le lister comme prochaine tâche. Les décisions ADS, sprint, scoring et délais de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` : elles ne sont plus en attente d'arbitrage propriétaire, mais leur implémentation et validation restent à faire.
 
 
 ## 7. Correctif technique ciblé — 24 novembre 2026

@@ -23,6 +23,11 @@
 - Sur itch.io, activer « $0 or Donate » ou « No payments » selon le choix du propriétaire. Les dons restent facultatifs.
 - Ne pas dépendre des dons pour payer des serveurs permanents : privilégier l'hébergement par les joueurs et des services gratuits dans leurs limites.
 
+### Règles de financement et de création cosmétique complémentaires
+- Les cosmétiques créés pour RIXE peuvent proposer des variations d'apparence, de couleur, d'emblème, de pose ou d'effets purement visuels, après validation des droits, de la qualité et de l'équité.
+- Toute offre ou tout lot cosmétique officiel doit rester soumis à la parité de catalogue et de déblocage : aucun skin officiel ne peut être rendu exclusivement payant, ni retiré du catalogue commun au profit d'une plateforme, d'une région ou d'un groupe de joueurs.
+- Les dons volontaires et le soutien communautaire restent facultatifs, sans contrepartie de gameplay ni accès privilégié au catalogue. Ce ne sont jamais des revenus garantis et le développement ne doit pas dépendre de recettes hypothétiques.
+
 ### Gestion stricte du budget
 - Coût autorisé par défaut : 0 €.
 - Aucun abonnement payant, achat d'asset, plugin payant, publicité, serveur, nom de domaine ou frais de boutique sans approbation préalable.

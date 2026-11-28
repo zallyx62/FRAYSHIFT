@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import json
 import math
+import re
 import subprocess
 import sys
 import tempfile
@@ -118,7 +119,45 @@ def validate_dsl_sources() -> None:
     )
 
 
+
+def validate_spec_structure() -> None:
+    """Guard the generated specification against missing sections, stale indexes and joined bullets."""
+    spec_dir = ROOT / "spec"
+    aggregate_path = ROOT / "CAHIER_DES_CHARGES_RIXE.md"
+    aggregate = aggregate_path.read_text(encoding="utf-8")
+    order_path = spec_dir / "ORDER.txt"
+    order = [line.strip() for line in order_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    require(order, "spec/ORDER.txt must not be empty")
+    require(len(order) == len(set(order)), "spec/ORDER.txt contains duplicate file names")
+    for name in order:
+        require((spec_dir / name).is_file(), f"spec/ORDER.txt references a missing file: {name}")
+    expected_files = {path.name for path in spec_dir.glob("*.md") if path.name != "INDEX.md"}
+    require(set(order) == expected_files, "spec/ORDER.txt and spec/*.md are out of sync")
+    section_numbers = []
+    in_fence = False
+    for line in aggregate.splitlines():
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if not in_fence:
+            match = re.match(r"^## (\d+)\.\s", line)
+            if match:
+                section_numbers.append(int(match.group(1)))
+    require(section_numbers, "the aggregate specification has no numbered sections")
+    require(section_numbers == list(range(1, max(section_numbers) + 1)), "numbered specification sections contain duplicates or gaps")
+    index = (spec_dir / "INDEX.md").read_text(encoding="utf-8")
+    for name in order:
+        require(f"[{name}]({name})" in index, f"spec/INDEX.md is missing an entry for {name}")
+    markdown_files = [aggregate_path, *spec_dir.glob("*.md")]
+    for path in markdown_files:
+        if path.name == "INDEX.md":
+            continue
+        for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            require(re.search(r"\S\.-\s+[A-ZÀ-ÖØ-öø-ÿ]", line) is None,
+                    f"malformed joined Markdown bullets in {path.relative_to(ROOT)}:{line_number}")
+
 def main() -> None:
+    validate_spec_structure()
     project = load_json(ROOT / "fps.uproject")
     require(project.get("EngineAssociation") == "5.8", "fps.uproject must target Unreal Engine 5.8")
 
