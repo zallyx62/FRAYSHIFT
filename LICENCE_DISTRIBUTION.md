@@ -32,22 +32,24 @@ Le README indique que le projet provient du modèle « First Person / Arena Shoo
 - Les royalties d'un Royalty Product ne sont dues qu'au-delà de 1 000 000 USD de revenus bruts cumulés sur la durée de vie du produit ; un trimestre civil sous 10 000 USD de revenus du produit est également exclu. Taux standard : 5 % des Royalty Revenue applicables ; 3,5 % si les conditions « Launch Everywhere with Epic Release » sont remplies.
 - Les ventes du produit sur Fab Marketplace ou Epic Games Store sont exclues du calcul des Royalty Revenue selon l'addendum. Les seuils de Fab à 100 000 USD et d'Unreal à 1 000 000 USD sont des mécanismes distincts.
 
-## Fab / Marketplace — décision opérationnelle
+## Fab — usage exclusif de ressources gratuites
 
-Il faut distinguer trois textes :
+Le périmètre retenu n'inclut ni la vente de ressources sur Fab ni l'achat d'assets payants. RIXE utilise uniquement des fiches gratuites et vérifie leur licence exacte.
 
-1. Le **Fab EULA** encadre les droits du client sur l'asset acquis. Le résumé officiel de la licence Standard indique qu'un asset peut être utilisé commercialement, modifié et intégré à un projet distribué commercialement ; l'asset ne peut pas être revendu ou redistribué seul. Epic précise que ce résumé n'est pas juridiquement contraignant : le texte complet du Fab EULA prévaut.
-2. Le **Fab Distribution Agreement** encadre les droits et obligations de l'éditeur envers Epic. Le portail juridique Fab le liste séparément et l'onboarding éditeur demande de l'accepter. Son texte complet n'était pas accessible dans la page publique consultée pour cet audit.
-3. L'ancien **Marketplace Distribution Agreement** reste accessible publiquement à l'URL Unreal Engine. Il comporte une définition de « Prohibited License » qui inclut certaines conditions de redistribution uniquement non commerciale ou de divulgation source et interdit certains contenus sous ces licences ou leurs dérivés (§2(c), §11). Ne pas supposer que ce contrat ancien est identique au contrat Fab actuel ; ne pas prétendre que le contrat actuel approuve PolyForm ou CC BY-NC.
+Fab indique actuellement deux familles de licences gratuites :
+1. **Fab Standard** : disponible en gratuit ou payant. Le résumé officiel permet d'utiliser/modifier le contenu et de distribuer un projet avec l'asset intégré. Il interdit de redistribuer l'asset brut à titre autonome. Le résumé est explicitement non contraignant ; le texte complet du Fab EULA prévaut.
+2. **CC BY** : licence gratuite soumise aux conditions Creative Commons et à l'attribution de l'auteur selon la version affichée.
 
-**Règle RIXE appliquée :**
-- Exclure de Fab les fichiers RIXE actuels sous PolyForm Noncommercial ou CC BY-NC 4.0 et leurs dérivés. Ne pas tenter de résoudre une éventuelle clause de licence prohibée par une simple double licence du même asset.
-- Exclure les 539 paquets Unreal non vérifiés, les ressources Epic/Starter Content, les actifs Fab/Learn/Quixel, plugins et autres éléments tiers sans preuve et autorisation couvrant expressément la soumission.
-- Réserver les futures publications Fab à une filière privée distincte : ressources nouvelles et indépendamment créées, non dérivées des contenus RIXE sous licences non commerciales ni d'assets Epic/tiers ; droits commerciaux entièrement détenus/contrôlés ; contributions couvertes par des accords écrits ; dépendances et marques vérifiées ; aucun PolyForm ni CC BY-NC appliqué au pack. Lire et conserver la version du Fab Distribution Agreement effectivement acceptée avant toute publication.
-- À l'inverse, les assets acquis sur Fab sous licence Standard peuvent être intégrés commercialement à RIXE dans les limites de la licence affichée ; ne pas redistribuer l'asset seul et garder les sources dans le workflow privé autorisé aux collaborateurs. Les assets migrés de l'ancien UE Marketplace peuvent garder leur licence historique si la fiche produit l'indique.
-- Les niveaux Personal/Professional concernent le chiffre d'affaires brut de l'acheteur sur les 12 derniers mois, pas les royalties Unreal ni les sièges développeur. Consulter le Fab EULA complet pour le cas exact à la frontière du seuil publié.
+**Règle de sélection :** ne télécharger que les fiches affichant explicitement Fab Standard ou CC BY. Les fiches qui conservent l'ancienne licence UE Marketplace, ou qui affichent des termes différents, restent exclues jusqu'à examen distinct.
 
-La procédure complète et les sources sont documentées dans [FAB_UNREAL_LICENSE_DECISION_2026-11-28.md](FAB_UNREAL_LICENSE_DECISION_2026-11-28.md).
+**Règle de stockage :**
+- Les archives et sources Fab Standard restent localement dans FabPrivate/ et les imports Unreal dans Content/FabPrivate/. Ces chemins sont ignorés par Git.
+- Le build peut intégrer ces ressources comme composants du jeu dans les limites du Fab EULA.
+- Les sources Standard ne doivent pas être publiées seules dans le dépôt public. Le partage avec les véritables collaborateurs du projet doit suivre le workflow privé autorisé par la licence.
+- Les assets CC BY peuvent être suivis dans le dépôt public lorsque la fiche l'autorise, avec attribution, URL de la fiche, version de licence et indication des modifications dans THIRD_PARTY_NOTICES.md.
+- Ne jamais étendre PolyForm ou CC BY-NC aux assets tiers importés.
+
+La procédure détaillée, les sources et la séparation avec l'EULA Unreal sont décrites dans FAB_UNREAL_LICENSE_DECISION_2026-11-28.md.
 
 ## Périmètres des licences
 
@@ -75,13 +77,13 @@ The current explicit RIXE licence path lists do not separately classify `fps.upr
 2. **Examples Unreal :** leur redistribution source est possible uniquement si la source depuis Samples/Templates et leur statut d'Example sont établis pour la version utilisée (§5(b)).
 3. **Starter Content et contenus provenant d'autres canaux :** appliquer leur licence propre. Ne pas assimiler ces contenus aux Examples.
 4. **Build du jeu :** les éléments Epic intégrés doivent être distribués dans les formats et conditions autorisés, notamment en code objet comme partie inséparable du produit. Prévoir un EULA utilisateur final approprié et les crédits/avis requis.
-5. **Fab :** exclure les œuvres RIXE déjà sous PolyForm/CC BY-NC et leurs dérivés ; réserver toute future soumission à la filière Fab distincte et privée, indépendante et entièrement rights-cleared décrite dans `FAB_UNREAL_LICENSE_DECISION_2026-11-28.md`.
+5. **Fab :** télécharger uniquement des assets gratuits dont la fiche affiche Fab Standard ou CC BY ; conserver les sources Standard localement hors du dépôt public et attribuer les assets CC BY, conformément à `FAB_UNREAL_LICENSE_DECISION_2026-11-28.md`.
 6. **Contributions :** ne pas considérer l'ouverture d'une PR comme une cession de droits. Aucune contribution externe ne doit entrer dans une release commerciale sans accord écrit distinct et examiné juridiquement, définissant les droits commerciaux nécessaires au propriétaire.
 7. **Parité :** le contenu officiel et le catalogue cosmétique doivent être identiques et accessibles selon les mêmes règles à tous les joueurs ; aucune vente de skins exclusifs par des tiers ou avantage payant.
 8. **Contrôle final :** refaire l'inventaire et le contrôle de licence sur l'artefact exact à publier, pas uniquement sur le dépôt de développement.
 
 ## Conclusion et portée de la décision
 
-La question pratique Fab est tranchée : les assets Fab acquis peuvent être intégrés à RIXE selon leur licence ; les œuvres RIXE déjà sous licences non commerciales restent hors de Fab ; les futurs produits Fab seront créés dans une filière indépendante, privée et sans licence non commerciale appliquée. Cette séparation évite de changer les licences déjà approuvées pour le dépôt.
+Le workflow Fab RIXE est limité aux ressources gratuites : Fab Standard ou CC BY uniquement, avec stockage privé des sources Standard et attribution CC BY. Aucun achat ni aucune vente de ressources Fab n'est prévu. Cette règle ne modifie pas les licences RIXE approuvées et ne s'applique pas rétroactivement aux 539 paquets historiques non vérifiés.
 
 Cela ne vaut ni approbation d'Epic des licences RIXE ni clearance juridique de la build complète. La provenance des 539 paquets, les plugins, le package, le contrat vendeur Fab effectivement accepté et l'interaction réelle avec l'EULA Unreal §6(c) doivent encore être vérifiés avant distribution publique ou commerciale.
