@@ -73,17 +73,15 @@ The Marketplace Distribution Agreement defines a "Prohibited License" to include
 
 No Fab, Learn, or Quixel asset is currently declared as cleared for public source redistribution. Before using one, record its name, source URL, exact licence/version, acquisition date, attribution, and permitted redistribution format here. Do not commit the raw asset to the public repository unless its licence explicitly permits that distribution.
 
-## 6. Plugins enabled in `fps.uproject`
+## 6. Plugins declared in `fps.uproject`
 
-Currently declared plugins:
+The project descriptor currently references these plugins:
 
-- `GameplayStateTree`
-- `ModelingToolsEditorMode`
-- `ModelContextProtocol`
-- `MCPClientToolset`
-- `AllToolsets`
+- `GameplayStateTree` — gameplay/StateTree engine plugin; its exact engine version and target modules must be confirmed in the installed Unreal Engine 5.8 distribution.
+- `ModelingToolsEditorMode` — editor-only modelling tool (`TargetAllowList: ["Editor"]`).
+- `ModelContextProtocol`, `MCPClientToolset`, and `AllToolsets` — optional local development/automation tools. Each reference is enabled for developers who have the plugin installed, marked `Optional: true`, and restricted with `TargetAllowList: ["Editor"]`. A clean installation without these tools should skip them rather than require the user to install them to open the game project. They must not be included in game targets or packaged builds.
 
-Their availability within an Unreal installation does not itself establish that every plugin is freely redistributable. Confirm the plugin source, version, runtime/editor scope, licence and packaging behaviour. Do not include an editor-only plugin or its source in a public release unless its terms allow it.
+The MCP auto-start setting in `Config/DefaultEditorPerProjectUserSettings.ini` is a local editor preference; it does not make the MCP plugins a game dependency. These plugin references do not include plugin source or binaries in this repository. Their upstream source, exact version, licence, dependencies and redistribution terms still require verification on any developer machine that installs them. Do not redistribute an editor-only or third-party plugin, or its source, unless its terms explicitly allow it.
 
 ## 7. Python tool dependencies
 
