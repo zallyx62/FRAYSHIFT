@@ -74,19 +74,35 @@ These paths are a provisional inventory, not proof that every file is an Epic Ex
 
 Unreal Engine code and Engine Tools are not licensed by RIXE. Do not commit engine source or redistribute Engine Tools outside the channels permitted by the EULA. When a distributed game incorporates Licensed Technology, Epic's EULA requires it to be included in object code as an inseparable part of the Product and requires the applicable end-user licence/disclaimer. Do not package Epic source assets separately.
 
-The Unreal Engine EULA's Non-Compatible Licenses clause (section 6(c)) names GPL, LGPL (subject to its stated exception) and CC BY-SA as examples. It does not name PolyForm Noncommercial or CC BY-NC 4.0. This is not express Epic approval of either licence. The separation described here is intended to keep Epic technology under Epic's own terms, RIXE software under PolyForm, and separate RIXE art/documentation under CC BY-NC. Compatibility of the actual combined project still requires written Epic clarification or qualified legal review before definitive clearance.
+The current Unreal Engine EULA expressly excludes assets downloaded from an Epic-operated marketplace, including Fab, from the definition of Licensed Technology; those assets remain under their own applicable content licence. Section 6(c) does not say that every non-commercial asset or every third-party licence is automatically incompatible. It applies when a licence would directly or indirectly require the Epic Licensed Technology itself to be governed by terms other than the Unreal EULA. Its examples are GPL, LGPL (subject to the stated exception) and CC BY-SA. It does not name PolyForm Noncommercial or CC BY-NC 4.0; this is neither an express approval nor a categorical prohibition of those licences by name. Keep the scopes separate: do not apply RIXE licences to Engine Code, Examples, Starter Content, Fab assets or other third-party works. The free Fab workflow in section 5 uses the Fab EULA/Standard licence or CC BY as displayed on the listing. This reading is an interpretation of the published text, not an individual written clearance from Epic for every possible project combination.
 
-## 5. Epic Marketplace, Fab, Learn, and Quixel content
+## 5. Free Fab assets used in RIXE
 
-Content acquired through Fab is governed by the current Fab EULA and the exact licence shown on the product listing; migrated UE Marketplace listings may retain a legacy licence. Under Fab Standard, the buyer may integrate the asset into a commercial project and distribute that project within the Standard terms, but may not redistribute the asset as a standalone product. The public summary is non-binding, so the complete Fab EULA controls. Content acquired through the Learn tab or older Quixel/Marketplace channels may instead remain under the Epic Content License Agreement or the licence that applied at acquisition. Do not apply one channel's licence rules automatically to another channel.
+The approved owner scope is to download and use **free 3D assets only** from Fab. RIXE does not plan to sell assets on Fab or purchase paid assets.
 
-The Fab legal index lists a current Fab Distribution Agreement for publishers separately from the Fab EULA for buyers. The full current publisher agreement is presented through seller onboarding and was not readable in the public page used for this audit. The separately accessible legacy UE Marketplace Distribution Agreement includes a "Prohibited License" definition covering certain non-commercial-only and source-disclosure conditions; do not assume, without checking the accepted seller agreement, that every clause is identical in the current Fab agreement. For risk control, current RIXE software/artwork already covered by PolyForm Noncommercial or CC BY-NC 4.0, and any derivatives, are excluded from Fab submissions. Do not rely on dual-licensing the same existing asset to bypass a possible prohibited-licence warranty.
+Fab currently documents two licence families for free assets:
+- **Fab Standard** may be offered free or for sale. It permits integrating and modifying the asset in a project and distributing the project with the asset incorporated, but does not permit standalone redistribution of the raw asset.
+- **Creative Commons Attribution (CC BY)** is free and permits reuse/adaptation subject to the exact Creative Commons version and attribution conditions displayed on the listing.
 
-A future Fab product must come from a separate, privately maintained line of new and independently authored assets, with no derivative material from the current RIXE non-commercial works, Unreal Examples/Starter Content, Fab/Learn/Quixel content, plugins or other third-party works. Do not apply PolyForm or CC BY-NC to that Fab-only package. Verify authorship, signed contributor rights, all dependencies, trademarks and the actual current Fab Distribution Agreement before submitting it under Fab Standard. Keep the product source outside this public repository.
+For every download, verify the exact licence on the product page and record the product name, publisher, listing URL, date, licence version, and dependencies. A zero price does not mean public domain or unrestricted redistribution.
 
-Conversely, an asset acquired from Fab under a valid Standard licence may be integrated into RIXE commercially within the displayed licence terms. Do not redistribute its source as a standalone asset; keep it in the permitted project/collaborator workflow. For migrated UE Marketplace or Quixel purchases, retain the exact historical licence shown for the item.
+Do not use a migrated listing that still displays the legacy UE Marketplace licence unless its historical terms have been reviewed separately. Avoid any listing whose licence is unclear or whose included third-party material/dependencies cannot be identified.
 
-No Fab, Learn, or Quixel asset is currently declared as cleared for public source redistribution. Before using one, record its name, source URL, exact licence/version, acquisition date, attribution, and permitted redistribution format here. Do not commit the raw asset to the public repository unless its licence explicitly permits that distribution.
+### Fab Standard source files
+
+Keep the raw source archive in the local, Git-ignored folder FabPrivate/, and imported Unreal packages in Content/FabPrivate/. These folders are excluded by .gitignore so raw Standard assets are not exposed through the public repository. The built RIXE game may include an asset as an integrated component of the project within the Standard licence terms. Standard allows sharing with actual project collaborators, including through a private repository; it does not allow publishing the asset as a standalone source download.
+
+A contributor who needs the asset must obtain the free listing under the applicable EULA or receive access through the project workflow permitted by that licence. Do not copy the raw Standard source into public GitHub.
+
+### CC BY source files
+
+CC BY assets may be tracked in the public repository when the listing and the exact licence permit that distribution. Add the creator attribution, title, source/listing URL, licence version and any changes to this file or to a dedicated asset notice. Do not apply PolyForm Noncommercial or CC BY-NC 4.0 to CC BY material; preserve its original CC BY conditions.
+
+### Relationship to RIXE licences
+
+PolyForm Noncommercial applies only to original rights-cleared RIXE software. CC BY-NC 4.0 applies only to original rights-cleared RIXE artwork and documentation. Neither licence applies to Unreal Engine, Epic examples, Fab Standard assets, Fab CC BY assets, or other third-party content merely because the files are imported into the RIXE project.
+
+No Fab-origin asset is currently identified in the 539-entry Unreal package manifest. That statement is limited to the manifest's paths and metadata; package-internal dependencies have not been inspected and each new Fab asset must be registered individually.
 
 ## 6. Plugins declared in `fps.uproject`
 
