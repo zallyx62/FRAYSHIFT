@@ -6,6 +6,7 @@ import ast
 import json
 import math
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -120,6 +121,19 @@ def validate_dsl_sources() -> None:
 
 
 
+def validate_web_prototype_syntax() -> None:
+    """Parse every prototype-web script so a syntax error cannot reach main unnoticed."""
+    node = shutil.which("node")
+    if node is None:
+        print("NOTE: node not found; prototype-web JavaScript syntax was not checked.")
+        return
+    scripts = sorted((ROOT / "prototype-web").glob("*.js"))
+    require(scripts, "no JavaScript files found in prototype-web/")
+    for path in scripts:
+        result = subprocess.run([node, "--check", str(path)], check=False, capture_output=True, text=True, timeout=60)
+        require(result.returncode == 0, f"invalid JavaScript syntax ({path.relative_to(ROOT)}): {result.stderr[-1000:]}")
+
+
 def validate_spec_structure() -> None:
     """Guard the generated specification against missing sections, stale indexes and joined bullets."""
     spec_dir = ROOT / "spec"
@@ -216,6 +230,7 @@ def main() -> None:
             raise SystemExit(f"FAILED: invalid Python syntax ({path.relative_to(ROOT)}): {exc}") from exc
 
     validate_dsl_sources()
+    validate_web_prototype_syntax()
 
     import rixe_weapons
 
