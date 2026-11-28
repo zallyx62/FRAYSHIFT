@@ -9,7 +9,8 @@
 - PolyForm applies only to original software; CC BY-NC applies only to original artwork and written documentation. Their exact rights-cleared scopes are listed in `THIRD_PARTY_NOTICES.md`. It does not apply to Unreal Engine, Epic Examples/Starter Content, Fab/Learn/Quixel material, plugins, or other third-party works.
 - The owner can independently grant a separate commercial licence for rights they actually own. PolyForm does not itself transfer ownership to the owner or make third-party contributions the owner's property.
 - Existing clones received under the earlier GPL remain under the GPL for the versions already distributed; changing the current repository does not revoke those prior grants.
-- **Still open:** obtain written Epic clarification or qualified legal review on the actual combination under Unreal EULA section 6(c); prove the provenance of template files; complete asset/plugin inventory; validate packaged-game EULA and notices.
+- **Operational Fab decision:** keep all current PolyForm/CC BY-NC RIXE works and their derivatives out of Fab submissions. Use a separate, privately maintained Fab-only line of new, independently authored assets, not covered by the RIXE non-commercial licences and free of Epic/third-party material. Fab Standard assets may be acquired and integrated into RIXE under their displayed buyer licence. The procedure and legal distinctions are in `FAB_UNREAL_LICENSE_DECISION_2026-11-28.md`.
+- **Still open for full legal clearance:** qualified review of the actual combined project under Unreal EULA §6(c), evidence for template/asset provenance, plugin/dependency inventory, the complete current Fab publisher agreement before any seller submission, and packaged-game EULA/notices.
 - Do not claim Epic has expressly approved PolyForm or CC BY-NC. Neither is named in the current EULA examples clause.
 
 ## 2. Field of view
