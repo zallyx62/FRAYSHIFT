@@ -402,7 +402,9 @@ Ce modèle est **source disponible**, et non open source au sens de l'OSI : ces 
 - L'EULA Unreal (§6(c)) interdit les licences qui imposeraient directement ou indirectement que la technologie Epic soit gouvernée par des conditions différentes. Cette clause cite GPL, LGPL (sauf liaison dynamique d'une bibliothèque partagée) et CC BY-SA comme exemples ; elle ne cite ni PolyForm Noncommercial ni CC BY-NC 4.0.
 - L'absence de ces deux licences dans la liste n'est **pas** une validation ou autorisation expresse d'Epic. La séparation des périmètres vise à maintenir la technologie Epic sous les conditions Epic, le code RIXE sous PolyForm et les œuvres artistiques/documentaires RIXE sous CC BY-NC. La compatibilité de l'ensemble concret doit encore être confirmée par Epic par écrit ou par une revue juridique qualifiée.
 - L'EULA définit les « Examples » comme les ressources des dossiers Samples et Templates de l'installation. Sa section 5(b) permet de redistribuer ces Examples, y compris modifiés, en source ou en objet à des tiers. Cette exception s'applique seulement aux fichiers dont la provenance et le statut d'Example sont vérifiés pour la version d'Unreal utilisée.
-- Les contenus Fab/Marketplace/Learn/Quixel ont des régimes distincts. L'accord Marketplace d'Epic définit notamment comme « Prohibited License » une licence limitée à des usages non commerciaux et interdit les contenus soumis à cette catégorie dans les éléments présentés au Marketplace. Ne pas soumettre de contenu PolyForm ou CC BY-NC à Fab sans autorisation écrite d'Epic et examen juridique.
+- Les contenus Fab/Marketplace/Learn/Quixel ont des régimes distincts. Le Fab EULA (acheteur) et le Fab Distribution Agreement (éditeur) sont deux contrats séparés ; le résumé public de Fab Standard permet l'utilisation commerciale d'un asset intégré, mais le texte complet du Fab EULA prévaut.
+- L'ancien Marketplace Distribution Agreement public contient une définition de « Prohibited License » couvrant certaines conditions non commerciales ; le texte complet du Fab Distribution Agreement actuel n'était pas lisible publiquement pendant cet audit. Ne pas affirmer que le contrat actuel est identique à l'ancien ni qu'il approuve PolyForm/CC BY-NC.
+- Règle RIXE : garder les œuvres actuelles sous PolyForm/CC BY-NC et leurs dérivés hors des soumissions Fab. Ne pas soumettre les 539 paquets Unreal non vérifiés, les contenus Epic ou tiers. Les futurs produits Fab doivent être nouveaux, indépendants, non dérivés, détenus/clearés, sans PolyForm ni CC BY-NC, gardés hors du dépôt public et soumis après revue du contrat vendeur courant. Les assets Standard achetés sur Fab peuvent être intégrés à RIXE selon la licence affichée. Voir FAB_UNREAL_LICENSE_DECISION_2026-11-28.md.
 - Pour les builds distribuées, respecter le format objet et les conditions de l'EULA/Content License Agreement, l'accord utilisateur final, les notices et les crédits applicables.
 
 ### Contrôles obligatoires avant distribution
@@ -411,7 +413,7 @@ Ce modèle est **source disponible**, et non open source au sens de l'OSI : ces 
 3. Vérifier séparément les droits sur les fichiers logiciels sous PolyForm et les œuvres artistiques/documentaires sous CC BY-NC, avec les attributions requises.
 4. Contrôler les plugins de `fps.uproject`, leurs modules Editor/Runtime et leurs conditions d'inclusion dans un package.
 5. Examiner l'artefact exact de build : aucun Engine Code ou contenu Epic ne doit être redistribué en source hors permission expresse ; conserver les avis et utiliser un EULA utilisateur final conforme.
-6. Obtenir une confirmation écrite d'Epic ou une revue juridique qualifiée sur la séparation des licences et l'application de §6(c).
+6. Pour toute soumission Fab, conserver la version du Fab Distribution Agreement effectivement acceptée et vérifier le droit sur chaque fichier du pack ; utiliser exclusivement la filière Fab distincte prévue par la décision Fab/Unreal.
 7. Faire préparer/revoir un accord de contribution conforme au droit applicable ; auditer les contributions déjà intégrées.
 8. Refaire le contrôle des conditions Epic au moment de toute release.
 
@@ -419,7 +421,7 @@ Ce modèle est **source disponible**, et non open source au sens de l'OSI : ces 
 Ne pas traiter une PR comme une cession de droits. Aucune contribution externe ne doit être incluse dans une release commerciale avant la signature d'un accord séparé, examiné juridiquement, qui donne au propriétaire les droits commerciaux nécessaires et délimite précisément les droits, territoires, supports et durées concernés. Vérifier aussi les apports déjà intégrés. En France, les transmissions de droits d'auteur sont soumises à des exigences écrites et de précision (Code de la propriété intellectuelle, articles L131-2 et L131-3).
 
 ### État
-L'utilisation privée et le développement peuvent se poursuivre dans les limites des licences applicables. Le dépôt source public ne constitue pas une preuve de conformité de l'ensemble des actifs ni une autorisation de distribuer une build. Ne pas annoncer une release juridiquement validée avant la clôture des contrôles ci-dessus.
+L'utilisation privée et le développement peuvent se poursuivre dans les limites des licences applicables. Le dépôt source public ne constitue pas une preuve de conformité de l'ensemble des actifs ni une autorisation de distribuer une build. Ne pas annoncer une release juridiquement validée avant la clôture des contrôles de provenance, plugins, packaging et revue de la combinaison effective sous Unreal EULA §6(c).
 ## 15. Conditions minimales d'une alpha publique
 
 - Hébergement et connexion documentés et testés sur plusieurs réseaux.
@@ -865,7 +867,11 @@ Ne jamais qualifier cette étape de jeu complet ou de produit final. Employer le
 - Le dépôt indique partir du modèle officiel « First Person / Arena Shooter », mais la seule mention de ce modèle ne prouve pas que chaque fichier présent, notamment les ressources sous `Content/Characters`, `Content/Weapons`, `Content/Variant_Shooter`, `Content/__ExternalActors__` et `Content/__ExternalObjects__`, provienne exactement des dossiers Samples/Templates. Il faut établir cette provenance fichier par fichier ou par lot homogène.
 - L'EULA §6(c) interdit d'associer la Licensed Technology à un code ou contenu dont la licence imposerait que tout ou partie de la technologie Epic soit gouvernée par d'autres conditions. La clause cite explicitement GPL, LGPL (sauf simple liaison dynamique de bibliothèque partagée) et CC BY-SA. Ni PolyForm Noncommercial ni CC BY-NC 4.0 ne sont nommées. Cela ne constitue pas une approbation expresse d'Epic.
 - L'Epic Content License Agreement s'applique aux contenus distribués via Marketplace, Learn tab, Quixel et autres canaux couverts. Il limite généralement la redistribution de Licensed Content à l'objet, intégré de manière inséparable dans un projet, et interdit la distribution source publique hors exceptions prévues.
-- L'accord Marketplace d'Epic définit une « Prohibited License » qui inclut une licence exigeant que des contenus soient redistribuables sans frais/minimalement ou uniquement à des fins non commerciales. Il interdit de soumettre du contenu contenant de tels éléments ou leurs dérivés (§2(c), §11). Ne soumettre ni les éléments PolyForm ni les éléments CC BY-NC à Fab sans permission écrite ou structure différente juridiquement validée.
+- Fab sépare le Fab EULA (droits de l'acheteur) du Fab Distribution Agreement (droits/obligations de l'éditeur). Le résumé public Fab Standard permet l'utilisation commerciale d'un asset intégré dans un projet, mais n'est pas contraignant : le texte complet du Fab EULA prévaut. Le texte complet du Fab Distribution Agreement actuel, accepté pendant l'onboarding éditeur, n'était pas lisible publiquement pendant cet audit.
+- L'ancien Marketplace Distribution Agreement accessible publiquement définit une « Prohibited License » couvrant notamment certaines conditions non commerciales et interdit des soumissions contenant de tels éléments ou leurs dérivés (§2(c), §11). Ne pas transposer automatiquement cette clause au contrat Fab actuel sans lecture de sa version acceptée.
+- Règle conservatrice RIXE : ne pas soumettre à Fab les contenus déjà placés sous PolyForm Noncommercial ou CC BY-NC 4.0, ni leurs dérivés, les 539 paquets Unreal non vérifiés, les ressources Epic et les contenus tiers. Ne pas compter sur une double licence pour contourner une éventuelle garantie du contrat éditeur.
+- La voie Fab retenue est une filière distincte et privée : assets nouveaux et indépendants, non dérivés des contenus RIXE sous licences non commerciales ou des contenus Epic/tiers, entièrement détenus/autorisés, sans PolyForm/CC BY-NC appliqué, avec contributions et dépendances documentées, après lecture du Fab Distribution Agreement actuel.
+- Un asset acheté sur Fab sous licence Standard valable peut être intégré commercialement au jeu selon le texte affiché ; ne pas redistribuer la ressource seule. Les produits migrés de l'ancien Marketplace peuvent garder leur licence historique si leur fiche l'indique. Voir FAB_UNREAL_LICENSE_DECISION_2026-11-28.md.
 
 ### Architecture de licence retenue
 
@@ -874,7 +880,7 @@ Ne jamais qualifier cette étape de jeu complet ou de produit final. Employer le
 3. Garder les fichiers Epic sous les conditions Epic, sans les placer sous une licence RIXE ni prétendre en détenir les droits.
 4. Garder les contenus tiers sous leurs licences respectives ; ne pas publier les fichiers sources bruts de contenus dont la licence l'interdit.
 5. Pour une build de jeu, distribuer la technologie Epic dans les formats autorisés, avec les conditions utilisateur et crédits requis.
-6. Ne pas soumettre de contenu PolyForm ou CC BY-NC à Fab sans autorisation écrite d'Epic et validation juridique.
+6. Garder les contenus RIXE déjà sous licences non commerciales hors de Fab ; n'utiliser que la filière Fab distincte, indépendante et droits-clearée décrite dans FAB_UNREAL_LICENSE_DECISION_2026-11-28.md.
 7. Pour les contributeurs, exiger un accord distinct signé avant d'inclure leur travail dans la version officielle/commerciale ; une PR ne transfère pas automatiquement les droits.
 
 ### Contrôles à terminer
@@ -885,13 +891,14 @@ Ne jamais qualifier cette étape de jeu complet ou de produit final. Employer le
 - [ ] Auditer les cinq plugins activés dans `fps.uproject`, leur licence et leur inclusion éventuelle dans un package.
 - [ ] Vérifier les dépendances Python et les licences avant leur éventuelle redistribution avec les outils.
 - [ ] Faire vérifier le package final : formats d'actifs Epic, avis, crédits et EULA utilisateur final.
-- [ ] Obtenir une réponse écrite d'Epic ou une revue juridique qualifiée sur la compatibilité effective des deux licences avec l'EULA §6(c).
+- [ ] Conserver le Fab Distribution Agreement effectivement accepté et confirmer les droits sur chaque ressource avant toute soumission Fab.
+- [ ] Faire vérifier par un juriste la combinaison réelle des licences RIXE et de l'EULA §6(c) avant clearance définitive de la build.
 - [ ] Faire préparer/revoir un accord de contribution conforme au droit applicable ; auditer les contributions déjà intégrées.
 - [ ] Refaire les vérifications au moment de chaque publication.
 
 ### Conclusion
 
-La séparation entre le logiciel RIXE (PolyForm), les œuvres artistiques/documentaires (CC BY-NC) et la technologie Epic (conditions Epic) est une architecture plus claire. Creative Commons précise que CC convient aux œuvres artistiques séparées comme les graphismes et musiques de jeux, mais déconseille son usage pour les logiciels. Toutefois, la provenance des fichiers et la compatibilité de la combinaison réelle ne sont pas entièrement démontrées ; aucune de ces licences n'est nommée par Epic comme licence approuvée. Le projet ne peut donc pas être déclaré définitivement « sans risque juridique » à ce stade. Ne pas annoncer une build publique ou commerciale comme validée avant la clôture des contrôles.
+La séparation entre le logiciel RIXE (PolyForm), les œuvres artistiques/documentaires (CC BY-NC) et la technologie Epic (conditions Epic) est une architecture plus claire. Creative Commons précise que CC convient aux œuvres artistiques séparées comme les graphismes et musiques de jeux, mais déconseille son usage pour les logiciels. Toutefois, la provenance des fichiers et la compatibilité de la combinaison réelle ne sont pas entièrement démontrées ; aucune de ces licences n'est nommée par Epic comme licence approuvée. Le projet ne peut donc pas être déclaré définitivement « sans risque juridique » à ce stade. La règle Fab pratique est désormais définie : assets achetés intégrables selon leur licence, assets vendeurs RIXE uniquement dans une filière séparée et sans licence non commerciale. Ne pas annoncer une build publique ou commerciale comme validée avant la clôture des contrôles.
 ## 26. Lobby public, continuité des parties, identité sonore et modes Chaos — ajouts approuvés
 
 ### Lobby public à lancement automatique, inspiré de Black Ops II
