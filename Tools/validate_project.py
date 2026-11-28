@@ -276,6 +276,96 @@ def validate_asset_provenance_manifest() -> None:
             "asset provenance manifest asset_count does not match entries")
 
 
+def validate_fab_private_gitignore() -> None:
+    """Prevent accidentally publishing raw free Fab Standard sources or local reports."""
+    for path_text in (
+        "FabPrivate/example.zip",
+        "Content/FabPrivate/example.uasset",
+        "ASSET_PROVENANCE_COMPARISON.json",
+    ):
+        result = subprocess.run(
+            ["git", "check-ignore", "--quiet", path_text],
+            cwd=ROOT, check=False, capture_output=True, text=True, timeout=30,
+        )
+        require(result.returncode == 0, f"private Fab/local evidence path is not Git-ignored: {path_text}")
+
+
+def validate_template_provenance_auditor() -> None:
+    """Exercise exact-path, exact-hash, changed-file, and not-found outcomes."""
+    from audit_template_provenance import build_report, git_blob_sha1
+
+    with tempfile.TemporaryDirectory(prefix="rixe-template-audit-") as tmp:
+        base = Path(tmp)
+        reference = base / "Reference" / "Content"
+        reference.mkdir(parents=True)
+        same_path = reference / "A.uasset"
+        renamed_path = reference / "B.uasset"
+        changed_path = reference / "C.umap"
+        same_path.write_bytes(b"identical-binary")
+        renamed_path.write_bytes(b"other-reference-binary")
+        changed_path.write_bytes(b"newer-or-resaved-map")
+
+        original = base / "original.bin"
+        missing = base / "missing.bin"
+        original.write_bytes(b"original-before-resave")
+        missing.write_bytes(b"no-reference-match")
+
+        entries = [
+            {
+                "path": "Content/A.uasset",
+                "git_blob_sha": git_blob_sha1(same_path),
+                "bytes": same_path.stat().st_size,
+                "source_classification": "EPIC_TEMPLATE_CANDIDATE_UNVERIFIED",
+                "license": "UNASSIGNED_PENDING_VERIFICATION",
+                "redistribution": "BLOCKED_PENDING_VERIFICATION",
+            },
+            {
+                "path": "Content/Renamed.uasset",
+                "git_blob_sha": git_blob_sha1(same_path),
+                "bytes": same_path.stat().st_size,
+                "source_classification": "EPIC_TEMPLATE_CANDIDATE_UNVERIFIED",
+                "license": "UNASSIGNED_PENDING_VERIFICATION",
+                "redistribution": "BLOCKED_PENDING_VERIFICATION",
+            },
+            {
+                "path": "Content/C.umap",
+                "git_blob_sha": git_blob_sha1(original),
+                "bytes": original.stat().st_size,
+                "source_classification": "MIXED_MAP_DATA_UNVERIFIED",
+                "license": "UNASSIGNED_PENDING_VERIFICATION",
+                "redistribution": "BLOCKED_PENDING_VERIFICATION",
+            },
+            {
+                "path": "Content/Missing.uasset",
+                "git_blob_sha": git_blob_sha1(missing),
+                "bytes": missing.stat().st_size,
+                "source_classification": "RIXE_CANDIDATE_UNVERIFIED",
+                "license": "UNASSIGNED_PENDING_VERIFICATION",
+                "redistribution": "BLOCKED_PENDING_VERIFICATION",
+            },
+        ]
+        report = build_report(
+            {"asset_count": len(entries), "assets": entries},
+            reference,
+            "5.8",
+            "Synthetic test fixture",
+        )
+        expected = {
+            "EXACT_PATH_AND_BINARY_MATCH": 1,
+            "EXACT_BINARY_MATCH_DIFFERENT_PATH": 1,
+            "SAME_PATH_DIFFERENT_BINARY": 1,
+            "NO_MATCH_FOUND": 1,
+        }
+        require(report.get("comparison_status_counts") == expected,
+                "template provenance auditor returned unexpected comparison classifications")
+        require(all(item.get("current_license_status") == "UNASSIGNED_PENDING_VERIFICATION"
+                    for item in report["assets"]),
+                "template provenance auditor must not alter licence status")
+        require(all(item.get("current_redistribution_status") == "BLOCKED_PENDING_VERIFICATION"
+                    for item in report["assets"]),
+                "template provenance auditor must not alter redistribution status")
+
+
 def validate_spec_splitter_collisions() -> None:
     """Regression-test repeated section headings without touching the working tree."""
     from split_spec import split_text
@@ -301,6 +391,8 @@ def validate_spec_splitter_collisions() -> None:
 def main() -> None:
     validate_spec_splitter_collisions()
     validate_asset_provenance_manifest()
+    validate_fab_private_gitignore()
+    validate_template_provenance_auditor()
     validate_spec_structure()
     project = load_json(ROOT / "fps.uproject")
     require(project.get("EngineAssociation") == "5.8", "fps.uproject must target Unreal Engine 5.8")
