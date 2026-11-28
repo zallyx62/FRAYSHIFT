@@ -182,6 +182,19 @@ def main() -> None:
     require(all(isinstance(name, str) and name for name in plugin_names), "fps.uproject: plugin names must be non-empty strings")
     require(len(plugin_names) == len(set(plugin_names)), "fps.uproject: duplicate plugin names detected")
 
+    plugin_by_name = {item["Name"]: item for item in plugins}
+    optional_editor_plugins = ("ModelContextProtocol", "MCPClientToolset", "AllToolsets")
+    for name in optional_editor_plugins:
+        plugin = plugin_by_name.get(name)
+        require(plugin is not None, f"fps.uproject: missing editor tooling plugin reference {name}")
+        require(plugin.get("Enabled") is True, f"fps.uproject: {name} must remain enabled for local tooling")
+        require(plugin.get("Optional") is True, f"fps.uproject: {name} must be optional on clean installations")
+        require(plugin.get("TargetAllowList") == ["Editor"], f"fps.uproject: {name} must be Editor-only")
+    require(
+        plugin_by_name.get("ModelingToolsEditorMode", {}).get("TargetAllowList") == ["Editor"],
+        "fps.uproject: ModelingToolsEditorMode must remain Editor-only",
+    )
+
     engine_ini = (ROOT / "Config/DefaultEngine.ini").read_text(encoding="utf-8")
     require("r.RayTracing=False" in engine_ini, "hardware ray tracing must remain disabled by default")
     require("r.RayTracing=True" not in engine_ini, "global hardware ray tracing activation detected")
@@ -190,12 +203,18 @@ def main() -> None:
     required_configured_assets = {
         "EditorStartupMap": (" /Game/Variant_Shooter/Lvl_ArenaShooter.Lvl_ArenaShooter", ROOT / "Content/Variant_Shooter/Lvl_ArenaShooter.umap"),
         "GameDefaultMap": (" /Game/Variant_Shooter/Lvl_ArenaShooter.Lvl_ArenaShooter", ROOT / "Content/Variant_Shooter/Lvl_ArenaShooter.umap"),
+        "ServerDefaultMap": (" /Game/Variant_Shooter/Lvl_ArenaShooter.Lvl_ArenaShooter", ROOT / "Content/Variant_Shooter/Lvl_ArenaShooter.umap"),
         "GlobalDefaultGameMode": (" /Game/Variant_Shooter/Blueprints/BP_ShooterGameMode.BP_ShooterGameMode_C", ROOT / "Content/Variant_Shooter/Blueprints/BP_ShooterGameMode.uasset"),
+        "GlobalDefaultServerGameMode": (" /Game/Variant_Shooter/Blueprints/BP_ShooterGameMode.BP_ShooterGameMode_C", ROOT / "Content/Variant_Shooter/Blueprints/BP_ShooterGameMode.uasset"),
         "GameInstanceClass": (" /Game/Rixe/Blueprints/BP_RixeGameInstance.BP_RixeGameInstance_C", ROOT / "Content/Rixe/Blueprints/BP_RixeGameInstance.uasset"),
     }
     for key, (value, asset_path) in required_configured_assets.items():
         require(f"{key}={value.strip()}" in engine_ini, f"DefaultEngine.ini: unexpected or missing {key}")
         require(asset_path.is_file(), f"configured Unreal asset is missing: {asset_path.relative_to(ROOT)}")
+
+    require("bUseSplitscreen=False" in engine_ini, "DefaultEngine.ini: split screen must remain disabled")
+    input_ini = (ROOT / "Config/DefaultInput.ini").read_text(encoding="utf-8")
+    require("bEnableMouseSmoothing=False" in input_ini, "DefaultInput.ini: mouse smoothing must remain disabled")
 
     metadata = load_json(TOOLS / "weapons_meta.json")
     require(isinstance(metadata, dict) and metadata, "weapons_meta.json must contain weapon metadata")
