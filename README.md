@@ -2,6 +2,8 @@
 
 FPS d'arène par équipes, en cours de construction sous **Unreal Engine 5.8** (projet Blueprint).
 
+**Priorités plateformes :** PC Windows en priorité principale ; Steam Deck comme objectif de compatibilité pour pouvoir réellement jouer via Proton après la première build Windows ; PlayStation 5 et PlayStation 4 comme pistes à long terme, différées après stabilisation PC/Steam Deck. La compatibilité Steam Deck n'implique pas une publication sur la boutique Steam.
+
 ## État
 
 Voir [UNREAL.md](UNREAL.md) pour le détail des modifications faites dans Unreal.

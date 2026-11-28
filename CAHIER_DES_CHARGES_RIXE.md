@@ -418,11 +418,20 @@ L'utilisation privée et le développement peuvent se poursuivre dans les limite
 
 ## 16. Jeu multiplateforme et parité de gameplay
 
-### Objectif du propriétaire
-RIXE doit être accessible depuis un navigateur web et sous forme installable (au minimum Windows), avec possibilité d'étendre ensuite à d'autres plateformes. Tous les joueurs doivent retrouver les mêmes règles, armes, cartes, déplacements, capacités, objectifs, progression et conditions de victoire. Une différence de rendu est acceptable ; une différence de gameplay ou un avantage compétitif lié à la plateforme ne l'est pas.
+### Priorités de plateformes — ordre de livraison
+1. **PC Windows : plateforme principale et priorité absolue.** La première version jouable, les validations de gameplay, le réseau, les performances et les mises à jour sont d'abord conçus et testés sur PC Windows. Aucun chantier secondaire ne doit retarder cette cible.
+2. **Steam Deck : objectif de compatibilité de jeu après la première build Windows jouable.** Le résultat attendu est de pouvoir installer/lancer RIXE et y jouer réellement sur un Steam Deck, d'abord avec le client Windows via Proton (jeu ajouté comme jeu non-Steam). Il ne s'agit pas seulement d'un préréglage graphique et cela n'exige pas, à ce stade, une publication sur la boutique Steam. Voir la section 73 pour les critères propres à l'appareil.
+3. **Navigateur : piste secondaire et expérimentale.** Pixel Streaming ou un client web distinct ne doit être étudié qu'après la stabilisation du client PC et sans détourner les ressources nécessaires au jeu PC/Steam Deck. Aucun service distant payant n'est autorisé sans accord explicite.
+4. **Linux natif et autres systèmes PC : étude ultérieure.** Une build Linux native peut être évaluée après les validations PC Windows et Steam Deck via Proton ; elle n'est pas un préalable à leur livraison.
+5. **PlayStation 5 et PlayStation 4 : objectif à long terme, explicitement différé.** Ne commencer ni portage ni travail spécifique console pendant les premières phases PC. Réévaluer seulement après une version PC stable et une compatibilité Steam Deck validée, en fonction de la faisabilité technique, de l'accès aux programmes développeurs et SDK, du matériel de test, des exigences de certification, des licences et des coûts. Toute dépense nécessite l'accord explicite du propriétaire et ne doit jamais bloquer la version PC.
+
+Cet ordre exprime les priorités de livraison : il ne promet pas qu'une plateforme est déjà prise en charge. La présence d'un système ou d'un RHI dans la configuration Unreal ne constitue pas une preuve de compilation, de lancement ou de compatibilité réelle.
+
+### Objectif de parité
+RIXE doit conserver les mêmes règles, armes, cartes, déplacements, capacités, objectifs, progression et conditions de victoire sur toutes les plateformes effectivement prises en charge. Une différence de rendu est acceptable ; une différence de gameplay ou un avantage compétitif lié à la plateforme ne l'est pas.
 
 ### Distinguer les voies techniques
-1. **Client Unreal natif** : priorité de référence pour Windows, puis étude de macOS/Linux et des plateformes mobiles/consoles selon faisabilité, matériel, exigences de publication et coûts. C'est la voie qui conserve directement le rendu Unreal local ; les niveaux de qualité peuvent varier selon le matériel.
+1. **Client Unreal natif PC** : Windows est la cible de référence initiale. C'est la voie qui conserve directement le rendu Unreal local ; les niveaux de qualité peuvent varier selon le matériel. L'exécution Windows via Proton sur Steam Deck est traitée comme un objectif de compatibilité distinct, défini à la section 73.
 2. **Navigateur avec Pixel Streaming** : exécuter une build Unreal sur une machine distante équipée d'un GPU, puis transmettre image et son au navigateur via WebRTC et renvoyer les commandes du joueur. Cette voie conserve réellement le rendu Unreal dans le navigateur, mais elle exige une infrastructure GPU, de la bande passante et une faible latence. Elle n'est pas considérée comme gratuite ou scalable par défaut et ne doit pas être déployée à grande échelle tant que le financement et les tests réseau ne le permettent pas.
 3. **Client web natif allégé** : si le streaming Unreal est trop coûteux ou trop lent, développer un client navigateur distinct avec rendu WebGL/WebGPU et interface adaptée. Il doit utiliser les mêmes règles de jeu, données, armes, cartes fonctionnelles, timings, validations serveur et protocole réseau que les clients Unreal. Les différences visuelles doivent rester cosmétiques et ne jamais masquer des informations utiles ou modifier les hitboxes, collisions, visibilité compétitive ou sensations de contrôle.
 
@@ -434,22 +443,21 @@ Ne pas présenter un client WebGL/WebGPU comme un jeu rendu par Unreal Engine : 
 - Définir une spécification commune et versionnée des règles, des armes, des cartes, des timings, des données de match et du protocole réseau.
 - Prévoir cross-play et salons communs entre plateformes compatibles, avec contrôles de latence, input, aide à la visée et équilibre clavier/souris/manette/tactile. Ne jamais donner un avantage artificiel à une plateforme.
 - Garder une base de contenu et de règles commune. Les niveaux de détail, textures, éclairage, effets, résolution et fréquence d'images peuvent être adaptés au matériel, sans modifier la simulation compétitive.
-- Tester séparément latence, stabilité, fréquence d'images, précision des commandes, lisibilité, accessibilité et performances sur navigateur et clients installés.
+- Tester séparément latence, stabilité, fréquence d'images, précision des commandes, lisibilité, accessibilité et performances sur chaque plateforme réellement ciblée.
 - Le navigateur doit rester utilisable sans installation lourde ; prévoir une page d'accueil légère, contrôles compatibles et avertissements clairs si l'appareil ou la connexion ne permet pas une expérience correcte.
 
 ### Déploiement progressif et contrainte zéro euro
-- Ne pas tenter de développer simultanément toutes les plateformes avant d'avoir une version Windows stable et une architecture réseau/serveur fiable.
-- Étape 1 : stabiliser et empaqueter le client Unreal Windows.
-- Étape 2 : valider un prototype Pixel Streaming sur réseau local ou infrastructure temporaire gratuite disponible, sans promettre une capacité publique permanente.
-- Étape 3 : comparer objectivement Pixel Streaming et client web allégé sur latence, qualité, coût par joueur, compatibilité et charge de développement ; faire un prototype navigateur seulement après ce comparatif.
-- Étape 4 : étendre aux autres plateformes natives selon les résultats et les moyens disponibles.
-- Aucun serveur GPU, hébergement cloud, abonnement ou service payant sans accord explicite : budget actuel 0 €.
+- **Étape 1 :** stabiliser, empaqueter et valider le client Unreal Windows sur PC. C'est le premier livrable et la base de référence.
+- **Étape 2 :** valider la jouabilité sur un Steam Deck réel via Proton, après obtention d'une build Windows jouable ; suivre les critères de la section 73.
+- **Étape 3 :** comparer objectivement Pixel Streaming et client web allégé sur latence, qualité, coût par joueur, compatibilité et charge de développement ; ne réaliser un prototype navigateur que si cela ne compromet pas les priorités précédentes.
+- **Étape 4 :** étudier une build Linux native ou d'autres systèmes PC si les résultats, le support et les moyens le justifient.
+- **Étape 5 :** étudier les portages PlayStation 5 et PlayStation 4 à long terme seulement, après validation PC/Steam Deck et revue des contraintes d'accès, certification, licences, matériel et coûts. Aucun portage console n'est engagé implicitement par ce cahier des charges.
+- Aucun serveur GPU, hébergement cloud, abonnement, kit de développement ou service payant sans accord explicite : budget actuel 0 €.
 
 Références techniques Epic à vérifier pour la version du moteur utilisée :
 - Pixel Streaming UE 5.8 : https://dev.epicgames.com/documentation/unreal-engine/overview-of-pixel-streaming-in-unreal-engine
 - Infrastructure Pixel Streaming : https://dev.epicgames.com/documentation/unreal-engine/pixel-streaming-infrastructure
 - Plateformes et packaging UE 5.8 : https://dev.epicgames.com/documentation/en-us/unreal-engine/packaging-your-project
-
 ## 17. Réseau compétitif, protection communautaire et équilibrage par les données
 
 ### 17.1 Réseau adapté aux FPS compétitifs
@@ -2758,35 +2766,41 @@ Permettre à chaque joueur de personnaliser l’arrière-plan de l’écran de c
 
 ## 73. Compatibilité Steam Deck — ajout approuvé le 27 novembre 2026
 
-RIXE doit être jouable confortablement sur Steam Deck. Cette compatibilité ne modifie ni les règles, ni les armes, ni les cartes, ni la simulation serveur : elle ne doit donner aucun avantage ni aucun désavantage de gameplay (section 16).
+RIXE doit être réellement jouable sur un Steam Deck physique. L'objectif est de pouvoir lancer le jeu et jouer à une session complète avec les commandes intégrées ; un simple préréglage graphique ou la présence de fichiers de configuration Linux ne suffit pas. Le PC Windows reste la plateforme principale et la première priorité de livraison (section 16). Cette cible Steam Deck vient après la première build Windows jouable et ne doit pas retarder le développement PC.
 
 ### 73.1 Voie technique et budget
-- Voie initiale : le client Windows exécuté via Proton, ajouté comme jeu non-Steam, sans frais. Étudier ensuite une build Linux native, conformément à la section 16 (étape 4).
-- Ne pas engager de frais de publication sur la boutique Steam ni aucune dépense sans accord explicite préalable (budget 0 €, sections 13 et 27.8). Vérifier la compatibilité de la licence du dépôt et des contenus Epic avec toute distribution sur cette boutique (sections 14 et 25).
+- Voie initiale : utiliser le client Windows de RIXE via Proton sur SteamOS, en l'ajoutant comme jeu non-Steam. Cette voie vise la compatibilité pour jouer sur l'appareil ; elle ne nécessite pas, à ce stade, une publication ou une vente sur la boutique Steam.
+- Étudier ensuite une build Linux native seulement si elle apporte un bénéfice mesuré et reste compatible avec le budget de 0 € (section 16).
+- Ne pas engager de frais de publication sur la boutique Steam ni aucune dépense sans accord explicite préalable (sections 13 et 27.8). Vérifier la compatibilité de la licence du dépôt et des contenus Epic avant toute distribution sur cette boutique (sections 14 et 25).
 - Ne jamais afficher ni revendiquer un label de compatibilité Steam Deck avant des tests sur matériel réel.
 
 ### 73.2 Commandes
 - Prise en charge de la manette intégrée, de Steam Input, du gyroscope et des pads tactiles, avec une disposition de commandes par défaut fournie et modifiable.
 - Appliquer les mêmes limites d'aide à la visée et d'équité entre périphériques que pour les autres manettes (sections 16 et 32). Le gyroscope et les pads ne doivent pas contourner ces limites.
-- Toutes les actions disponibles au clavier et à la souris doivent rester accessibles à la manette, y compris le chat, la roue de communication et les pings.
+- Toutes les actions essentielles disponibles au clavier et à la souris doivent rester accessibles à la manette, y compris les menus, le chat, la roue de communication et les pings. Prévoir un clavier virtuel pour les champs de saisie.
+- Vérifier les icônes, invites et changements de glyphes pour qu'ils correspondent aux commandes réellement actives.
 
 ### 73.3 Interface
 - Interface lisible et utilisable en environ 1280×800 (écran de 7 à 7,4 pouces) : tailles de texte, marqueurs et HUD vérifiés à distance de jeu portable.
-- Menus entièrement navigables à la manette, avec clavier virtuel pour la saisie de texte.
+- Menus entièrement navigables à la manette, sans étape obligatoire nécessitant une souris.
 - Profil d'interface « Steam Deck » sélectionné automatiquement lorsqu'il est détecté, avec possibilité de le changer.
+- Vérifier les proportions, zones de sécurité, fenêtres de confirmation, clavier virtuel et lisibilité en mode portable.
 
 ### 73.4 Performances et autonomie
 - Ne pas créer un septième préréglage prédéfini : conserver les six préréglages et le mode Personnalisé de la section 30. Proposer un profil de réglages recommandé « Steam Deck » enregistrable parmi les profils personnalisés nommés, modifiable par le joueur et sélectionnable automatiquement à la détection du matériel si celui-ci le souhaite.
 - Proposer un plafond d'images par seconde et un mode économie de batterie. Ces réglages ne modifient pas la simulation compétitive.
-- Mesurer images par seconde, stabilité, température et autonomie sur matériel réel, et publier les résultats sans les surévaluer.
+- Mesurer images par seconde, stabilité (dont 1 % low et temps de frame lorsque disponibles), température et autonomie sur matériel réel, et publier les résultats sans les surévaluer.
+- Vérifier le chemin de rendu réellement utilisé sous Proton, les shaders, les pilotes et les éventuelles solutions de secours. Ne pas supposer qu'une configuration RHI ou une cible Linux déclarée garantit la compatibilité.
 
 ### 73.5 Mise en veille et réseau
 - Après une mise en veille ou une perte de connexion, reprendre proprement : reconnexion à la partie ou retour au lobby, sans état incohérent ni pénalité injuste.
 - Vérifier le fonctionnement d'EOS, du chat vocal et de la protection anti-triche sous Proton/Linux. Documenter toute limite ; ne pas affaiblir la protection pour contourner une incompatibilité.
+- Vérifier aussi les installations, mises à jour et lancements répétés dans le parcours retenu, pas uniquement un lancement ponctuel depuis l'éditeur.
 
 ### 73.6 Critères d'acceptation
-- Une session complète (lobby, partie, retour au lobby) est jouée sur un Steam Deck réel, avec preuves et limites enregistrées dans `SUIVI_PHASES_RIXE.md`.
-- Tout élément non testé est marqué « non exécuté / non vérifié » avec la raison.
+- Une session complète (installation/lancement, lobby, partie, commandes, retour au lobby et fermeture propre) est jouée sur un Steam Deck réel avec le client Windows via Proton ; consigner modèle, version SteamOS/Proton, build du jeu, paramètres, résultats et limites dans `SUIVI_PHASES_RIXE.md`.
+- Tester les commandes intégrées sans clavier/souris externe pour les actions nécessaires au jeu normal.
+- Tout élément non testé est marqué « non exécuté / non vérifié » avec la raison. Aucun label « Steam Deck compatible/Verified » n'est revendiqué sans les validations correspondantes.
 - Cette section ne devient un jalon qu'après la première build Windows jouable (section 24) et ne bloque aucun jalon antérieur.
 
 ## 74. Parrainage de joueurs — ajout approuvé le 27 novembre 2026
