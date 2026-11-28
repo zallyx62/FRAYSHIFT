@@ -122,16 +122,62 @@ def validate_dsl_sources() -> None:
 
 
 def validate_web_prototype_syntax() -> None:
-    """Parse every prototype-web script so a syntax error cannot reach main unnoticed."""
+    """Parse standalone and inline prototype-web JavaScript before it reaches main."""
     node = shutil.which("node")
     if node is None:
         print("NOTE: node not found; prototype-web JavaScript syntax was not checked.")
         return
+
     scripts = sorted((ROOT / "prototype-web").glob("*.js"))
     require(scripts, "no JavaScript files found in prototype-web/")
     for path in scripts:
-        result = subprocess.run([node, "--check", str(path)], check=False, capture_output=True, text=True, timeout=60)
-        require(result.returncode == 0, f"invalid JavaScript syntax ({path.relative_to(ROOT)}): {result.stderr[-1000:]}")
+        result = subprocess.run(
+            [node, "--check", str(path)],
+            check=False, capture_output=True, text=True, timeout=60,
+        )
+        require(
+            result.returncode == 0,
+            f"invalid JavaScript syntax ({path.relative_to(ROOT)}): {result.stderr[-1000:]}",
+        )
+
+    # The old browser prototype also contains inline scripts in its HTML demo.
+    # Check JavaScript script blocks while skipping external scripts and data blocks.
+    script_pattern = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.IGNORECASE | re.DOTALL)
+    for html_path in sorted((ROOT / "prototype-web").glob("*.html")):
+        try:
+            html_source = html_path.read_text(encoding="utf-8")
+        except OSError as exc:
+            raise SystemExit(
+                f"FAILED: cannot read prototype HTML ({html_path.relative_to(ROOT)}): {exc}"
+            ) from exc
+
+        for index, match in enumerate(script_pattern.finditer(html_source), start=1):
+            attributes, script_source = match.groups()
+            if re.search(r"\bsrc\s*=", attributes, re.IGNORECASE):
+                continue
+            type_match = re.search(
+                r"""\btype\s*=\s*["']?([^"'\s>]+)""",
+                attributes,
+                re.IGNORECASE,
+            )
+            script_type = type_match.group(1).lower() if type_match else "text/javascript"
+            if script_type not in {"text/javascript", "application/javascript", "module"}:
+                continue
+            if not script_source.strip():
+                continue
+
+            with tempfile.TemporaryDirectory(prefix="rixe-inline-js-") as tmp:
+                script_path = Path(tmp) / f"{html_path.stem}-{index}.js"
+                script_path.write_text(script_source, encoding="utf-8")
+                result = subprocess.run(
+                    [node, "--check", str(script_path)],
+                    check=False, capture_output=True, text=True, timeout=60,
+                )
+            require(
+                result.returncode == 0,
+                f"invalid inline JavaScript in {html_path.relative_to(ROOT)} "
+                f"(script {index}): {result.stderr[-1000:]}",
+            )
 
 
 def validate_spec_structure() -> None:
