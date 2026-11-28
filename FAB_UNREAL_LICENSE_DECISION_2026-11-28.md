@@ -1,92 +1,73 @@
-# RIXE — Fab and Unreal licensing decision
-**Reviewed:** 28 November 2026  
-**Status:** operational repository policy. This document does not replace the contracts accepted with Epic or qualified legal advice.
+# RIXE — décision Fab : utiliser uniquement des ressources gratuites
+**Date de vérification :** 28 novembre 2026  
+**Périmètre confirmé par le propriétaire :** télécharger des modèles 3D gratuits sur Fab et les utiliser dans RIXE. Aucun achat, aucune vente de ressources sur Fab.
 
-## Decision in one page
+## Décision opérationnelle
 
-RIXE keeps its approved source-available licensing split:
+RIXE peut utiliser des modèles gratuits Fab. Pour chaque fiche, vérifier la licence affichée avant de télécharger et ne retenir que :
 
-- Original RIXE software: PolyForm Noncommercial 1.0.0, limited to rights-cleared software listed in \`THIRD_PARTY_NOTICES.md\`.
-- Original RIXE artwork and written documentation: CC BY-NC 4.0, limited to rights-cleared works listed in \`THIRD_PARTY_NOTICES.md\`.
-- Unreal Engine, Epic Examples/Starter Content, Fab/Learn/Quixel material, plugins and other third-party works: their own terms only.
+1. **Fab Standard — gratuit.** La licence Standard existe pour les produits gratuits comme pour les produits payants. Elle autorise l'intégration et la modification dans un projet, puis la distribution du projet avec la ressource intégrée. Elle interdit de redistribuer le modèle brut comme ressource autonome. Pour RIXE, conserver les sources Standard dans un stockage local privé, et ne pas les ajouter au dépôt GitHub public.
+2. **Creative Commons Attribution (CC BY) — gratuit.** Cette licence permet la réutilisation et l'adaptation, sous réserve de respecter l'attribution et les autres conditions de la version affichée. Une ressource CC BY peut être suivie dans le dépôt public avec ses crédits et sa notice de licence. Ne pas lui appliquer PolyForm ou CC BY-NC.
 
-**Do not submit current RIXE repository files covered by PolyForm Noncommercial or CC BY-NC 4.0 to Fab. Do not submit any of the 539 currently unverified Unreal packages, Epic/template material, third-party material, or derivatives of those works.**
+Fab documente actuellement ces deux familles pour les ressources gratuites : CC BY et Standard. Standard peut donc être gratuit. Le fait qu'une ressource affiche un prix de zéro ne suffit pas à identifier ses droits : la licence précise de sa fiche reste déterminante.
 
-For future Fab publishing, use a separate Fab-only asset line: new, independently authored resources; no reuse or derivation from RIXE assets already published under non-commercial terms, Unreal Examples/Starter Content, Fab/Learn/Quixel assets, plugins, or other third-party material; complete ownership/provenance evidence; no PolyForm or CC BY-NC grant on that Fab-only package; and submission under the current Fab publisher agreement and Fab Standard License. Keep this production line outside the public RIXE repository. This avoids relying on an uncertain dual-licensing interpretation.
+## Ressources à éviter sans examen séparé
 
-This is a practical route to Fab, not a declaration that Epic has approved the RIXE licences or that the current Fab publisher agreement has been legally reviewed.
+- Les fiches qui affichent encore l'ancienne licence UE Marketplace : les contenus migrés peuvent conserver les anciennes conditions et doivent être traités au cas par cas.
+- Toute fiche ne montrant pas clairement Fab Standard ou CC BY.
+- Toute ressource avec des conditions supplémentaires qui ne sont pas comprises, des éléments tiers incorporés ou des dépendances dont les droits ne sont pas établis.
+- Ne pas supposer que « gratuit » signifie libre de droits, domaine public, CC0 ou autorisation de republier le modèle brut.
 
-## 1. Do not confuse the three agreements
+## Procédure de téléchargement
 
-### A. Unreal Engine EULA
+1. Sur Fab, appliquer le filtre Price > Free.
+2. Ouvrir la fiche du modèle et localiser la licence exacte affichée.
+3. Vérifier qu'il s'agit de Fab Standard ou CC BY, et relever le nom du produit, l'auteur/éditeur, l'URL de la fiche, la date de téléchargement, la version de licence et les éventuelles restrictions ou dépendances.
+4. Accepter le contrat applicable. Epic précise que les produits gratuits sont accessibles après acceptation de l'EULA correspondante. Une fiche migrée sous l'ancienne licence UE Marketplace peut demander l'Epic Content License Agreement au lieu du Fab EULA.
+5. Intégrer le modèle dans Unreal. Vérifier ses matériaux, textures, sons, animations et dépendances ; le nom du pack seul ne prouve pas que tous les fichiers qu'il contient ont le même régime.
 
-The current Unreal Engine EULA expressly separates the engine's "Licensed Technology" (Engine Code, Examples and Starter Content) from separate "Content". Assets acquired through an Epic-operated marketplace, including Fab, are expressly outside the Licensed Technology definition and are governed by their own applicable content licence. See [Unreal Engine EULA §1](https://www.unrealengine.com/eula/unreal).
+## Organisation dans le dépôt RIXE
 
-Section 6(c) prohibits combining, distributing or otherwise using Licensed Technology with material under a licence that would require all or part of the Epic Licensed Technology to be governed by different terms. Its examples are GPL, LGPL (subject to the stated dynamic-linking exception) and CC BY-SA. PolyForm Noncommercial and CC BY-NC 4.0 are not named. That omission is **not** express approval; equally, the text does not say that every non-commercial licence automatically makes an Unreal project incompatible. Keep the licence scopes separate and do not apply a RIXE licence to Epic technology.
+- Les sources brutes sous Fab Standard restent dans un dossier local privé, non suivi par Git : FabPrivate/ pour l'archive téléchargée et Content/FabPrivate/ pour les fichiers importés localement dans Unreal. Ces deux chemins sont ignorés par Git.
+- Le build local peut utiliser les assets importés. Les autres contributeurs doivent obtenir eux-mêmes la ressource gratuite via Fab ou recevoir l'accès dans le cadre du projet selon les droits Standard.
+- Pour les ressources CC BY, il est possible de versionner les fichiers sources si la fiche et les conditions du produit le permettent ; ajouter systématiquement le crédit, le lien vers la fiche, la licence exacte et les modifications réalisées dans THIRD_PARTY_NOTICES.md.
+- Ne jamais faire passer un asset Fab Standard ou CC BY sous PolyForm Noncommercial ou CC BY-NC 4.0. Les licences RIXE ne s'appliquent qu'aux créations originales RIXE explicitement listées et dont les droits sont vérifiés.
 
-Section 4 requires Licensed Technology in a distributed Product to be in object code and inseparable from that Product. Section 5(b) separately allows redistribution of actual Unreal "Examples", including modifications, in source or object code. The Examples permission applies only after the actual files are proved to come from the installation's Samples or Templates folders. The name of a starter template or a directory path is not sufficient evidence.
+## Unreal Engine EULA : portée exacte de la section 6(c)
 
-### B. Fab buyer licence
+La EULA Unreal distingue la « Licensed Technology » (Engine Code, Examples et Starter Content) du contenu mis à disposition par d'autres moyens. Elle précise expressément que les assets téléchargés depuis une marketplace opérée par Epic, Fab compris, ne font pas partie de la Licensed Technology et ne sont pas accordés sous cette EULA ; ils relèvent de leur propre licence de contenu.
 
-Fab publishes a Standard License for buyers. Epic's public summary says the buyer may use Standard-licensed assets commercially, modify and integrate them into a project, distribute the project commercially with the asset incorporated, and share the asset with collaborators working on that project. The buyer may not resell or freely redistribute the asset on a standalone basis. The summary itself says it is not legally binding; the full Fab EULA controls. See [Fab EULA](https://www.fab.com/eula) and [Fab licences and pricing](https://dev.epicgames.com/documentation/en-us/fab/licenses-and-pricing-in-fab).
+La section 6(c) ne dit pas que toute licence non commerciale est interdite. Elle vise une licence qui imposerait directement ou indirectement que tout ou partie de la Licensed Technology Epic soit gouvernée par des conditions autres que l'EULA Unreal. Les exemples nommés sont GPL, LGPL (sauf l'exception de liaison dynamique indiquée) et CC BY-SA. PolyForm Noncommercial et CC BY-NC 4.0 ne sont pas nommées.
 
-The Personal and Professional tiers concern the **buyer's** gross commercial revenue over the previous 12 months. They are not Unreal Engine royalties, Unreal seat fees, or a seller's revenue-share rate. The public documentation describes the threshold around USD 100,000; consult the full Fab EULA for the exact treatment at the boundary.
+Cette absence ne constitue pas une approbation expresse d'Epic. La règle RIXE est donc de maintenir une séparation réelle : les composants Epic restent sous l'EULA Unreal, les ressources Fab restent sous Fab Standard ou CC BY, et seules les créations originales RIXE vérifiées reçoivent les licences RIXE. Ne jamais déclarer une ressource Fab sous une licence RIXE par simple inclusion dans le projet.
 
-If a product was migrated from the old Unreal Engine Marketplace, its listing may still identify the legacy UE Marketplace License in the Details panel. Epic says that legacy licence continues to apply to that product until the publisher updates it, and that new products cannot be published under the legacy licence. Never assume that a migrated product has switched to Standard merely because it now appears on Fab. See [Purchasing and downloading assets in Fab](https://dev.epicgames.com/documentation/en-us/fab/purchasing-and-downloading-assets-in-fab).
+## Ce qu'Epic a publiquement précisé
 
-**RIXE use rule:** a Fab asset with a valid Standard licence can be used in RIXE commercially within that licence, including in an integrated game build. Do not put its raw source files in this public repository or redistribute them as a standalone asset; keep them in the permitted project/collaborator workflow. Record the listing, exact licence shown, acquisition date and dependencies. For legacy Marketplace or Quixel acquisitions, retain the exact historical licence.
+Une réponse reproduite sur le forum officiel Epic en 2018 indique que l'équipe juridique d'Epic ne considérait pas CC BY comme une licence incompatible, car elle ne comporte pas les clauses « virales » de CC BY-SA. Cette réponse traite de CC BY uniquement ; elle ne tranche pas PolyForm Noncommercial ni CC BY-NC 4.0 et ne remplace pas l'EULA actuelle.
 
-### C. Fab publisher agreement
+Pour RIXE, ce point renforce le choix des deux types actuellement proposés par Fab : Standard ou CC BY. Il ne faut toutefois pas transformer cette réponse historique limitée en approbation générale de toutes les licences Creative Commons.
 
-Publishing is governed by a separate **Fab Distribution Agreement**. Epic's [Fab legal documents page](https://www.fab.com/legal) lists the Distribution Agreement (publisher rights and obligations) separately from the Fab EULA (buyer-to-publisher asset use agreement). Epic's [publisher onboarding guide](https://dev.epicgames.com/documentation/en-us/fab/publisher-get-started-in-fab) says the seller must accept the Distribution Agreement during account setup, before setting up the publisher profile.
+## Inventaire des actifs Fab
 
-The current Fab Distribution Agreement is served through the seller/onboarding page and its complete text was not available in the public page extraction used for this review. A separate, publicly accessible **legacy UE Marketplace Distribution Agreement** still contains a "Prohibited License" definition that includes certain non-commercial-only and source-disclosure terms and prohibits submissions containing material under such licences or derivatives. See [legacy Marketplace Distribution Agreement](https://www.unrealengine.com/marketplace-distribution-agreement), particularly sections 2(c) and 11. Epic's current Fab documentation separately confirms that the old UE Marketplace **buyer** licence is being phased out for migrated products; it does not, by itself, prove that every clause of the legacy seller agreement has or has not been carried into the current Fab Distribution Agreement.
+Aucun asset Fab n'est actuellement identifié dans le manifeste des 539 paquets Unreal de RIXE. Cet énoncé est limité aux chemins et empreintes disponibles dans le manifeste ; les nouveaux téléchargements doivent être ajoutés au registre individuellement.
 
-Therefore, do not claim that the current Fab publisher agreement expressly approves PolyForm or CC BY-NC, and do not assume the legacy seller clause is identical to the current Fab agreement. The RIXE rule is deliberately conservative: existing RIXE works already distributed under non-commercial terms are excluded from Fab submissions unless the actual current seller agreement and the exact asset are reviewed and cleared. The separate Fab-only asset line above avoids putting a non-commercial licence on the submitted material in the first place.
+Pour chaque nouvel asset, consigner au minimum :
+- nom du produit et de l'éditeur ;
+- URL exacte de la fiche Fab ;
+- date d'obtention et version de licence acceptée ;
+- licence exacte : Fab Standard ou CC BY ;
+- fichiers intégrés et dépendances ;
+- pour CC BY : auteur, attribution demandée, lien de licence et modifications ;
+- emplacement local du fichier source et décision de suivi Git.
 
-## 2. What may be submitted to Fab
+## Sources Epic officielles vérifiées le 28 novembre 2026
 
-A future RIXE Fab product must pass every item below before submission:
+- Unreal Engine EULA : https://www.unrealengine.com/eula/unreal
+- Fab EULA / résumé Fab Standard : https://www.fab.com/eula
+- Licences et tarification Fab : https://dev.epicgames.com/documentation/fr-fr/fab/licenses-and-pricing-in-fab
+- Documentation Fab : https://dev.epicgames.com/documentation/fr-fr/fab/fab-documentation
+- Télécharger les produits gratuits : https://dev.epicgames.com/documentation/en-us/fab/purchasing-and-downloading-assets-in-fab
+- Contenu gratuit Epic sur Fab : https://dev.epicgames.com/documentation/unreal-engine/free-epic-games-content-for-unreal-engine?lang=en-US
+- Réponse publique historique d'Epic sur CC BY : https://forums.unrealengine.com/t/licensing-and-eula-of-engine/108354
 
-1. It is a new, independently created asset or pack, kept outside the public RIXE repository and not placed under PolyForm Noncommercial or CC BY-NC 4.0.
-2. Its author and every contributor are identified. Written agreements cover the commercial rights that the publisher must grant. A GitHub pull request or informal permission is not a copyright assignment.
-3. No element is copied from, extracted from, modified from, or derived from current RIXE non-commercial assets, Unreal Examples/Starter Content, Fab/Learn/Quixel downloads, plugins, games, or other third-party material.
-4. Every mesh, texture, animation, sound, font, reference image, tool dependency and included file has a source, version, rights holder and licence record. Trademarks, logos, character likenesses and third-party designs are excluded unless separately authorised.
-5. The submitted package contains only the asset files and supporting material needed for the listing. Do not include Engine Code, Editor/Developer tools, Epic example content, unlicensed plugins, or unrelated project content.
-6. Read and accept the current Fab Distribution Agreement in the publisher account. Confirm that the actual terms and the intended Standard licence allow the exact product and delivery format. Retain the accepted agreement/version and submission evidence.
-7. Submit the listing for Fab's review. Approval by the automated uploader or acceptance of a ZIP file is not proof of intellectual-property clearance.
-
-If any item fails, do not submit that product. Do not attempt to solve a prohibited-licence issue simply by adding a second licence label to the same existing asset.
-
-## 3. Unreal Engine fees for the RIXE game are a separate calculation
-
-The current Unreal EULA separates seat subscriptions from royalties:
-
-- Developers using Unreal only to develop games offered to the general public do not need seats for that use. For other uses, the EULA also has a personal/indie exception while the individual and its corporate group have generated less than USD 1,000,000 gross revenue in the previous 12 months.
-- A revenue-generating Royalty Product does not incur royalties until its lifetime gross revenue exceeds USD 1,000,000. The EULA also excludes a calendar quarter in which that Product generates less than USD 10,000.
-- The standard royalty rate is 5% of applicable Royalty Revenue. A qualifying "Launch Everywhere with Epic Release" can receive a 3.5% rate while it continues to meet the EULA's release and parity requirements.
-- The EULA excludes revenue from sales of the Product on Fab Marketplace or Epic Games Store, and certain in-Product purchases using Epic payment services, from Royalty Revenue.
-
-The $100,000 Fab buyer-tier threshold and the $1,000,000 Unreal seat/royalty thresholds measure different things and must never be conflated. See [current Unreal Engine EULA, sections 3–6 and Royalty Addendum](https://www.unrealengine.com/eula/unreal).
-
-## 4. Repository status and immediate actions
-
-- The current owner-approved PolyForm and CC BY-NC licence files remain unchanged.
-- The public repository contains 539 Unreal \`.uasset\` / \`.umap\` packages. Their manifest status is still \`UNASSIGNED_PENDING_VERIFICATION\` / \`BLOCKED_PENDING_VERIFICATION\`. Path-based grouping is not proof of authorship, source, permission or redistribution rights.
-- The status in the manifest is a tracking control, not an access-control mechanism. Those binaries remain present in the public Git history; this decision does not delete assets or rewrite history.
-- No current RIXE binary package is cleared for Fab submission.
-- Fab can be used as an asset source for RIXE under the exact buyer licence shown on each listing. Future seller products must follow the separate Fab-only pipeline above.
-- The remaining legal release checks are the actual current Fab publisher agreement for any seller submission, proof of asset provenance, plugin/dependency licences, the packaged build's EULA/notices, and qualified review of the real combined project under Unreal EULA §6(c).
-
-## Official sources checked on 28 November 2026
-
-- [Fab legal documents](https://www.fab.com/legal)
-- [Fab EULA / Standard License summary](https://www.fab.com/eula)
-- [Fab licences and pricing](https://dev.epicgames.com/documentation/en-us/fab/licenses-and-pricing-in-fab)
-- [Fab publisher onboarding](https://dev.epicgames.com/documentation/en-us/fab/publisher-get-started-in-fab)
-- [Fab publishing workflow](https://dev.epicgames.com/documentation/en-us/fab/publishing-assets-for-sale-or-free-download-in-fab)
-- [Fab migrated/legacy asset licences](https://dev.epicgames.com/documentation/en-us/fab/purchasing-and-downloading-assets-in-fab)
-- [Unreal Engine EULA](https://www.unrealengine.com/eula/unreal)
-- [Legacy UE Marketplace Distribution Agreement](https://www.unrealengine.com/marketplace-distribution-agreement)
-
-This record is a technical and operational licensing policy, not a legal opinion. Epic's complete current Fab Distribution Agreement and the exact release artefact must be reviewed before a Fab seller submission or public/commercial release.
+Cette décision donne une procédure pratique pour utiliser des modèles gratuits ; elle ne transforme pas les 539 paquets historiques non vérifiés en ressources dont la provenance serait démontrée.
