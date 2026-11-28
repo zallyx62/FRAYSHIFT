@@ -79,12 +79,23 @@ Cette section constitue **la feuille de route générale de RIXE**. Elle organis
 
 **Critère de passage :** build identifiée par branche, commit et version, tests réellement exécutés, aucun défaut bloquant connu dans le périmètre annoncé, licences vérifiées pour le contenu distribué et procédure de livraison documentée.
 
-**Phase 7 — Extensions et systèmes avancés**
-Après stabilisation et validation du socle, développer progressivement les fonctions avancées approuvées : replays, création communautaire, événements, fonctions sociales étendues, accessibilité approfondie, outils communautaires, cross-play et clients/plateformes supplémentaires. Respecter les dépendances propres à chaque fonction, le budget de 0 € et les contraintes de licence.
+**Phase 7 — Achèvement et validation complète de la version PC Windows**
+1. Terminer le périmètre fonctionnel approuvé pour la version PC Windows destinée à la sortie : fonctionnalités, modes, cartes, armes, interfaces, paramètres, accessibilité, services et contenus annoncés pour cette version. Les éléments explicitement classés comme mises à jour ou extensions postérieures à la sortie restent identifiés comme tels ; ils ne doivent pas être présentés comme inclus dans la version PC initiale.
+2. Achever l'intégration et les tests de toutes les exigences retenues pour cette version PC. Aucun système essentiel ne peut rester en prototype, simulé, partiellement implémenté ou dépendant de l'éditeur Unreal.
+3. Exécuter les tests fonctionnels, de non-régression, réseau, sécurité, sauvegarde, performances, compatibilité matérielle, installation, mise à jour et désinstallation sur des builds distribuables Windows.
+4. Corriger tous les défauts connus reproductibles du périmètre PC avant validation. Aucun bug ouvert, crash, blocage, régression ou défaut fonctionnel connu ne peut être ignoré ou masqué ; chaque anomalie doit être corrigée et retestée, ou faire l'objet d'une décision explicite et documentée du propriétaire avant toute déclaration de version terminée.
+5. Produire une build PC finale identifiée par version et commit, reproductible, installable sur un environnement propre, avec documentation, notes de version, procédure de restauration et preuves de tests.
+6. Faire valider formellement le jalon « Version PC terminée » sur la base de critères et de preuves consignés dans `SUIVI_PHASES_RIXE.md`.
 
-Learning Agents doit rester une expérimentation isolée : définir un cas d'usage mesurable, établir une référence sans apprentissage, comparer les résultats, contrôler les coûts/performance et ne l'intégrer au jeu que si le bénéfice est démontré. Il ne doit jamais bloquer la boucle FPS, le réseau ou la livraison.
+**Critère de passage :** le périmètre PC annoncé est complet et validé sur build distribuable Windows ; tous les tests requis sont réussis ; aucun défaut connu non résolu n'est laissé ouvert sans décision documentée du propriétaire ; les licences et la distribution sont vérifiées. Tant que ce jalon n'est pas explicitement validé, aucun portage, adaptation ou développement spécifique à une autre plateforme ne commence.
 
-**Critère de passage :** chaque extension possède ses propres critères, tests, preuves, plan de désactivation ou retour arrière et ne dégrade pas les systèmes déjà validés.
+**Phase 8 — Compatibilité Steam Deck et autres plateformes**
+Après validation formelle de la version PC terminée, engager la compatibilité Steam Deck selon la section 73. Les éventuels clients Linux natifs, navigateur ou autres plateformes ne sont étudiés qu'ensuite, chacun avec ses critères, son budget, ses tests et son autorisation propres. La version PC reste la référence commune et ne doit pas régresser.
+
+**Phase 9 — Portages consoles à long terme**
+Les portages PlayStation 5 et PlayStation 4 ne sont étudiés qu'après validation de la version PC et de la compatibilité Steam Deck. Ils restent soumis aux accès développeur/SDK, aux certifications, aux licences, au matériel de test, aux coûts et à l'accord explicite du propriétaire.
+
+Learning Agents reste une expérimentation isolée et désactivable : définir un cas d'usage mesurable, établir une référence sans apprentissage, comparer les résultats et contrôler les coûts/performance. Il ne doit jamais bloquer la version PC ni sa validation.
 
 ### 12.3 Règles de lecture des priorités spécialisées
 
@@ -93,6 +104,7 @@ Learning Agents doit rester une expérimentation isolée : définir un cas d'usa
 - Les sections 30 à 33 détaillent les performances, l'internationalisation, la maîtrise des armes et les approfondissements du combat. Les fonctions nécessaires à la stabilité ou à l'équité sont traitées avant les finitions et extensions.
 - Les sections 34 à 43 ajoutent ou consolident des règles et fonctions spécifiques. Leur présence dans le cahier ne signifie pas qu'elles sont toutes exigées pour la première alpha ; suivre leurs dépendances et leur ordre local après validation du socle concerné.
 - Les sections 44 à 70 ajoutent des outils, modes et services complémentaires (maintenance, HUD, modes de jeu, tournois, diffusion, aide, mises à jour, prolongation). Elles réutilisent les systèmes propriétaires existants et restent subordonnées à la première build jouable ; suivre leurs dépendances locales.
+- Les sections 71 à 89 ajoutent des éléments d'arsenal, de contenu, d'accessibilité, de modes et de services. Leurs critères spécialisés restent applicables : les éléments retenus pour la version PC initiale doivent être terminés au plus tard dans la phase 7, tandis que la compatibilité Steam Deck de la section 73 relève de la phase 8 et les portages consoles de la phase 9.
 
 #### Matrice de rattachement des sections à la chronologie
 
@@ -109,7 +121,7 @@ Cette matrice sert à vérifier qu'aucune exigence approuvée ne disparaît entr
 | 8–9 | Toutes, validation finale en 6 | Mesures dès les fondations ; non-régression, qualité du dépôt et validation finale avant alpha.  | Non vérifié | Aucun enregistré |
 | 10–12 | 0, puis pilotage continu | Note historique non implémentable sans clarification ; règles agent et chronologie applicables à chaque tâche.  | Non vérifié | Aucun enregistré |
 | 13–15 | 0 et 6 | Budget et licence audités dès le départ ; distribution et conditions d'alpha contrôlées avant publication.  | Non vérifié | Aucun enregistré |
-| 16–18 | 5 et 7 | Comptes/progression après les sessions et données de base ; cross-play et plateformes supplémentaires après Windows.  | Non vérifié | Aucun enregistré |
+| 16–18 | 5, 8 et 9 | Comptes/progression après les sessions et données de base ; compatibilité et portages multiplateformes uniquement après validation formelle de la version PC. | Non vérifié | Aucun enregistré |
 | 19–23 | 2 à 7 selon dépendances | Stabilisation réseau, anti-camping, statistiques, replays, accessibilité et confort ; chaque fonction suit son système propriétaire.  | Non vérifié | Aucun enregistré |
 | 24–25 | 0–1 et 6 | Première build Windows ; audit de licence initial puis contrôle final avant toute distribution.  | Non vérifié | Aucun enregistré |
 | 26–29 | 3–5 | Lobbies, continuité, matchmaking, remplaçants et fonctions communautaires après EOS privé et protections minimales.  | Non vérifié | Aucun enregistré |
@@ -120,6 +132,9 @@ Cette matrice sert à vérifier qu'aucune exigence approuvée ne disparaît entr
 | 48–54 | Après les fondations 2–5 et avant extension compétitive | Modes et expériences complémentaires ; prototypes indépendants, équilibre et validation spécifiques avant intégration aux playlists. | Non vérifié | Aucun enregistré |
 | 55–59 | 2–7 selon dépendances | Approfondissements du combat/armement, tournois et modes supplémentaires ; fusionner avec les systèmes propriétaires et garder le classé désactivé tant que l'intégrité n'est pas démontrée. | Non vérifié | Aucun enregistré |
 | 60–70 | 3–7 selon dépendances | Confidentialité en diffusion, vérification de connexion, traduction du chat, centre d'aide, pause technique, export des statistiques, mises à jour, test audio, état des services, signalement de bugs et prolongation ; réutiliser les systèmes de réseau, de matchmaking, de mise à jour et de statistiques existants. | Non vérifié | Aucun enregistré |
+| 71–72 | 2–7 selon dépendances | Pipeline de fabrication de l'arsenal et personnalisation des écrans de chargement ; les éléments retenus pour la sortie PC sont achevés dans le périmètre de la phase 7, avec provenance et licences vérifiées. | Non vérifié | Aucun enregistré |
+| 73 | 8 | Compatibilité réelle Steam Deck via Proton, uniquement après validation formelle de la version PC terminée en phase 7 ; ne pas créer un jeu séparé ni retarder le PC. | Non vérifié | Aucun enregistré |
+| 74–89 | 2–7 selon dépendances | Parrainage, FOV, informations et sons de combat, modes, clans, confidentialité, choix de l'hôte, couleurs et observation ; rattacher chaque fonction à son système propriétaire et inclure dans la phase 7 celles annoncées pour la version PC initiale. Les fonctions explicitement postérieures restent identifiées comme telles. | Non vérifié | Aucun enregistré |
 
 Une exigence peut contribuer à plusieurs phases : sa version minimale nécessaire à la jouabilité ou à la sécurité est traitée tôt ; ses fonctions persistantes, sociales ou avancées sont livrées plus tard. Le report d'une partie avancée ne reporte pas une protection critique, et ne supprime jamais l'exigence.
 - Une priorité locale indique l'ordre à respecter **dans son propre chantier**. Elle ne permet pas de passer devant un blocage de sécurité, de licence, de sauvegarde, de boucle jouable ou de réseau qui empêche le chantier de fonctionner.

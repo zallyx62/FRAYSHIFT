@@ -29,7 +29,9 @@ L'état ci-dessous a été relevé directement sur GitHub avant cette PR de main
 
 L'arborescence récursive a été récupérée intégralement, sans troncature. La comparaison des blobs ne détecte que les fichiers strictement identiques ; elle ne révèle pas les doublons fonctionnels à l'intérieur des Blueprints ou des assets Unreal.
 
-**Snapshot live vérifié au début de la consolidation du 28 novembre 2026 :** `main` = `jeu-unreal` = `99689e41c2affd4476e42750830e64594ed82e58` ; 40 branches distantes ; 0 pull request ouverte. Les workflows #163 (`main`) et #164 (`jeu-unreal`) ont réussi sur ce SHA. Le nouveau travail documentaire part de ce point et ne modifie aucun Blueprint.
+**Snapshot vérifié au début de la consolidation du 28 novembre 2026 (historique) :** `main` = `jeu-unreal` = `99689e41c2affd4476e42750830e64594ed82e58` ; 40 branches distantes ; 0 pull request ouverte. Les workflows #163 (`main`) et #164 (`jeu-unreal`) avaient réussi sur ce SHA. Ce relevé est remplacé par le snapshot live ci-dessous.
+
+**Snapshot live vérifié après le commit `c789c248ef68792ff8e226454137f8fd30282739` :** `main` = `jeu-unreal` = `c789c248ef68792ff8e226454137f8fd30282739` ; 45 branches distantes ; 0 pull request ouverte. La synchronisation du miroir (#51) a réussi. Les validations #178 (`main`) et #179 (`jeu-unreal`) ont échoué à l'étape `Validate specification aggregate` parce que `CAHIER_DES_CHARGES_RIXE.md` contenait une mise à jour de la section 12 absente de `spec/012-chronologie-maitresse-et-ordre-obligatoire-de-re.md`. Cette intervention corrige cette divergence sur une branche dédiée. Les deux branches renvoient `protected=false` et aucun ruleset n'a été retourné par l'API ; ne pas les présenter comme protégées.
 
 ### Branches historiques
 
@@ -68,7 +70,9 @@ Le cahier des charges consolidé contient désormais **89 sections principales n
 | 4 — Matchmaking public et contenu de lancement | File publique, lobby, groupes, départs/reconnexion, cartes et modes validés | **Non vérifiée** | Aucun rapport de validation du matchmaking public ou de l'ensemble du contenu de lancement |
 | 5 — Données durables et services communautaires | Progression/statistiques cohérentes, protégées et restaurables | **Non vérifiée** | Aucune preuve de phase enregistrée |
 | 6 — Qualité, performances et préparation alpha | Non-régression, performances multi-configurations, conformité, build Shipping et retour arrière | **Non vérifiée** | Aucune build Shipping/alpha ni campagne complète de validation référencée |
-| 7 — Extensions | Critères, tests, preuves et retour arrière pour chaque extension sans régression du socle | **Non vérifiée** | Aucune extension validée par ce registre |
+| 7 — Achèvement et validation complète de la version PC Windows | Périmètre PC initial complet, tests fonctionnels/réseau/sécurité/performances/installations et build Windows finale vérifiée | **Non vérifiée** | Aucun jalon « Version PC terminée » validé ; les phases précédentes et les preuves de livraison finale restent à clôturer |
+| 8 — Compatibilité Steam Deck et autres plateformes | Session complète sur Steam Deck physique via Proton, après validation formelle de la phase 7 | **Non vérifiée** | Aucun test sur Steam Deck physique enregistré ; ne pas commencer cette phase avant la clôture formelle de la phase 7 |
+| 9 — Portages consoles à long terme | Faisabilité, accès SDK, licences, certification, coûts et tests PS5/PS4 après phases 7 et 8 | **Non vérifiée** | Aucun portage console engagé ni validé ; toute dépense reste soumise à accord explicite |
 
 L'ordre et les dépendances des phases restent ceux de la section 12 du cahier des charges. La première build Windows reste la priorité définie dans sa section 24. Cet audit n'ajoute aucune fonctionnalité, phase, priorité, étape ou livrable.
 

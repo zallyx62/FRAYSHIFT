@@ -297,6 +297,7 @@ Learning Agents reste une expérimentation isolée et désactivable : définir u
 - Les sections 30 à 33 détaillent les performances, l'internationalisation, la maîtrise des armes et les approfondissements du combat. Les fonctions nécessaires à la stabilité ou à l'équité sont traitées avant les finitions et extensions.
 - Les sections 34 à 43 ajoutent ou consolident des règles et fonctions spécifiques. Leur présence dans le cahier ne signifie pas qu'elles sont toutes exigées pour la première alpha ; suivre leurs dépendances et leur ordre local après validation du socle concerné.
 - Les sections 44 à 70 ajoutent des outils, modes et services complémentaires (maintenance, HUD, modes de jeu, tournois, diffusion, aide, mises à jour, prolongation). Elles réutilisent les systèmes propriétaires existants et restent subordonnées à la première build jouable ; suivre leurs dépendances locales.
+- Les sections 71 à 89 ajoutent des éléments d'arsenal, de contenu, d'accessibilité, de modes et de services. Leurs critères spécialisés restent applicables : les éléments retenus pour la version PC initiale doivent être terminés au plus tard dans la phase 7, tandis que la compatibilité Steam Deck de la section 73 relève de la phase 8 et les portages consoles de la phase 9.
 
 #### Matrice de rattachement des sections à la chronologie
 
@@ -324,6 +325,9 @@ Cette matrice sert à vérifier qu'aucune exigence approuvée ne disparaît entr
 | 48–54 | Après les fondations 2–5 et avant extension compétitive | Modes et expériences complémentaires ; prototypes indépendants, équilibre et validation spécifiques avant intégration aux playlists. | Non vérifié | Aucun enregistré |
 | 55–59 | 2–7 selon dépendances | Approfondissements du combat/armement, tournois et modes supplémentaires ; fusionner avec les systèmes propriétaires et garder le classé désactivé tant que l'intégrité n'est pas démontrée. | Non vérifié | Aucun enregistré |
 | 60–70 | 3–7 selon dépendances | Confidentialité en diffusion, vérification de connexion, traduction du chat, centre d'aide, pause technique, export des statistiques, mises à jour, test audio, état des services, signalement de bugs et prolongation ; réutiliser les systèmes de réseau, de matchmaking, de mise à jour et de statistiques existants. | Non vérifié | Aucun enregistré |
+| 71–72 | 2–7 selon dépendances | Pipeline de fabrication de l'arsenal et personnalisation des écrans de chargement ; les éléments retenus pour la sortie PC sont achevés dans le périmètre de la phase 7, avec provenance et licences vérifiées. | Non vérifié | Aucun enregistré |
+| 73 | 8 | Compatibilité réelle Steam Deck via Proton, uniquement après validation formelle de la version PC terminée en phase 7 ; ne pas créer un jeu séparé ni retarder le PC. | Non vérifié | Aucun enregistré |
+| 74–89 | 2–7 selon dépendances | Parrainage, FOV, informations et sons de combat, modes, clans, confidentialité, choix de l'hôte, couleurs et observation ; rattacher chaque fonction à son système propriétaire et inclure dans la phase 7 celles annoncées pour la version PC initiale. Les fonctions explicitement postérieures restent identifiées comme telles. | Non vérifié | Aucun enregistré |
 
 Une exigence peut contribuer à plusieurs phases : sa version minimale nécessaire à la jouabilité ou à la sécurité est traitée tôt ; ses fonctions persistantes, sociales ou avancées sont livrées plus tard. Le report d'une partie avancée ne reporte pas une protection critique, et ne supprime jamais l'exigence.
 - Une priorité locale indique l'ordre à respecter **dans son propre chantier**. Elle ne permet pas de passer devant un blocage de sécurité, de licence, de sauvegarde, de boucle jouable ou de réseau qui empêche le chantier de fonctionner.
@@ -430,13 +434,11 @@ L'utilisation privée et le développement peuvent se poursuivre dans les limite
 ## 16. Jeu multiplateforme et parité de gameplay
 
 ### Priorités de plateformes — ordre de livraison
-1. **PC Windows : plateforme principale et priorité absolue.** Développer, intégrer, tester, finaliser et livrer d'abord la version PC. Elle doit contenir l'intégralité du périmètre fonctionnel approuvé pour sa sortie, être validée sur des builds distribuables et ne présenter aucun défaut connu non résolu. Aucun portage ni travail spécifique à une autre plateforme ne commence avant la validation formelle du jalon « Version PC terminée » défini à la section 12.
-2. **Steam Deck : deuxième cible, après la version PC terminée.** Le résultat attendu est de pouvoir installer/lancer le même RIXE et y jouer réellement sur un Steam Deck, d'abord avec le client Windows via Proton (jeu ajouté comme jeu non-Steam). Ce n'est pas une version de jeu distincte ni un motif pour commencer un portage avant la fin de la version PC. Voir la section 73 pour les critères propres à l'appareil.
-3. **Navigateur : piste secondaire et expérimentale.** Pixel Streaming ou un client web distinct ne peut être étudié qu'après la validation complète de la version PC et sans détourner les ressources nécessaires à Steam Deck. Aucun service distant payant n'est autorisé sans accord explicite.
-4. **Linux natif et autres systèmes PC : étude ultérieure.** Une build Linux native peut être évaluée après la version PC terminée et la validation Steam Deck via Proton ; elle n'est pas un préalable à ces jalons.
-5. **PlayStation 5 et PlayStation 4 : objectif à long terme, explicitement différé.** Ne commencer ni portage ni travail spécifique console avant la validation formelle de la version PC terminée et de la compatibilité Steam Deck. Réévaluer ensuite en fonction de la faisabilité technique, de l'accès aux programmes développeurs et SDK, du matériel de test, des exigences de certification, des licences et des coûts. Toute dépense nécessite l'accord explicite du propriétaire et ne doit jamais bloquer la version PC.
-
-**Jalon bloquant — Version PC terminée :** ce jalon est distinct de la première build jouable décrite à la section 24. Il exige que le périmètre PC annoncé pour la sortie soit intégralement implémenté, compilé, empaqueté et testé sur Windows, avec les fonctionnalités essentielles opérationnelles, les performances conformes aux objectifs établis, les licences vérifiées, les procédures d'installation/mise à jour/restauration validées et aucun bug connu non résolu. Les résultats, versions, commits, configurations et preuves doivent être consignés dans `SUIVI_PHASES_RIXE.md`. Une première build jouable, une alpha ou une version simplement stable ne suffit pas. Le propriétaire valide explicitement le passage à ce jalon.
+1. **PC Windows : plateforme principale et priorité absolue.** La première version jouable, les validations de gameplay, le réseau, les performances et les mises à jour sont d'abord conçus et testés sur PC Windows. Aucun chantier secondaire ne doit retarder cette cible.
+2. **Steam Deck : objectif de compatibilité après achèvement et validation formelle de la version PC Windows (phase 8).** La première build Windows jouable est un prérequis technique, mais ne déclenche pas à elle seule le portage ou les adaptations Steam Deck. Le résultat attendu est de pouvoir installer/lancer RIXE et y jouer réellement sur un Steam Deck, d'abord avec le client Windows via Proton (jeu ajouté comme jeu non-Steam). Il ne s'agit pas d'un jeu différent ni d'un simple préréglage graphique, et cela n'exige pas une publication sur la boutique Steam. Voir la section 73 pour les critères propres à l'appareil.
+3. **Navigateur : piste secondaire et expérimentale.** Pixel Streaming ou un client web distinct ne doit être étudié qu'après la validation de la version PC et de la compatibilité Steam Deck, sans détourner les ressources nécessaires aux deux priorités. Aucun service distant payant n'est autorisé sans accord explicite.
+4. **Linux natif et autres systèmes PC : étude ultérieure.** Une build Linux native peut être évaluée après les validations PC Windows et Steam Deck via Proton ; elle n'est pas un préalable à ces livraisons.
+5. **PlayStation 5 et PlayStation 4 : objectif à long terme, explicitement différé.** Ne commencer ni portage ni travail spécifique console pendant les premières phases PC. Réévaluer seulement après une version PC stable et une compatibilité Steam Deck validée, en fonction de la faisabilité technique, de l'accès aux programmes développeurs et SDK, du matériel de test, des exigences de certification, des licences et des coûts. Toute dépense nécessite l'accord explicite du propriétaire et ne doit jamais bloquer la version PC.
 
 Cet ordre exprime les priorités de livraison : il ne promet pas qu'une plateforme est déjà prise en charge. La présence d'un système ou d'un RHI dans la configuration Unreal ne constitue pas une preuve de compilation, de lancement ou de compatibilité réelle.
 
@@ -460,10 +462,10 @@ Ne pas présenter un client WebGL/WebGPU comme un jeu rendu par Unreal Engine : 
 - Le navigateur doit rester utilisable sans installation lourde ; prévoir une page d'accueil légère, contrôles compatibles et avertissements clairs si l'appareil ou la connexion ne permet pas une expérience correcte.
 
 ### Déploiement progressif et contrainte zéro euro
-- **Étape 1 :** développer, terminer, empaqueter et valider intégralement la version PC Windows. C'est le seul chantier de plateforme autorisé au départ.
-- **Étape 2 :** uniquement après validation formelle du jalon « Version PC terminée », valider le même jeu sur un Steam Deck réel via Proton ; suivre les critères de la section 73.
-- **Étape 3 :** étudier éventuellement une build Linux native ou d'autres systèmes PC après les validations PC et Steam Deck, si les résultats, le support et les moyens le justifient.
-- **Étape 4 :** comparer objectivement Pixel Streaming et client web allégé sur latence, qualité, coût par joueur, compatibilité et charge de développement ; cette étude ne doit pas retarder les étapes précédentes.
+- **Étape 1 :** stabiliser, empaqueter et valider le client Unreal Windows sur PC. C'est le premier livrable et la base de référence.
+- **Étape 2 :** après validation formelle de la version PC Windows terminée (phase 7), valider la jouabilité sur un Steam Deck réel via Proton ; suivre les critères de la section 73. Une première build Windows jouable ne suffit pas à ouvrir cette étape.
+- **Étape 3 :** après les jalons PC et Steam Deck, comparer objectivement Pixel Streaming et client web allégé sur latence, qualité, coût par joueur, compatibilité et charge de développement ; ne réaliser un prototype navigateur que si cela ne compromet pas les priorités précédentes.
+- **Étape 4 :** étudier une build Linux native ou d'autres systèmes PC si les résultats, le support et les moyens le justifient.
 - **Étape 5 :** étudier les portages PlayStation 5 et PlayStation 4 à long terme seulement, après validation PC/Steam Deck et revue des contraintes d'accès, certification, licences, matériel et coûts. Aucun portage console n'est engagé implicitement par ce cahier des charges.
 - Aucun serveur GPU, hébergement cloud, abonnement, kit de développement ou service payant sans accord explicite : budget actuel 0 €.
 
@@ -2779,7 +2781,7 @@ Permettre à chaque joueur de personnaliser l’arrière-plan de l’écran de c
 
 ## 73. Compatibilité Steam Deck — ajout approuvé le 27 novembre 2026
 
-RIXE doit être réellement jouable sur un Steam Deck physique. L'objectif est de pouvoir lancer le même jeu PC et jouer à une session complète avec les commandes intégrées ; un simple préréglage graphique ou la présence de fichiers de configuration Linux ne suffit pas. Le PC Windows est la plateforme principale et l'unique priorité de développement jusqu'à la validation formelle du jalon « Version PC terminée » défini aux sections 12 et 16. Aucun travail spécifique Steam Deck ne commence avant ce jalon ; la compatibilité Steam Deck vient ensuite et ne doit jamais retarder ni dégrader la version PC.
+RIXE doit être réellement jouable sur un Steam Deck physique. L'objectif est de pouvoir lancer le jeu et jouer à une session complète avec les commandes intégrées ; un simple préréglage graphique ou la présence de fichiers de configuration Linux ne suffit pas. Le PC Windows reste la plateforme principale et la première priorité de livraison (section 16). La compatibilité Steam Deck relève de la phase 8 : elle ne commence qu'après la validation formelle de la version PC terminée en phase 7. La première build Windows jouable est un prérequis, mais ne suffit pas à déclencher cette étape.
 
 ### 73.1 Voie technique et budget
 - Voie initiale : utiliser le client Windows de RIXE via Proton sur SteamOS, en l'ajoutant comme jeu non-Steam. Cette voie vise la compatibilité pour jouer sur l'appareil ; elle ne nécessite pas, à ce stade, une publication ou une vente sur la boutique Steam.
@@ -2814,7 +2816,7 @@ RIXE doit être réellement jouable sur un Steam Deck physique. L'objectif est d
 - Une session complète (installation/lancement, lobby, partie, commandes, retour au lobby et fermeture propre) est jouée sur un Steam Deck réel avec le client Windows via Proton ; consigner modèle, version SteamOS/Proton, build du jeu, paramètres, résultats et limites dans `SUIVI_PHASES_RIXE.md`.
 - Tester les commandes intégrées sans clavier/souris externe pour les actions nécessaires au jeu normal.
 - Tout élément non testé est marqué « non exécuté / non vérifié » avec la raison. Aucun label « Steam Deck compatible/Verified » n'est revendiqué sans les validations correspondantes.
-- Cette section ne devient un chantier actif qu'après validation formelle de la version PC terminée (sections 12 et 16). La première build Windows jouable de la section 24 ne suffit pas à autoriser le début de l'adaptation Steam Deck.
+- Cette section devient un jalon après la validation formelle de la version PC terminée (phase 7, section 12). Elle ne bloque aucun jalon PC antérieur.
 
 ## 74. Parrainage de joueurs — ajout approuvé le 27 novembre 2026
 

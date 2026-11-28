@@ -1,6 +1,6 @@
 ## 73. Compatibilité Steam Deck — ajout approuvé le 27 novembre 2026
 
-RIXE doit être réellement jouable sur un Steam Deck physique. L'objectif est de pouvoir lancer le jeu et jouer à une session complète avec les commandes intégrées ; un simple préréglage graphique ou la présence de fichiers de configuration Linux ne suffit pas. Le PC Windows reste la plateforme principale et la première priorité de livraison (section 16). Cette cible Steam Deck vient après la première build Windows jouable et ne doit pas retarder le développement PC.
+RIXE doit être réellement jouable sur un Steam Deck physique. L'objectif est de pouvoir lancer le jeu et jouer à une session complète avec les commandes intégrées ; un simple préréglage graphique ou la présence de fichiers de configuration Linux ne suffit pas. Le PC Windows reste la plateforme principale et la première priorité de livraison (section 16). La compatibilité Steam Deck relève de la phase 8 : elle ne commence qu'après la validation formelle de la version PC terminée en phase 7. La première build Windows jouable est un prérequis, mais ne suffit pas à déclencher cette étape.
 
 ### 73.1 Voie technique et budget
 - Voie initiale : utiliser le client Windows de RIXE via Proton sur SteamOS, en l'ajoutant comme jeu non-Steam. Cette voie vise la compatibilité pour jouer sur l'appareil ; elle ne nécessite pas, à ce stade, une publication ou une vente sur la boutique Steam.
@@ -35,5 +35,5 @@ RIXE doit être réellement jouable sur un Steam Deck physique. L'objectif est d
 - Une session complète (installation/lancement, lobby, partie, commandes, retour au lobby et fermeture propre) est jouée sur un Steam Deck réel avec le client Windows via Proton ; consigner modèle, version SteamOS/Proton, build du jeu, paramètres, résultats et limites dans `SUIVI_PHASES_RIXE.md`.
 - Tester les commandes intégrées sans clavier/souris externe pour les actions nécessaires au jeu normal.
 - Tout élément non testé est marqué « non exécuté / non vérifié » avec la raison. Aucun label « Steam Deck compatible/Verified » n'est revendiqué sans les validations correspondantes.
-- Cette section ne devient un jalon qu'après la première build Windows jouable (section 24) et ne bloque aucun jalon antérieur.
+- Cette section devient un jalon après la validation formelle de la version PC terminée (phase 7, section 12). Elle ne bloque aucun jalon PC antérieur.
 
