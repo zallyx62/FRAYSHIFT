@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><style>html,body{margin:0;height:100%;background:#000}canvas{position:fixed;inset:0;width:100%;height:100%}</style></head><body><canvas id=c></canvas>
+<!doctype html><html lang=fr><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>RIXE — démo du moteur WebGL2</title><style>html,body{margin:0;height:100%;background:#000}canvas{position:fixed;inset:0;width:100%;height:100%}</style></head><body><canvas id=c></canvas>
 <script src="engine.js"></script>
 <script>
 const {m4,Geo,hex,WIND,GRID1,GRID2}=E; const R=E.init(document.getElementById('c'));
@@ -18,7 +18,6 @@ for(let i=0;i<5;i++){ g.cyl(m4.trs(m,-10+i*1.5,0,-8),.12,.09,1.6,6,hex(0x6b4a2f)
 const mesh=R.mesh(g);
 const b=R.batch(R.unit.rbox,16); const I=m4.create();
 const ps=new E.Particles();
-R.env.sunDir=(()=>{const v=[.55,.42,.35],l=Math.hypot(...v);return v.map(x=>x/l)})();
 R.env.fogDen=.0035; R.env.sunDir=(()=>{const v=[-.25,.2,-.9],l=Math.hypot(...v);return v.map(x=>x/l)})(); R.env.sunCol=[4.2,2.9,1.7]; R.env.hor=[.95,.55,.3]; R.env.zen=[.1,.2,.5]; R.env.glow=[1.6,.8,.3]; R.env.cloudCol=[1.5,1.0,.8]; R.env.cloud=.42;
 const hm=new Float32Array(64*64).fill(-3); R.water=null;
 let t=0; window.frames_=0;
