@@ -11,6 +11,7 @@ This file defines the agent workflow, not the product specification. Keep produc
 - `DECISIONS_SETTINGS_LICENSE_2026-11-28.md`: owner-approved settings and licensing decisions, including FOV, graphics presets, intended health policy, official content/cosmetic parity and licence scope; read it whenever these topics are involved. It records decisions, not proof of implementation.
 - `SUIVI_PHASES_RIXE.md`: verified progress, evidence, blockers and repository audit.
 - `LICENSE`, `LICENSE-ARTWORK.md`, `LICENCE_DISTRIBUTION.md`, `THIRD_PARTY_NOTICES.md` and `FAB_UNREAL_LICENSE_DECISION_2026-11-28.md`: authoritative licence texts, Fab/Unreal publishing policy, scope, asset provenance and release blockers.
+- `PRIORITY_LICENCE_RESOLUTION_2026-11-29.md`: top-priority open task (resolve the Epic/Unreal provenance exposure); read it at the start of every session and work on it first until its steps are done.
 - This file: session workflow, change control, safety and working conventions.
 
 The gameplay decision record supplements the specification for approved rules and provisional tuning; it does not prove implementation. Historical notes are not proof of current implementation. If approved sources conflict, identify the exact passages and dates; ask the owner unless a clear, approved newer decision resolves the conflict.
