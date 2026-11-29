@@ -1,0 +1,30 @@
+# RIXE: fastest path to a clean licence position (29 November 2026)
+
+Not legal advice. This records the practical plan; it grants no licence and does not replace `LICENCE_DISTRIBUTION.md`, `THIRD_PARTY_NOTICES.md` or `FAB_UNREAL_LICENSE_DECISION_2026-11-28.md`.
+
+## What is already settled
+
+- The code licence is no longer GPL (incompatible with Unreal EULA §6(c)). RIXE original code is PolyForm Noncommercial 1.0.0; original artwork/docs are CC BY-NC 4.0.
+- No Fab asset is currently in the repository (`THIRD_PARTY_NOTICES.md`).
+
+## What is still open
+
+The public repository tracks 539 Unreal packages. The manifest classifies 251 as Epic template candidates (about 153 MB) and 213 as map external actors. Their provenance is not yet proven.
+
+Under the Unreal EULA, "Examples" are the content in the engine's `Samples` and `Templates` folders, and the EULA allows distributing Examples (including modified) in source form. This is why template files can stay public, **but only if each file is proven to come from Templates**. "Starter Content" and Fab/Marketplace assets do not get that permission.
+
+## Plan
+
+1. **Prove provenance (owner, about 15 minutes, on a PC with UE 5.8).**
+   Create a fresh project from the First Person template with the Arena Shooter variant, then run:
+   `python Tools/audit_template_provenance.py --reference-content <fresh project>/Content`
+   Files whose hash matches the fresh project are proven Examples and may stay public.
+2. **Take every non-matching or non-template file out of the public tree** (move it to a private repository or `Content/FabPrivate/`, which is Git-ignored). Matching files stay.
+3. **Fab assets: never in the public repository.** Fab Standard allows shipping them inside the game but not redistributing the raw files. Keep them in `FabPrivate/`, `Content/FabPrivate/` or a private repository. CC BY assets may be tracked with credits in `THIRD_PARTY_NOTICES.md`.
+4. **Distribute the packaged (cooked) Windows build, not the source of third-party content.** Everyone downloads the same build, so content parity holds. Do not publish the build until step 1 and 2 are done.
+5. **Longer term**, replace template and Fab content with original or CC BY assets so the repository no longer depends on any exception.
+
+## Remaining limits
+
+- Git history still contains every file ever pushed. Removing a file from `main` does not remove it from history; only a history rewrite or a private repository does that, and `CLAUDE.md` requires owner approval for a rewrite.
+- The comparison script needs Unreal Engine installed; it cannot run in CI.
