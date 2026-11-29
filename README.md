@@ -2,6 +2,8 @@
 
 FPS d'arène par équipes, en cours de construction sous **Unreal Engine 5.8** (projet Blueprint).
 
+> **Nom :** FRAYSHIFT est le nom public du jeu. « RIXE » est l'ancien nom de code : il reste dans les dossiers `Content/Rixe`, les Blueprints, les scripts `Tools/rixe_*` et les documents `*_RIXE.md` jusqu'à leur renommage dans l'éditeur Unreal (le nom RIXE est déjà utilisé par un autre jeu sur Steam). La disponibilité de la marque FRAYSHIFT (EUIPO, INPI) reste à vérifier.
+
 **Priorités plateformes :** PC Windows en priorité absolue jusqu'à l'achèvement et à la validation formelle de la version PC ; Steam Deck ensuite, comme objectif de compatibilité du même jeu via Proton (phase 8) ; PlayStation 5 et PlayStation 4 à long terme, après validation PC et Steam Deck (phase 9). Une première build Windows jouable ne déclenche pas à elle seule le travail Steam Deck. La compatibilité Steam Deck n'implique pas une publication sur la boutique Steam.
 
 ## État
