@@ -1,4 +1,4 @@
-# RIXE
+# FRAYSHIFT
 
 FPS d'arène par équipes, en cours de construction sous **Unreal Engine 5.8** (projet Blueprint).
 
