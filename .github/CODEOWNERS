@@ -1,5 +1,6 @@
-# Les fichiers sensibles (CI, sécurité, licences) nécessitent la revue du propriétaire.
-# Effectif une fois la règle « Require review from Code Owners » activée dans le ruleset de main.
+# Propriétaire des fichiers sensibles (CI, sécurité, licences, outils).
+# Ne pas activer « Require review from Code Owners » tant qu'il n'y a qu'un propriétaire :
+# il ne peut pas approuver sa propre PR et main serait bloquée.
 /.github/ @zallyx62
 /SECURITY.md @zallyx62
 /LICENSE @zallyx62
