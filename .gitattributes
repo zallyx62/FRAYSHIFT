@@ -13,6 +13,15 @@
 *.wav binary
 *.mp3 binary
 *.mp4 binary
+*.ogg binary
+*.exr binary
+*.hdr binary
+*.psd binary
+*.fbx binary
+*.blend binary
+*.ttf binary
+*.otf binary
+*.pak binary
 
 # Keep text files consistent across Windows, Linux and CI.
 *.md text eol=lf
@@ -23,3 +32,6 @@
 *.yml text eol=lf
 *.yaml text eol=lf
 *.txt text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
