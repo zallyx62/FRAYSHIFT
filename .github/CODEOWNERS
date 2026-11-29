@@ -1,0 +1,8 @@
+# Les fichiers sensibles (CI, sécurité, licences) nécessitent la revue du propriétaire.
+# Effectif une fois la règle « Require review from Code Owners » activée dans le ruleset de main.
+/.github/ @zallyx62
+/SECURITY.md @zallyx62
+/LICENSE @zallyx62
+/LICENSE-ARTWORK.md @zallyx62
+/LICENCE_DISTRIBUTION.md @zallyx62
+/Tools/ @zallyx62
