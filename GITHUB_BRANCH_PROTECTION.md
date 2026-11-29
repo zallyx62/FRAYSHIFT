@@ -1,52 +1,48 @@
 # RIXE — protection des branches GitHub
 
-**État vérifié le 28 novembre 2026 : NON CONFIGURÉE côté GitHub.** Le champ `protected` des deux branches a été relu le 29 novembre 2026 : toujours `false` (les rulesets n'ont pas été relus ce jour-là).
+**État vérifié le 29 novembre 2026 : NON ACTIVÉE côté GitHub.** `protected=false` pour `main` et `jeu-unreal`, aucun ruleset actif. Les fichiers de rulesets prêts à importer sont dans [`.github/rulesets/`](.github/rulesets/README.md) ; il reste à les importer manuellement dans les paramètres du dépôt.
 
-L'API de lecture indique protected=false pour main et jeu-unreal, et l'API des rulesets retourne une liste vide. La connexion GitHub disponible dans cette session refuse l'accès aux endpoints d'administration (403 Resource not accessible by integration) et n'expose aucune action d'écriture pour les protections/rulesets. Les commits et workflows du dépôt ne peuvent pas activer à eux seuls une protection serveur GitHub. Ce fichier documente la configuration à appliquer ; il ne prétend pas l'avoir activée.
+La connexion GitHub utilisée par les assistants refuse l'accès aux endpoints d'administration (403 Resource not accessible by integration). Les commits et workflows du dépôt ne peuvent pas activer à eux seuls une protection serveur. Ce fichier ne prétend donc pas qu'elle est active.
 
-## Configuration recommandée
+## Procédure rapide (import)
 
-### 1. main — branche de développement de référence
+1. Ouvrir zallyx62/FRAYSHIFT → Settings → Rules → Rulesets.
+2. New ruleset → Import a ruleset, puis importer successivement :
+   - `.github/rulesets/protect-main.json`
+   - `.github/rulesets/protect-jeu-unreal.json`
+   - `.github/rulesets/protect-tags.json`
+3. Vérifier que les trois rulesets sont `Active`.
+4. Lancer le workflow `Keep jeu-unreal synchronized with main` pour confirmer que le miroir peut toujours avancer.
+5. Settings → Code security : activer Secret scanning, Push protection, Dependabot alerts et Private vulnerability reporting.
+6. Mettre à jour la section « État de contrôle » ci-dessous.
 
-Créer un ruleset de branche nommé Protect main, ciblant exactement main, avec enforcement Active :
+## Configuration appliquée par les fichiers
 
-- Require a pull request before merging.
-- Required approvals : 0 pour éviter de bloquer le propriétaire unique ; augmenter à 1 si un second réviseur de confiance rejoint le projet.
-- Require status checks to pass : Static checks and asset-generator smoke tests.
-- Require branches to be up to date before merging.
-- Require conversation resolution.
-- Block force pushes.
-- Restrict deletions.
-- Ne pas autoriser de bypass général. Si un bypass administrateur est choisi, le documenter explicitement et ne pas le présenter comme une protection sans exception.
+### main
 
-Le but est d'empêcher les pushes directs accidentels tout en permettant au propriétaire de fusionner ses propres PR une fois la CI verte.
+- Pull request obligatoire (0 approbation requise, propriétaire unique).
+- Check obligatoire : `Static checks and asset-generator smoke tests`, branche à jour avant fusion.
+- Conversations résolues avant fusion.
+- Force-push et suppression interdits.
+- Aucun bypass.
+- Ne pas activer la revue obligatoire des Code Owners tant qu'il n'y a qu'un propriétaire : il ne peut pas approuver sa propre PR.
 
-### 2. jeu-unreal — miroir automatique de main
+### jeu-unreal — miroir automatique de main
 
-Cette branche est un miroir, pas une branche de développement. Le workflow .github/workflows/sync-mirror.yml la met à jour avec GITHUB_TOKEN après chaque push sur main.
+- Force-push et suppression interdits.
+- Aucune règle PR : `.github/workflows/sync-mirror.yml` pousse en fast-forward avec `GITHUB_TOKEN`, ce qui reste autorisé.
+- Ne pas ajouter de règle PR sans bypass limité à GitHub Actions, sinon le miroir ne pourrait plus avancer.
 
-- Block force pushes et deletions.
-- Ne pas exiger une PR pour les mises à jour du miroir : cela casserait le workflow de synchronisation.
-- Si une règle restreint les mises à jour, autoriser explicitement l'application GitHub Actions utilisée par le workflow à mettre à jour le miroir ; ne pas ouvrir les écritures à tous les contributeurs.
-- Conserver la validation automatique sur jeu-unreal après synchronisation.
+### Tags
 
-## Procédure d'activation
-
-1. Ouvrir le dépôt GitHub zallyx62/FRAYSHIFT (anciennement `fps-`).
-2. Aller dans Settings → Rules → Rulesets.
-3. Créer et activer le ruleset Protect main avec les exigences ci-dessus.
-4. Créer le ruleset distinct du miroir Protect jeu-unreal.
-5. Vérifier que le workflow Keep jeu-unreal synchronized with main peut toujours pousser avec GITHUB_TOKEN.
-6. Vérifier dans Settings → Branches / Rulesets que les deux règles sont actives.
-7. Vérifier que l'API retourne protected=true pour les branches protégées ou que le ruleset cible effectivement les deux branches.
-
-Ne pas activer une règle Require pull request sur jeu-unreal sans configurer un bypass limité à GitHub Actions : le miroir ne pourrait plus avancer.
+- Suppression, modification et force-push interdits.
 
 ## État de contrôle
 
-| Branche | État observé | Protection requise |
+| Cible | État observé le 29/11/2026 | Après import |
 |---|---|---|
-| main | protected=false ; aucun ruleset actif | PR obligatoire, CI obligatoire, conversation résolue, force-push et suppression interdits |
-| jeu-unreal | protected=false ; aucun ruleset actif | force-push et suppression interdits ; synchronisation GitHub Actions autorisée |
+| main | protected=false ; aucun ruleset | PR + CI obligatoires, conversations résolues, force-push et suppression interdits |
+| jeu-unreal | protected=false ; aucun ruleset ; synchronisée avec main | force-push et suppression interdits ; miroir Actions autorisé |
+| tags | non protégés | suppression et modification interdites |
 
-**Action restante :** appliquer ces rulesets dans les paramètres administratifs du dépôt. Le contenu du dépôt ne peut pas activer cette protection à distance avec les permissions de l'intégration actuellement disponible.
+**Action restante :** importer les trois rulesets et activer les options Code security dans Settings.
