@@ -36,6 +36,6 @@ Non vérifié depuis le dépôt (la connexion des assistants n'a pas accès aux 
 | Cible | État observé le 29/11/2026 |
 |---|---|
 | main | protected=true |
-| jeu-unreal | protected=true ; synchronisée avec main (39badfd) |
+| jeu-unreal | protected=true ; synchronisée avec main (SHA identiques ; à revérifier après chaque fusion) |
 | tags | non vérifiable via l'API disponible |
 | Code security | non vérifiable via l'API disponible |
