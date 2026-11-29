@@ -8,7 +8,7 @@ FPS d'arène par équipes, en cours de construction sous **Unreal Engine 5.8** (
 
 ## État
 
-Voir [UNREAL.md](UNREAL.md) pour le détail des modifications faites dans Unreal. L'état de la protection des branches et la configuration GitHub à activer sont décrits dans [GITHUB_BRANCH_PROTECTION.md](GITHUB_BRANCH_PROTECTION.md) ; les protections serveur ne sont pas encore actives.
+Voir [UNREAL.md](UNREAL.md) pour le détail des modifications faites dans Unreal. La protection des branches `main` et `jeu-unreal` est active depuis le 29 novembre 2026 (rulesets importés depuis [`.github/rulesets/`](.github/rulesets/README.md)) ; le détail et les contrôles à refaire après tout changement sont dans [GITHUB_BRANCH_PROTECTION.md](GITHUB_BRANCH_PROTECTION.md).
 
 ## Reprendre le projet avec Claude
 
