@@ -2,7 +2,7 @@
 	"FileVersion": 3,
 	"EngineAssociation": "5.8",
 	"Category": "",
-	"Description": "RIXE - FPS d'arène par équipes (Unreal Engine 5.8, Blueprint).",
+	"Description": "FRAYSHIFT - FPS d'arène par équipes (Unreal Engine 5.8, Blueprint).",
 	"Plugins": [
 		{
 			"Name": "ModelingToolsEditorMode",
