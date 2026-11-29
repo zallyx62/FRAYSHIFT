@@ -1,7 +1,7 @@
 # RIXE — Suivi vérifiable des phases
 
 **Dernière mise à jour :** 29 novembre 2026  
-**Dépôt :** `zallyx62/fps-`  
+**Dépôt :** `zallyx62/FRAYSHIFT` (anciennement `zallyx62/fps-` ; les anciens liens GitHub redirigent)  
 **Référence fonctionnelle :** dernière version approuvée de `CAHIER_DES_CHARGES_RIXE.md`.
 
 Ce document enregistre l'avancement réellement démontré et les preuves associées. Il ne remplace ni le cahier des charges, ni les consignes de travail de `CLAUDE.md`, ni le journal d'implémentation Unreal, ni le registre spécialisé des licences.
@@ -28,7 +28,9 @@ Les workflows verts attestent uniquement les contrôles statiques et tests d'out
 
 **Limite administrative :** les protections serveur restent désactivées. L'API retourne `protected=false` pour les branches et aucun ruleset ; la lecture détaillée de la protection de branche répond `403 Resource not accessible by integration`. L'intégration GitHub disponible ne fournit pas d'action d'écriture pour les rulesets/protections ; ce point reste une opération de paramètres GitHub, non corrigible par un commit de fichiers.
 
-## 1. État de référence GitHub — audit du 24 novembre 2026
+**Mise à jour du 29 novembre 2026 :** les rulesets de `.github/rulesets/` ont été importés ; `main` et `jeu-unreal` renvoient `protected=true`. Le relevé ci-dessus est historique ; l'état courant et les contrôles à refaire sont dans `GITHUB_BRANCH_PROTECTION.md`.
+
+## 1b. État de référence GitHub — audit du 24 novembre 2026 (historique)
 
 > **Historical snapshot, superseded.** Historical state verified on 25 November 2026: `main` = `jeu-unreal` = `19c4ab5` (merge of PR #31), then PR #32 (M5 + L8) merged as `40270b4`. Superseded by the live snapshot below; always re-read GitHub before relying on branch counts.
 
@@ -71,6 +73,8 @@ La règle du cahier des charges reste inchangée : `main` est la branche canoniq
 
 GitHub renvoie `protected=false` pour les deux branches et aucun ruleset n'est présent dans la réponse de l'API. L'intégration ne permet pas de lire le point de terminaison détaillé de protection. La protection côté serveur n'est donc pas confirmée : ne jamais présenter ces branches comme protégées.
 
+**Mise à jour du 29 novembre 2026 :** cette limite est levée (protections actives, voir `GITHUB_BRANCH_PROTECTION.md`) ; elle est conservée ici comme historique.
+
 ## 2. Autorité du cahier des charges
 
 Le cahier des charges consolidé contient désormais **89 sections principales numérotées** au 28 novembre 2026. Les sections 73 à 89 proviennent du fichier fourni par le propriétaire ; elles ont été conservées, intégrées aux fichiers sources `spec/` et harmonisées avec les décisions plus récentes de GitHub. Leur présence dans le cahier indique une exigence approuvée, pas une implémentation.
@@ -90,8 +94,6 @@ Le cahier des charges consolidé contient désormais **89 sections principales n
 | 0 — Sécurisation et état des lieux | Sauvegardes vérifiées, audit de l'environnement, état reproductible et blocages identifiés | **Validée** (owner acceptance, 24 Nov 2026) | Evidence recorded in section 8 (verified backup, environment audit, secret scan) |
 | 1 — Première boucle FPS Windows jouable | Build Windows empaquetée et partie complète reproductible sur une carte pilote | **Validée** (owner acceptance, 24 Nov 2026) | Packaged Development build `aeaf808` tested locally with bots (section 8); not distributed, no network test (network tests belong to Phase 2) |
 | 2 — Fondations FPS, combat, réseau et carte pilote | Combat stable, autorité serveur testée, bots, tests réseau progressifs et régressions critiques corrigées | **Non vérifiée** | Corrections H1/S2, M4 + L6, M1, M2, M5 + L8, S1, M3, S6, M9 + L15, S4, S3 et item 14 (L1 + M7 + M6) documentées en sections 10–24, avec essais PIE et builds Development empaquetées. M8 réfuté (section 13). La partie M6 « armes répliquées » est traitée en section 24, mais la phase reste bloquée : défaut de travel du serveur d'écoute après la première victoire (section 24), HUD propriétaire encore décalé d'un aller-retour, ramassage non protégé par autorité, pas de test d'arrivée tardive, et aucun test sur machines/réseaux distincts ni sur Internet. Les décisions ADS, sprint, scoring et délai de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md`; leur implémentation et validation restent à faire. |
-
-**Dedicated-server status:** the current project remains Blueprint-only and has no `Source/` module or `Server.Target.cs`. The configured `ServerDefaultMap` and `GlobalDefaultServerGameMode` are future defaults only; they do not prove that a dedicated-server executable can be built. Epic's UE 5.8 workflow requires a C++ project and a source build of Unreal Engine. The current playable network model is the listen server; a dedicated-server build is not implemented or tested ([Epic UE 5.8 guide](https://dev.epicgames.com/documentation/unreal-engine/setting-up-dedicated-servers-in-unreal-engine)).
 | 3 — EOS et parties privées | Identité, invitations, lobby privé, lancement, retour et reconnexion testés de bout en bout | **Non vérifiée** | Prototype documenté avec OnlineSubsystem Null et connexion IP directe ; aucun parcours EOS validé |
 | 4 — Matchmaking public et contenu de lancement | File publique, lobby, groupes, départs/reconnexion, cartes et modes validés | **Non vérifiée** | Aucun rapport de validation du matchmaking public ou de l'ensemble du contenu de lancement |
 | 5 — Données durables et services communautaires | Progression/statistiques cohérentes, protégées et restaurables | **Non vérifiée** | Aucune preuve de phase enregistrée |
@@ -99,6 +101,8 @@ Le cahier des charges consolidé contient désormais **89 sections principales n
 | 7 — Achèvement et validation complète de la version PC Windows | Périmètre PC initial complet, tests fonctionnels/réseau/sécurité/performances/installations et build Windows finale vérifiée | **Non vérifiée** | Aucun jalon « Version PC terminée » validé ; les phases précédentes et les preuves de livraison finale restent à clôturer |
 | 8 — Compatibilité Steam Deck et autres plateformes | Session complète sur Steam Deck physique via Proton, après validation formelle de la phase 7 | **Non vérifiée** | Aucun test sur Steam Deck physique enregistré ; ne pas commencer cette phase avant la clôture formelle de la phase 7 |
 | 9 — Portages consoles à long terme | Faisabilité, accès SDK, licences, certification, coûts et tests PS5/PS4 après phases 7 et 8 | **Non vérifiée** | Aucun portage console engagé ni validé ; toute dépense reste soumise à accord explicite |
+
+**Dedicated-server status:** the current project remains Blueprint-only and has no `Source/` module or `Server.Target.cs`. The configured `ServerDefaultMap` and `GlobalDefaultServerGameMode` are future defaults only; they do not prove that a dedicated-server executable can be built. Epic's UE 5.8 workflow requires a C++ project and a source build of Unreal Engine. The current playable network model is the listen server; a dedicated-server build is not implemented or tested ([Epic UE 5.8 guide](https://dev.epicgames.com/documentation/unreal-engine/setting-up-dedicated-servers-in-unreal-engine)).
 
 L'ordre et les dépendances des phases restent ceux de la section 12 du cahier des charges. La première build Windows reste la priorité définie dans sa section 24. Cet audit n'ajoute aucune fonctionnalité, phase, priorité, étape ou livrable.
 
@@ -135,7 +139,14 @@ Mettre à jour ce registre dans le même lot de travail lorsqu'un test réel, un
 - Indiquer explicitement les contrôles non exécutés et leur raison.
 - Ne pas laisser entendre qu'une surveillance automatique continue entre les sessions est en place.
 
-**Prochaine action projet (état vérifié au 28 novembre 2026) :** reproduire et corriger en priorité la régression de travel du serveur d'écoute après la première victoire sur build empaquetée (SUIVI section 24 et AUDIT_PHASE2 section 6, item 15). Tester séparément l'hébergement en ligne de commande `?listen` et le bouton « Héberger ». Ensuite traiter L14 et les défauts de reconnexion/arrivée tardive recensés dans les sections 20, 22 et 24. L'item 14b (armes répliquées) est déjà traité dans la section 24 ; il ne faut plus le lister comme prochaine tâche. Les décisions ADS, sprint, scoring et délais de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` : elles ne sont plus en attente d'arbitrage propriétaire, mais leur implémentation et validation restent à faire.
+**Prochaine action projet (mise à jour du 29 novembre 2026) :**
+
+1. **Priorité absolue : la résolution de la provenance Epic/Unreal** (`PRIORITY_LICENCE_RESOLUTION_2026-11-29.md`, `LICENCE_PLAN_2026-11-29.md`). Aucune build n'est publiée avant. Elle demande l'éditeur Unreal 5.8 pour l'audit de référence.
+2. Reproduire et corriger la régression de travel du serveur d'écoute après la première victoire sur build empaquetée (SUIVI section 24 et AUDIT_PHASE2 section 6, item 15). Tester séparément l'hébergement en ligne de commande `?listen` et le bouton « Héberger ».
+3. Enregistrer ici le test à 2 machines avec latence et perte émulées exigé par le commentaire de `Config/DefaultGame.ini` (L14, PR #74, fusionnée sans ce test), ou désactiver les trois indicateurs `bMovementTimeDiscrepancy*`.
+4. Traiter les défauts de reconnexion et d'arrivée tardive recensés dans les sections 20, 22 et 24.
+
+L'item 14b (armes répliquées) est déjà traité dans la section 24 ; il ne faut plus le lister comme prochaine tâche. Les décisions ADS, sprint, scoring et délais de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` : elles ne sont plus en attente d'arbitrage propriétaire, mais leur implémentation et leur validation restent à faire.
 
 
 ## 7. Correctif technique ciblé — 24 novembre 2026
