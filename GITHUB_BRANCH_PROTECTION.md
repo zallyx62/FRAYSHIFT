@@ -1,6 +1,6 @@
 # RIXE — protection des branches GitHub
 
-**État vérifié le 28 novembre 2026 : NON CONFIGURÉE côté GitHub.**
+**État vérifié le 28 novembre 2026 : NON CONFIGURÉE côté GitHub.** Le champ `protected` des deux branches a été relu le 29 novembre 2026 : toujours `false` (les rulesets n'ont pas été relus ce jour-là).
 
 L'API de lecture indique protected=false pour main et jeu-unreal, et l'API des rulesets retourne une liste vide. La connexion GitHub disponible dans cette session refuse l'accès aux endpoints d'administration (403 Resource not accessible by integration) et n'expose aucune action d'écriture pour les protections/rulesets. Les commits et workflows du dépôt ne peuvent pas activer à eux seuls une protection serveur GitHub. Ce fichier documente la configuration à appliquer ; il ne prétend pas l'avoir activée.
 
@@ -32,7 +32,7 @@ Cette branche est un miroir, pas une branche de développement. Le workflow .git
 
 ## Procédure d'activation
 
-1. Ouvrir le dépôt GitHub zallyx62/fps-.
+1. Ouvrir le dépôt GitHub zallyx62/FRAYSHIFT (anciennement `fps-`).
 2. Aller dans Settings → Rules → Rulesets.
 3. Créer et activer le ruleset Protect main avec les exigences ci-dessus.
 4. Créer le ruleset distinct du miroir Protect jeu-unreal.
