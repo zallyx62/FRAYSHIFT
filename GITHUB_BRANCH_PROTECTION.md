@@ -1,22 +1,10 @@
 # RIXE — protection des branches GitHub
 
-**État vérifié le 29 novembre 2026 : NON ACTIVÉE côté GitHub.** `protected=false` pour `main` et `jeu-unreal`, aucun ruleset actif. Les fichiers de rulesets prêts à importer sont dans [`.github/rulesets/`](.github/rulesets/README.md) ; il reste à les importer manuellement dans les paramètres du dépôt.
+**État vérifié le 29 novembre 2026 : ACTIVE pour `main` et `jeu-unreal`.** L'API de lecture retourne `protected=true` pour les deux branches. Les rulesets viennent des fichiers de [`.github/rulesets/`](.github/rulesets/README.md), importés manuellement dans les paramètres du dépôt.
 
-La connexion GitHub utilisée par les assistants refuse l'accès aux endpoints d'administration (403 Resource not accessible by integration). Les commits et workflows du dépôt ne peuvent pas activer à eux seuls une protection serveur. Ce fichier ne prétend donc pas qu'elle est active.
+Non vérifié depuis le dépôt (la connexion des assistants n'a pas accès aux endpoints d'administration) : le ruleset des tags, les options Code security (Secret scanning, Push protection, Dependabot alerts, Private vulnerability reporting) et le bon fonctionnement du miroir après activation. À contrôler dans Settings.
 
-## Procédure rapide (import)
-
-1. Ouvrir zallyx62/FRAYSHIFT → Settings → Rules → Rulesets.
-2. New ruleset → Import a ruleset, puis importer successivement :
-   - `.github/rulesets/protect-main.json`
-   - `.github/rulesets/protect-jeu-unreal.json`
-   - `.github/rulesets/protect-tags.json`
-3. Vérifier que les trois rulesets sont `Active`.
-4. Lancer le workflow `Keep jeu-unreal synchronized with main` pour confirmer que le miroir peut toujours avancer.
-5. Settings → Code security : activer Secret scanning, Push protection, Dependabot alerts et Private vulnerability reporting.
-6. Mettre à jour la section « État de contrôle » ci-dessous.
-
-## Configuration appliquée par les fichiers
+## Configuration appliquée
 
 ### main
 
@@ -35,14 +23,19 @@ La connexion GitHub utilisée par les assistants refuse l'accès aux endpoints d
 
 ### Tags
 
-- Suppression, modification et force-push interdits.
+- Suppression, modification et force-push interdits (`.github/rulesets/protect-tags.json`).
+
+## Contrôles à faire après un changement de règle
+
+1. Lancer le workflow `Keep jeu-unreal synchronized with main` : il doit rester vert.
+2. Vérifier dans Settings → Rules → Rulesets que les rulesets sont `Active`.
+3. Vérifier que `protected=true` pour `main` et `jeu-unreal`.
 
 ## État de contrôle
 
-| Cible | État observé le 29/11/2026 | Après import |
-|---|---|---|
-| main | protected=false ; aucun ruleset | PR + CI obligatoires, conversations résolues, force-push et suppression interdits |
-| jeu-unreal | protected=false ; aucun ruleset ; synchronisée avec main | force-push et suppression interdits ; miroir Actions autorisé |
-| tags | non protégés | suppression et modification interdites |
-
-**Action restante :** importer les trois rulesets et activer les options Code security dans Settings.
+| Cible | État observé le 29/11/2026 |
+|---|---|
+| main | protected=true |
+| jeu-unreal | protected=true ; synchronisée avec main (39badfd) |
+| tags | non vérifiable via l'API disponible |
+| Code security | non vérifiable via l'API disponible |
