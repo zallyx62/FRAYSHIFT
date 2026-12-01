@@ -2,6 +2,13 @@
 
 Not legal advice. This records the practical plan; it grants no licence and does not replace `LICENCE_DISTRIBUTION.md`, `THIRD_PARTY_NOTICES.md` or `FAB_UNREAL_LICENSE_DECISION_2026-11-28.md`.
 
+## Update, 1 December 2026
+
+- The provenance step below is done. The 539 Unreal packages were compared with a pristine First Person / Arena Shooter project and classified; the owner then decided how the remaining 206 packages are licensed (`SUIVI_PHASES_RIXE.md` sections 25 and 35).
+- A free noncommercial test build, `v0.1.0-test.1`, is published. This does not authorise any commercial use.
+- Commercial distribution, including paid cosmetic skins, stays blocked until a qualified legal review. The plan and the repository rules for paid cosmetics are in `COMMERCIAL_COSMETICS_PLAN_2026-12-01.md`.
+- The history of the repository still contains every file ever pushed. Only a private repository or an approved history rewrite changes that.
+
 ## What is already settled
 
 - The code licence is no longer GPL (incompatible with Unreal EULA §6(c)). RIXE original code is PolyForm Noncommercial 1.0.0; original artwork/docs are CC BY-NC 4.0.
