@@ -93,8 +93,8 @@ Le cahier des charges consolidé contient désormais **89 sections principales n
 |---|---|---|---|
 | 0 — Sécurisation et état des lieux | Sauvegardes vérifiées, audit de l'environnement, état reproductible et blocages identifiés | **Validée** (owner acceptance, 24 Nov 2026) | Evidence recorded in section 8 (verified backup, environment audit, secret scan) |
 | 1 — Première boucle FPS Windows jouable | Build Windows empaquetée et partie complète reproductible sur une carte pilote | **Validée** (owner acceptance, 24 Nov 2026) | Packaged Development build `aeaf808` tested locally with bots (section 8); not distributed, no network test (network tests belong to Phase 2) |
-| 2 — Fondations FPS, combat, réseau et carte pilote | Combat stable, autorité serveur testée, bots, tests réseau progressifs et régressions critiques corrigées | **Non vérifiée** | Corrections H1/S2, M4 + L6, M1, M2, M5 + L8, S1, M3, S6, M9 + L15, S4, S3 et item 14 (L1 + M7 + M6) documentées en sections 10–24, avec essais PIE et builds Development empaquetées. M8 réfuté (section 13). La partie M6 « armes répliquées » est traitée en section 24. Le défaut de travel du serveur d'écoute est corrigé et testé en build empaquetée sur boucle locale pour les deux modes d'hébergement (section 26). La phase reste bloquée : HUD propriétaire encore décalé d'un aller-retour, ramassage réservé au serveur depuis le 1er décembre (section 30), arrivée tardive testée seulement en boucle locale (section 28), et aucun test sur machines/réseaux distincts ni sur Internet. Les décisions ADS, sprint, scoring et délai de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` ; les règles de sprint (L13) sont implémentées et testées en PIE et en build empaquetée sur boucle locale (section 31) ; le temps de visée serveur (L2) est implémenté et testé en PIE (section 36) ; le délai de réapparition (3 s, +1 s après suicide), le crédit au départ d'un joueur touché et la protection contre le double comptage sont implémentés et testés en PIE (section 37). |
-| 3 — EOS et parties privées | Identité, invitations, lobby privé, lancement, retour et reconnexion testés de bout en bout | **Non vérifiée** | Prototype documenté avec OnlineSubsystem Null et connexion IP directe ; aucun parcours EOS validé. Démarrée le 1er décembre 2026 à la demande du propriétaire (section 32) : plugins EOS activés, identifiants EOS tenus hors du dépôt, anti-spam du chat et sourdine locale du chat textuel testés en PIE et en build empaquetée. Bloquée par la création du produit EOS sur le Developer Portal (connexion et acceptation des conditions par le propriétaire). |
+| 2 — Fondations FPS, combat, réseau et carte pilote | Combat stable, autorité serveur testée, bots, tests réseau progressifs et régressions critiques corrigées | **Non vérifiée** | Corrections H1/S2, M4 + L6, M1, M2, M5 + L8, S1, M3, S6, M9 + L15, S4, S3 et item 14 (L1 + M7 + M6) documentées en sections 10–24, avec essais PIE et builds Development empaquetées. M8 réfuté (section 13). La partie M6 « armes répliquées » est traitée en section 24. Le défaut de travel du serveur d'écoute est corrigé et testé en build empaquetée sur boucle locale pour les deux modes d'hébergement (section 26). La phase reste bloquée : HUD propriétaire encore décalé d'un aller-retour, ramassage réservé au serveur depuis le 1er décembre (section 30), arrivée tardive testée seulement en boucle locale (section 28), et aucun test sur machines/réseaux distincts ni sur Internet. Les décisions ADS, sprint, scoring et délai de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` ; les règles de sprint (L13) sont implémentées et testées en PIE et en build empaquetée sur boucle locale (section 31) ; le temps de visée serveur (L2) est implémenté et testé en PIE (section 36) ; le délai de réapparition (3 s, +1 s après suicide), le crédit au départ d'un joueur touché et la protection contre le double comptage sont implémentés et testés en PIE (section 37). Update 1 Dec 2026: movement speed follows ADS progress (section 38) and flinch while aiming (section 39), both tested in PIE only. |
+| 3 — EOS et parties privées | Identité, invitations, lobby privé, lancement, retour et reconnexion testés de bout en bout | **Non vérifiée** | Prototype documenté avec OnlineSubsystem Null et connexion IP directe ; aucun parcours EOS validé. Démarrée le 1er décembre 2026 à la demande du propriétaire (section 32) : plugins EOS activés, identifiants EOS tenus hors du dépôt, anti-spam du chat et sourdine locale du chat textuel testés en PIE et en build empaquetée. Update 1 Dec 2026: the EOS product exists (section 33) and anonymous EOS Connect login works in PIE and in a local packaged build (section 34). Still missing: lobbies, private party code, invitations, P2P/relay, voice on EOS, and tests on separate machines and networks. |
 | 4 — Matchmaking public et contenu de lancement | File publique, lobby, groupes, départs/reconnexion, cartes et modes validés | **Non vérifiée** | Aucun rapport de validation du matchmaking public ou de l'ensemble du contenu de lancement |
 | 5 — Données durables et services communautaires | Progression/statistiques cohérentes, protégées et restaurables | **Non vérifiée** | Aucune preuve de phase enregistrée |
 | 6 — Qualité, performances et préparation alpha | Non-régression, performances multi-configurations, conformité, build Shipping et retour arrière | **Non vérifiée** | Aucune build Shipping/alpha ni campagne complète de validation référencée |
@@ -141,11 +141,11 @@ Mettre à jour ce registre dans le même lot de travail lorsqu'un test réel, un
 
 **Prochaine action projet (mise à jour du 29 novembre 2026) :**
 
-1. **Provenance Epic/Unreal** (`PRIORITY_LICENCE_RESOLUTION_2026-11-29.md`) : audit binaire fait le 1er décembre 2026 (section 25) ; 333 Examples Epic prouvés, 206 entrées restent bloquées en attente de la décision du propriétaire. Aucune build n'est publiée avant.
+1. ~~**Provenance Epic/Unreal**~~: resolved for free noncommercial distribution by owner decision on 1 Dec 2026; public test build `v0.1.0-test.1` published (section 35). Commercial use stays blocked until a legal review.
 2. ~~Régression de travel du serveur d'écoute~~ : corrigée et testée le 1er décembre 2026 (section 26).
 3. Enregistrer ici le test à 2 machines avec latence et perte émulées exigé par le commentaire de `Config/DefaultGame.ini` (L14, PR #74, fusionnée sans ce test), ou désactiver les trois indicateurs `bMovementTimeDiscrepancy*`. Test A/B en boucle locale fait le 1er décembre 2026 (section 27) : pas de corrections supplémentaires ; le test à 2 machines reste à faire.
 4. Traiter les défauts de reconnexion et d'arrivée tardive recensés dans les sections 20, 22 et 24.
-5. ~~Règles de sprint (L13)~~ : implémentées le 1er décembre 2026 (section 31). Suivants dans `DECISIONS_GAMEPLAY_2026-11-25.md` : temps d'ADS serveur (L2), puis délais de réapparition et score des suicides.
+5. ~~Règles de sprint (L13)~~ : implémentées le 1er décembre 2026 (section 31). ~~ADS timing (L2), respawn delays, ADS movement blend, flinch~~: done in sections 36–39. Next: the owner's two-machine test, then the remaining phase 2 audit items.
 
 L'item 14b (armes répliquées) est déjà traité dans la section 24 ; il ne faut plus le lister comme prochaine tâche. Les décisions ADS, sprint, scoring et délais de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` : elles ne sont plus en attente d'arbitrage propriétaire, mais leur implémentation et leur validation restent à faire.
 
@@ -1068,6 +1068,8 @@ The first attempts failed because of the test helper, not the game: bots scored 
 - A real disconnect over the network. `OnLogout` was exercised by calling the function directly.
 - Packaged-build and separate-machine tests.
 
+**Packaged regression (added in section 39):** a Development build of `6aeebd1` (`D:/RIXE_Builds/dev-6aeebd1`) passed `Tools/packaged_listen_restart_test.py --travels 2` on one PC: 2 match restarts, 3 host listens, 3 client welcomes, 0 error lines. This shows the change did not break hosting, joining or match restarts; the respawn timings themselves were not measured in the packaged build.
+
 ## 38. Phase 2 — movement speed follows ADS progress (1 December 2026)
 
 **Rule implemented:** `DECISIONS_GAMEPLAY_2026-11-25.md` section 1. Movement speed, 600 to 420 cm/s, follows the ADS progress value; until now it switched instantly.
@@ -1090,6 +1092,33 @@ The first attempts failed because of the test helper, not the game: bots scored 
 **Limits:**
 - In real play the server starts the transition half a round trip after the client. During that window the client moves a little slower than the server allows, which may cause small corrections. This was not measured with latency.
 - A Python call of a Server RPC from the client world runs locally in PIE, so the two sides were driven separately, not through one real RPC.
-- Flinch is not implemented.
+- Flinch is now implemented (section 39).
 - Packaged-build and separate-machine tests were not run for this change.
 
+## 39. Phase 2 — flinch while aiming (1 December 2026)
+
+**Rule implemented:** `DECISIONS_GAMEPLAY_2026-11-25.md` section 1. An enemy hit while you aim pushes your view off target, and the effect builds with each hit.
+
+**Change** (`BP_ShooterCharacter` only):
+- New function `RixeFlinch`, called at the end of `OnRep_Current HP`. On the server it runs through the Blueprint RepNotify call, and on clients through replication, so it works on the machine of the player who was hit.
+- It acts only when the pawn is locally controlled, `bRixeADS` is true, and health went down but is still above 0.
+- New variables: `RixeLastHP`, `RixeFlinchT`, `RixeFlinchStack`.
+  - The stack goes up by 1 for each hit within 1 s of the previous one, to a maximum of 4. After 1 s without a hit it starts again at 1.
+  - Each hit adds pitch input of -0.3 x stack (the view kicks up by 0.75 degrees per stack level with the default input scale). It also adds a random yaw input between -0.15 x stack and +0.15 x stack.
+- Provisional tuning; the decision record gives no number.
+
+**Tests**: PIE listen server plus one client, using the helper `Saved/rixe_flinch_test.py` (not shipped). The test acts on the host's own pawn and deals three 5-HP hits through `ReceiveAnyDamage`, 0.2 s apart. The view change is measured 0.2 s after each hit.
+
+| Mode | Pitch and yaw change per hit (degrees) | Stack | Result |
+|---|---|---|---|
+| Aiming | (0.75, 0.016), (1.5, 0.12), (2.25, 0.034) | 3 | PASS |
+| Hip fire | (0, 0), (0, 0), (0, 0) | unchanged | PASS |
+
+`BP_ShooterCharacter` compiles with warnings treated as errors. There is no `Accessed None` or Blueprint runtime error.
+
+An earlier version of this change was lost when the editor crashed: the Blueprint was compiled while PIE was running. The change was rebuilt with PIE stopped and saved right after compiling.
+
+**Limits:**
+- Hits were dealt through the damage event on the host, not by a remote player's real shots. The client-side path (RepNotify on a remote client) was not run separately.
+- A heal or respawn does not count as a hit. Damage from your own grenade also flinches you, as the rule does not say otherwise.
+- Packaged-build and separate-machine tests were not run for this change.
