@@ -1122,3 +1122,33 @@ An earlier version of this change was lost when the editor crashed: the Blueprin
 - Hits were dealt through the damage event on the host, not by a remote player's real shots. The client-side path (RepNotify on a remote client) was not run separately.
 - A heal or respawn does not count as a hit. Damage from your own grenade also flinches you, as the rule does not say otherwise.
 - Packaged-build and separate-machine tests were not run for this change.
+
+## 40. Phase 2 — audit L3, L5, L7, L9, L10: server-side guards (1 December 2026)
+
+**Items:** `AUDIT_PHASE2_COMBAT_AUTHORITY.md` section 3, low-severity findings L3, L5, L7, L9 and L10.
+
+**Changes:**
+- **L7 — damage receivers** (`BP_ShooterCharacter`, `BP_ShooterNPC`). A new function, `RixeDamageOk(Damage)`, now gates `EventAnyDamage`. Damage applies only on authority, only when the amount is above 0 (so NaN is refused too), and only while the receiver is alive. Negative damage can no longer heal.
+- **L5 — hitmarkers on corpses** (`BP_ShooterProjectileBase`):
+  - `RixeApplyHit` first stores the target's health before the hit (`RixeNotePreHP`: character, bot, or 1.0 for other actors).
+  - The three hitmarker calls go through `RixeHitmarkerAlive`. It sends nothing when the target was already dead. The kill marker (kind 3) therefore fires only on the hit that crosses from alive to dead.
+- **L3 — empty magazine** (`BP_ShooterWeaponBase`). `Fire Bullet` now calls `RixeFireGate`:
+  - The existing sprint gate still applies.
+  - With 0 rounds (server value, or the predicted value on the owning client), the shot is refused and `RixeCheckAutoReload` starts the reload. Ammo no longer goes below 0.
+  - Not changed: the template `Fire` event still sets `TimeOfLastShot` and makes AI noise when a shot is refused. A magazine size of 0 is still not clamped. Both are configuration-level risks only.
+- **L9 — score polling** (`BP_RixeMatchRules`). The `CheckScore` timer now starts only on authority.
+- **L10 — client health at spawn** (`BP_ShooterCharacter`). `BeginPlay` sets `Current HP` to `MaxHP` only on authority. Other machines keep the replicated value and only refresh the health bar (`RixeHPClientInit`).
+
+**Tests:**
+- All five Blueprints compile with warnings treated as errors.
+- PIE listen server + 1 client + bots, helper `Saved/rixe_lowguards_test.py` (not shipped):
+  - L7 player: -50 damage leaves health unchanged (5.69 → 5.69); 10 damage still applies (→ -4.31). PASS
+  - L7 bot: -50 damage leaves health unchanged (35.0 → 35.0). PASS
+  - L5: a host-owned projectile hits a live bot, and `RixeHitSeq` goes from 1 to 2. After the bot is killed, a hit on the corpse leaves it at 2. PASS
+  - L3: the host's AR is emptied, then `Fire Bullet` is called. Result: 0 rounds and `RixeReloading` true. PASS
+  - L9: `CheckScore` timer active on the server copy `[True]`, inactive on the client copy `[False]`. PASS
+- No `Accessed None` or Blueprint runtime error during the run.
+
+**Not verified:**
+- L10 with a real late-joining client. The change compiles and normal joins still work, but a third client joining after damage was not run.
+- Packaged-build and separate-machine tests for this change.
