@@ -449,6 +449,27 @@ def main() -> None:
     require("r.RayTracing=False" in engine_ini, "hardware ray tracing must remain disabled by default")
     require("r.RayTracing=True" not in engine_ini, "global hardware ray tracing activation detected")
 
+    # Phase 3: EOS credentials stay out of the repository (Tools/eos_local_config.py writes them
+    # into Git-ignored user configs). The tracked default keeps the Null subsystem so a clone
+    # without credentials still plays over LAN/direct IP.
+    require(
+        re.search(r"^DefaultPlatformService=Null\s*$", engine_ini, re.M) is not None,
+        "DefaultEngine.ini: DefaultPlatformService must stay Null (EOS is enabled only in local user config)",
+    )
+    tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True, check=True).stdout.split("\n")
+    require("secrets.eos.json" not in tracked, "secrets.eos.json must never be committed")
+    secret_value = re.compile(r"""(ClientSecret|ClientEncryptionKey|EncryptionKey)\s*=\s*"?([A-Za-z0-9+/=_-]{16,})""")
+    for name in tracked:
+        if not name or not name.endswith((".ini", ".json", ".md", ".txt", ".py", ".cfg", ".yml", ".yaml")):
+            continue
+        path = ROOT / name
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        require(secret_value.search(text) is None, f"{name}: looks like an EOS client secret or encryption key; keep it in secrets.eos.json")
+        require(not name.endswith(".ini") or "+Artifacts=" not in text,
+                f"{name}: EOS artifacts (credentials) must not be committed")
+
     # Keep the configured startup assets aligned with the checked-in project content.
     required_configured_assets = {
         "EditorStartupMap": (" /Game/Variant_Shooter/Lvl_ArenaShooter.Lvl_ArenaShooter", ROOT / "Content/Variant_Shooter/Lvl_ArenaShooter.umap"),
