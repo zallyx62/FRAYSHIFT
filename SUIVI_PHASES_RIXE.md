@@ -1209,3 +1209,23 @@ The template grenade launcher has `RixeDamage` 0, because `RixeFire` overwrites 
 **Not done:**
 - Giving the template grenade launcher a damage value: grenades belong to the later grenade-throw work in spec section 33.
 - Packaged-build and separate-machine tests.
+
+## 43. Phase 2 — re-check of known reconnect defects; L16 and L18 decisions (1 December 2026)
+
+No game asset changed. Editor on `main` `0b53a4c`, PIE listen server + 1 client + bots.
+
+**Re-check of the defects listed in section 20:**
+- **Reconnect UI errors** (health bar, HUD and bullet counter reading the destroyed pawn). The client world reconnected to the host with `open 127.0.0.1:17777` (helper `Saved/rixe_reconnect.py`): `Join succeeded` in under 1 s, and 0 `Blueprint Runtime Error`, `Accessed None` or "pending kill" lines afterwards.
+- **Death and respawn of the client.** The client's pawn was killed on the server (helper `Saved/rixe_kill_client.py`). After the respawn delay there were still 0 such lines.
+- **Late join with bots** (`BP_ShooterNPC` firing before its weapon replicated). The reconnect above joins a match with live bots; there was no `Accessed None`. The NPC `StartShooting` and `StopShooting` events now check `IsValid` on the weapon.
+
+These defects are recorded as **not reproduced** on the current code. The earlier failures were in PIE on 25 November. The `RixeBindOwner` change, authority gates and `IsValid` guards added in section 24 cover these paths. They were not separately proven fixed on separate machines.
+
+**L16 (restart is a fire-and-forget `servertravel` command) — kept, no change.** This exact path carries the listen-host travel fix (section 26) and has passed `packaged_listen_restart_test.py --travels 2` on every packaged build since then (sections 26, 30, 32, 34, 37, 40). Replacing it with another travel call would risk that regression for hardening only. Revisit when a dedicated server exists.
+
+**L18 (every local player controller calls `CreateSession` for voice) — deferred to phase 3 voice.** With EOS enabled, the call logs `CreateSession - Cannot map local player to unique net ID` once per match on host and client (seen again in this run), as noted in section 34. Voice has to move to EOS lobby voice (RTC) anyway, so the session call will be replaced there rather than patched now. Text chat and gameplay are unaffected.
+
+**Remaining before phase 2 can be proposed for validation:**
+- the owner's two-machine test (LAN or Internet), including latency, disconnect and reconnect;
+- S7 (movement speed outside CharacterMovement prediction): the proper fix needs C++ and the owner's approval;
+- a packaged test of sections 38–42 on two machines.
