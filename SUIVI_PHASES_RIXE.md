@@ -1149,6 +1149,10 @@ An earlier version of this change was lost when the editor crashed: the Blueprin
   - L9: `CheckScore` timer active on the server copy `[True]`, inactive on the client copy `[False]`. PASS
 - No `Accessed None` or Blueprint runtime error during the run.
 
+**Packaged regression:** Development build of `653209f` (`D:/RIXE_Builds/dev-653209f`, cook 0 errors, 0 warnings) passed `Tools/packaged_listen_restart_test.py --travels 2` on one PC: 2 match restarts, 3 host listens, 3 client welcomes, 0 bad lines.
+
+**S8 (recoil may be host-only) — refuted at runtime, no code change.** PIE listen server + 1 client, helper `Saved/rixe_recoil_test.py`: five shots through each player's own `Fire Bullet` path kicked the client view and the host view by the same 0.3 degrees per shot. The owning client runs `RixeFire` locally (remote copies skip it in `OnRep_bFiringRep`), so recoil is applied where the camera is.
+
 **Not verified:**
 - L10 with a real late-joining client. The change compiles and normal joins still work, but a third client joining after damage was not run.
 - Packaged-build and separate-machine tests for this change.
