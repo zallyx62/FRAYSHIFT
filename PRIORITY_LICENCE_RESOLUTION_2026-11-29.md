@@ -1,6 +1,6 @@
 # RIXE — priority task: resolve the Epic/Unreal licence exposure (29 November 2026)
 
-Status: **top priority for the next desktop session with the Unreal editor.** Owner decision of 29 Nov 2026: the official game is free, every player gets the same game and content, and Fab is used only for free Standard or CC BY items (never buy or sell). The owner granted blanket approval to apply the steps below without asking again, except where marked "confirm".
+Status: **resolved for free noncommercial distribution by owner decision of 1 Dec 2026 (see Progress); commercial use still needs legal review.** Previously top priority. Owner decision of 29 Nov 2026: the official game is free, every player gets the same game and content, and Fab is used only for free Standard or CC BY items (never buy or sell). The owner granted blanket approval to apply the steps below without asking again, except where marked "confirm".
 
 ## Why
 
@@ -23,7 +23,10 @@ All 539 packages in `Content/` are `BLOCKED_PENDING_VERIFICATION` in `ASSET_PROV
 - Step 2 **done**: the 333 exact files are `EPIC_EXAMPLE_VERIFIED_EXACT` in the manifest (Unreal EULA only), enforced by `Tools/validate_project.py`; `THIRD_PARTY_NOTICES.md` section 4 updated.
 - Step 3 **partly done**: the 123 modified Examples and 8 added map packages reference only `/Engine/`, Epic template paths and `/Game/Rixe/` (import-table scan). They stay blocked until the owner/legal review accepts redistribution of modified Examples (EULA section 5(b) permits modified Examples, but this is not legal advice).
 - Step 4 **partly done**: `Content/Rixe` (75) was added only by the owner account and Claude Code sessions and depends only on Engine/Epic template/RIXE content. Assigning a RIXE licence is a licence change and needs explicit owner approval.
-- Remaining: owner decision on the 206 blocked entries; step 7 on the next packaged build.
+- Steps 3-4 **done by owner decision (1 Dec 2026)**: the 123 modified Examples and 8 added map packages are redistributed as modified Examples under the Unreal EULA only; the 75 `Content/Rixe` files are original RIXE assets (30 PolyForm Noncommercial, 45 CC BY-NC 4.0). No file is blocked any more. The owner accepted proceeding without a paid legal review (EUR 0 budget).
+- Step 6 **done** in the same PR (manifest, notices, distribution register, validator).
+- Step 7: see `SUIVI_PHASES_RIXE.md` for the first public test build and its staged-content check.
+- Still open, outside this task: commercial use (needs legal review), contributor agreement, and the Git-history exposure questions under "Confirm with the owner first".
 
 ## Confirm with the owner first
 
