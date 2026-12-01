@@ -579,7 +579,7 @@ The weaknesses are in three areas:
     - Trace test result: the M7 sub-point "a remote pawn's server camera lacks pitch" is refuted in listen-server PIE (server camera pitch = client pitch at +30° and −40°).
     - Remaining limitations are not phase completion: owner HUD ammo is one round trip late, cosmetic multicast delivery can drop under load, and no separate-machine, Internet-latency or dedicated-server test has been completed (SUIVI section 24).
 15. **Done** (SUIVI section 26, code `720df36` + `546e282`, packaged `65fe6a1`, loopback only). **Packaged listen-host travel regression (new, SUIVI section 24):** reproduce on the exact packaged commit; test command-line `?listen` and the in-game « Héberger » path; fix the server travel so the host remains in listen mode and clients reconnect; add a repeatable packaged host/client regression test.
-16. **L14:** GameNetworkManager movement discrepancy settings in DefaultGame.ini, after reviewing the actual current Config state.
+16. **Partly verified** (SUIVI section 27: packaged loopback A/B with emulated latency and loss, no extra corrections; 2-machine test still open). **L14:** GameNetworkManager movement discrepancy settings in DefaultGame.ini, after reviewing the actual current Config state.
 17. **The rest:** S5, S7, S8 (runtime check first), L3, L4, L5, L7, L9, L10, L11, L12, L16, L17, L18.
 
 **Decision status (updated 28 Nov 2026):**

@@ -143,7 +143,7 @@ Mettre à jour ce registre dans le même lot de travail lorsqu'un test réel, un
 
 1. **Provenance Epic/Unreal** (`PRIORITY_LICENCE_RESOLUTION_2026-11-29.md`) : audit binaire fait le 1er décembre 2026 (section 25) ; 333 Examples Epic prouvés, 206 entrées restent bloquées en attente de la décision du propriétaire. Aucune build n'est publiée avant.
 2. ~~Régression de travel du serveur d'écoute~~ : corrigée et testée le 1er décembre 2026 (section 26).
-3. Enregistrer ici le test à 2 machines avec latence et perte émulées exigé par le commentaire de `Config/DefaultGame.ini` (L14, PR #74, fusionnée sans ce test), ou désactiver les trois indicateurs `bMovementTimeDiscrepancy*`.
+3. Enregistrer ici le test à 2 machines avec latence et perte émulées exigé par le commentaire de `Config/DefaultGame.ini` (L14, PR #74, fusionnée sans ce test), ou désactiver les trois indicateurs `bMovementTimeDiscrepancy*`. Test A/B en boucle locale fait le 1er décembre 2026 (section 27) : pas de corrections supplémentaires ; le test à 2 machines reste à faire.
 4. Traiter les défauts de reconnexion et d'arrivée tardive recensés dans les sections 20, 22 et 24.
 
 L'item 14b (armes répliquées) est déjà traité dans la section 24 ; il ne faut plus le lister comme prochaine tâche. Les décisions ADS, sprint, scoring et délais de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` : elles ne sont plus en attente d'arbitrage propriétaire, mais leur implémentation et leur validation restent à faire.
@@ -837,3 +837,16 @@ The host's `servertravel` stops it accepting connections for the travel pause (4
 - `LogOnlineSession: Warning: OSS: Cannot create session 'GameSession': session already exists` when hosting through the menu: the Null session created at match start already exists; harmless here, not fixed.
 - The in-game menu header still shows "RIXE" while the window title is FRAYSHIFT (rename incomplete; display only).
 - Loopback on one machine only: no separate machines, Internet latency, packet loss, late join or dedicated server.
+
+## 27. Phase 2 — audit item 16 (L14): movement time discrepancy, loopback A/B with emulated network (1 December 2026)
+
+Build: packaged Development `65fe6a1` (contains the L14 flags from PR #74). One PC, loopback; host `?listen` and client both started with `PktLag=60 PktLagVariance=20 PktLoss=2` (the log confirms `PktLag set to 60`), so about 120 ms round trip plus 2 % loss each way, and `LogNetPlayerMovement` at Verbose. The client character was moved with real keyboard input through the same 44-s sequence in both runs (walk, sprint, strafe, jumps, backwards).
+
+| Run | Flags | Host discrepancy detections | Host `TimeStamp expired` | Host forced position updates | Client correction replays | Script errors |
+|---|---|---:|---:|---:|---:|---:|
+| A (13:12 UTC) | as committed (on) | 4 | 178 | 5 | 33 | 0 |
+| B (13:14 UTC) | off via `-ini:Game` override (confirmed in log) | 0 | 203 | 2 | 48 | 0 |
+
+Reading: detections were small (current discrepancy 0.25–0.28 s) and did not increase client corrections; run-to-run noise is larger than any difference. No visible rubber-banding on screenshots. Logs: `D:\RIXE_Builds\evidence-65fe6a1\l14`.
+
+**Not verified:** the 2-machine test required by the config comment (real NIC/Wi-Fi jitter, separate clocks), speed hacks or teleports, Internet. The flags stay on; item 16 is partly verified only.
