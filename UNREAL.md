@@ -159,9 +159,9 @@ Step 1 tested in the editor with 2 players (client window): Graphics tab, "Low" 
 
 Fix found on re-check: two "HasAuthority" branches also sent the client case to the same node (projectile damage applied on the clients, bot spawn requested on the clients). The client case now does nothing.
 
-## Known packaged listen-host travel regression
+## Packaged listen-host match restart (fixed 1 Dec 2026, SUIVI section 26)
 
-The packaged Development test recorded in `SUIVI_PHASES_RIXE.md`, section 24 (25 Nov 2026), found that a host launched with `?listen` reloads `Lvl_ArenaShooter` as `NetMode = Standalone` after the first victory and disconnects its client. The client then continues in a separate local match. PIE did not reproduce the issue because it preserves the network mode across travel. The in-game **Héberger** path has not yet been tested for this case. Do not treat packaged multiplayer round restart as validated until both hosting paths are reproduced, corrected and retested with client reconnection.
+After a victory the host runs `servertravel`; the client reconnects during the travel pause and host map load. The client used to give up after `IpNetDriver.ResolutionConnectionTimeout` (engine default 20 s) and fall back to a standalone map. `Config/DefaultEngine.ini` now sets it to 60 s, and `BP_RixeMatchRules` appends `?listen` to the restart travel on a listen server. The `NetMode = Standalone` line printed by World Partition during the host's map load is normal: the host listens on port 7777 again right after. Verified on packaged build `65fe6a1` over loopback for both command-line `?listen` hosting and the in-game **Héberger** button (two restarts each, client reconnected every time). `Tools/packaged_listen_restart_test.py` repeats the command-line check. Not verified: separate machines, Internet, late join.
 
 ## Note
 
