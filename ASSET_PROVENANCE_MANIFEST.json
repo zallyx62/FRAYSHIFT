@@ -2918,8 +2918,8 @@
     },
     {
       "path": "Content/Variant_Shooter/Blueprints/AI/BP_ShooterNPC.uasset",
-      "git_blob_sha": "385fd3a03c30acdf7fc6144a803ec136c7011a27",
-      "bytes": 523555,
+      "git_blob_sha": "7715ea7896b7c60ba6ae07875f2abef693855b86",
+      "bytes": 539528,
       "source_classification": "EPIC_EXAMPLE_DERIVATIVE_MODIFIED",
       "source_evidence": "Same path as Variant_Shooter/Blueprints/AI/BP_ShooterNPC.uasset in the UE 5.8 First Person Blueprint template (Templates/TP_FirstPersonBP) with Arena Shooter variant packs (TemplateResources High/Characters, High/LevelPrototyping, High/Input, Standard/Weapons, Standard/Variant_Shooter), reassembled from the local install D:/UE_5.8 on 2026-12-01; bytes differ (modified or resaved in this project). Tools/audit_template_provenance.py, 2026-12-01.",
       "rights_holder": "Epic Games, Inc. (base Example); project modifications",
@@ -3086,8 +3086,8 @@
     },
     {
       "path": "Content/Variant_Shooter/Blueprints/BP_ShooterCharacter.uasset",
-      "git_blob_sha": "d904afad49e4e32ad6c731be00d5d1018e0e6e1f",
-      "bytes": 1862659,
+      "git_blob_sha": "f0a3a0a00d0abbba065fee064abaa7d9615ab6f0",
+      "bytes": 1887876,
       "source_classification": "EPIC_EXAMPLE_DERIVATIVE_MODIFIED",
       "source_evidence": "Same path as Variant_Shooter/Blueprints/BP_ShooterCharacter.uasset in the UE 5.8 First Person Blueprint template (Templates/TP_FirstPersonBP) with Arena Shooter variant packs (TemplateResources High/Characters, High/LevelPrototyping, High/Input, Standard/Weapons, Standard/Variant_Shooter), reassembled from the local install D:/UE_5.8 on 2026-12-01; bytes differ (modified or resaved in this project). Tools/audit_template_provenance.py, 2026-12-01. Updated 2026-12-01: server-only gate added to EventAddWeaponClass by a Claude Code session (SUIVI section 30); import scan still clean. Updated 2026-12-01: sprint-rule variables/functions (audit L13, SUIVI section 31) added by a Claude Code session; no new imports outside /Engine/, Epic template paths and /Game/Rixe/.",
       "rights_holder": "Epic Games, Inc. (base Example); project modifications",
@@ -3098,8 +3098,8 @@
     },
     {
       "path": "Content/Variant_Shooter/Blueprints/BP_ShooterGameMode.uasset",
-      "git_blob_sha": "9b0273c34cae2bd9e5cfce4aa8e84d8b740129b1",
-      "bytes": 626939,
+      "git_blob_sha": "ec8b51454b92b746af5efecaf0a2920cdf6af192",
+      "bytes": 712447,
       "source_classification": "EPIC_EXAMPLE_DERIVATIVE_MODIFIED",
       "source_evidence": "Same path as Variant_Shooter/Blueprints/BP_ShooterGameMode.uasset in the UE 5.8 First Person Blueprint template (Templates/TP_FirstPersonBP) with Arena Shooter variant packs (TemplateResources High/Characters, High/LevelPrototyping, High/Input, Standard/Weapons, Standard/Variant_Shooter), reassembled from the local install D:/UE_5.8 on 2026-12-01; bytes differ (modified or resaved in this project). Tools/audit_template_provenance.py, 2026-12-01.",
       "rights_holder": "Epic Games, Inc. (base Example); project modifications",

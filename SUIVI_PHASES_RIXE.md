@@ -93,7 +93,7 @@ Le cahier des charges consolidé contient désormais **89 sections principales n
 |---|---|---|---|
 | 0 — Sécurisation et état des lieux | Sauvegardes vérifiées, audit de l'environnement, état reproductible et blocages identifiés | **Validée** (owner acceptance, 24 Nov 2026) | Evidence recorded in section 8 (verified backup, environment audit, secret scan) |
 | 1 — Première boucle FPS Windows jouable | Build Windows empaquetée et partie complète reproductible sur une carte pilote | **Validée** (owner acceptance, 24 Nov 2026) | Packaged Development build `aeaf808` tested locally with bots (section 8); not distributed, no network test (network tests belong to Phase 2) |
-| 2 — Fondations FPS, combat, réseau et carte pilote | Combat stable, autorité serveur testée, bots, tests réseau progressifs et régressions critiques corrigées | **Non vérifiée** | Corrections H1/S2, M4 + L6, M1, M2, M5 + L8, S1, M3, S6, M9 + L15, S4, S3 et item 14 (L1 + M7 + M6) documentées en sections 10–24, avec essais PIE et builds Development empaquetées. M8 réfuté (section 13). La partie M6 « armes répliquées » est traitée en section 24. Le défaut de travel du serveur d'écoute est corrigé et testé en build empaquetée sur boucle locale pour les deux modes d'hébergement (section 26). La phase reste bloquée : HUD propriétaire encore décalé d'un aller-retour, ramassage réservé au serveur depuis le 1er décembre (section 30), arrivée tardive testée seulement en boucle locale (section 28), et aucun test sur machines/réseaux distincts ni sur Internet. Les décisions ADS, sprint, scoring et délai de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` ; les règles de sprint (L13) sont implémentées et testées en PIE et en build empaquetée sur boucle locale (section 31) ; le temps de visée serveur (L2) est implémenté et testé en PIE (section 36) ; scoring des suicides et délai de réapparition restent à implémenter. |
+| 2 — Fondations FPS, combat, réseau et carte pilote | Combat stable, autorité serveur testée, bots, tests réseau progressifs et régressions critiques corrigées | **Non vérifiée** | Corrections H1/S2, M4 + L6, M1, M2, M5 + L8, S1, M3, S6, M9 + L15, S4, S3 et item 14 (L1 + M7 + M6) documentées en sections 10–24, avec essais PIE et builds Development empaquetées. M8 réfuté (section 13). La partie M6 « armes répliquées » est traitée en section 24. Le défaut de travel du serveur d'écoute est corrigé et testé en build empaquetée sur boucle locale pour les deux modes d'hébergement (section 26). La phase reste bloquée : HUD propriétaire encore décalé d'un aller-retour, ramassage réservé au serveur depuis le 1er décembre (section 30), arrivée tardive testée seulement en boucle locale (section 28), et aucun test sur machines/réseaux distincts ni sur Internet. Les décisions ADS, sprint, scoring et délai de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` ; les règles de sprint (L13) sont implémentées et testées en PIE et en build empaquetée sur boucle locale (section 31) ; le temps de visée serveur (L2) est implémenté et testé en PIE (section 36) ; le délai de réapparition (3 s, +1 s après suicide), le crédit au départ d'un joueur touché et la protection contre le double comptage sont implémentés et testés en PIE (section 37). |
 | 3 — EOS et parties privées | Identité, invitations, lobby privé, lancement, retour et reconnexion testés de bout en bout | **Non vérifiée** | Prototype documenté avec OnlineSubsystem Null et connexion IP directe ; aucun parcours EOS validé. Démarrée le 1er décembre 2026 à la demande du propriétaire (section 32) : plugins EOS activés, identifiants EOS tenus hors du dépôt, anti-spam du chat et sourdine locale du chat textuel testés en PIE et en build empaquetée. Bloquée par la création du produit EOS sur le Developer Portal (connexion et acceptation des conditions par le propriétaire). |
 | 4 — Matchmaking public et contenu de lancement | File publique, lobby, groupes, départs/reconnexion, cartes et modes validés | **Non vérifiée** | Aucun rapport de validation du matchmaking public ou de l'ensemble du contenu de lancement |
 | 5 — Données durables et services communautaires | Progression/statistiques cohérentes, protégées et restaurables | **Non vérifiée** | Aucune preuve de phase enregistrée |
@@ -1030,3 +1030,41 @@ All three Blueprints compile with warnings treated as errors.
 - Movement speed still switches instantly to 420 cm/s instead of following the progress value. The server and client speeds must change together to avoid corrections, so this needs its own change.
 - Flinch, the view push when an enemy hits you while aiming.
 - Packaged-build and separate-machine tests.
+
+## 37. Phase 2 — respawn delay, quit credit and single death credit (1 December 2026)
+
+**Rules implemented:** `DECISIONS_GAMEPLAY_2026-11-25.md` section 2 (quit credit) and section 4 (respawn delay), plus the death-scoring hardening noted in section 22 (audit L17).
+
+The suicide scoring itself (a team point only when enemy damage happened in the last 5 s) was already implemented in section 22.
+
+**Changes** (`BP_ShooterCharacter`, `BP_ShooterNPC`, `BP_ShooterGameMode`):
+- **Respawn delay.** `RixeScoreDeath` stores `RixeRespawnDelayV`: 3.0 s for a death credited to an enemy, and 4.0 s for a suicide or any death without enemy damage in the last 5 s. The `Delay` before `DestroyActor` in `Die` now reads that value. It used to be a fixed 5 s for players and 10 s for bots.
+  - Player respawn still runs from the controller's `OnDestroyed` handler through the GameMode `RixeRequestRespawn`. It therefore happens 3 or 4 s after death, and stays blocked after a victory (M5).
+  - Bots are refilled by the director on its 1 s tick once the corpse is gone, so a bot comes back 3–5 s after death.
+- **Single death credit (L17).** `RixeScoreDeath` on players now runs once per pawn (`RixeDeathScored`), so a second `Die` call cannot score twice.
+- **Quit credit.** The GameMode `OnLogout` handler calls `RixeLogoutCredit(ExitingController)` before destroying the pawn. If an enemy damaged the leaving player in the last 5 s and that death was not already scored, the enemy team gets the point.
+
+**Tests**: PIE listen server plus one remote client plus bots, using the helper `Saved/rixe_respawn_test.py` (not shipped). Each test acts on the remote client's server-side pawn, and scores are read in the same frame as the action.
+
+| Test | Score | Respawn or removal time | Result |
+|---|---|---|---|
+| Suicide (`Die`, no enemy damage) | unchanged | new pawn after 4.00 s | PASS |
+| Enemy kill (real enemy projectile, `RixeNoteDamage`, then `Die` twice) | +1 once | new pawn after 3.02 s | PASS |
+| Second enemy kill run | +1 | not measured: the respawn was blocked by a victory 2.6 s later, which is the intended freeze | partial |
+| Quit credit (enemy damage, then `RixeLogoutCredit`, then `Die`) | +1, no second point | n/a | PASS |
+| Bot death (bot's own value 4.00 s) | n/a | corpse destroyed after 4.05 s | PASS |
+
+The earlier suicide run gave 4.03 s.
+
+All three Blueprints compile with warnings treated as errors. There is no `Accessed None` or Blueprint runtime error in the log.
+
+The first attempts failed because of the test helper, not the game: bots scored during the wait, a match ended mid-test, the helper picked a corpse, and a property name was wrong. The helper was fixed before the passing runs.
+
+**Not done:**
+- The 4.0 s delay for objective modes, because no objective mode exists yet.
+- Choosing spawn points by distance and line of sight to enemies. The spawn point is still a random team start.
+- Death cam.
+- Per-player kill credit and K/D (phase 5 statistics).
+- A real disconnect over the network. `OnLogout` was exercised by calling the function directly.
+- Packaged-build and separate-machine tests.
+
