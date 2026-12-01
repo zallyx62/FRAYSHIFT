@@ -28,6 +28,10 @@ Thumbs.db
 /Content/FabPrivate/
 ASSET_PROVENANCE_COMPARISON.json
 
+# Source files of future paid cosmetic skins stay private (see COMMERCIAL_COSMETICS_PLAN_2026-12-01.md).
+/PaidPrivate/
+/Content/PaidPrivate/
+
 # Python — caches et environnements locaux
 __pycache__/
 *.py[cod]
