@@ -8,7 +8,7 @@ at the repository root, ignored by the ``secrets.*`` rule in ``.gitignore``) or
 in environment variables, and this script copies them into a *user-level*
 Unreal config layer:
 
-* editor:   ``Saved/Config/WindowsEditor/Engine.ini`` (Git-ignored ``Saved/``);
+* editor:   ``Config/UserEngine.ini`` (Git-ignored, read-only layer for the editor);
 * packaged: ``<build>/fps/Saved/Config/Windows/Engine.ini`` of a local test
   build (``--build <folder containing fps.exe>``).
 
@@ -116,7 +116,9 @@ def set_secret(path: Path) -> int:
 def target_files(args: argparse.Namespace) -> list[Path]:
     out = []
     if args.editor:
-        out.append(ROOT / "Saved/Config/WindowsEditor/Engine.ini")
+        # Config/UserEngine.ini is the project "GameDirUser" layer: read by Unreal, never rewritten
+        # by the editor (Saved/Config/WindowsEditor/Engine.ini is overwritten when the editor exits).
+        out.append(ROOT / "Config/UserEngine.ini")
     if args.build:
         exe_dir = Path(args.build)
         if not (exe_dir / "fps.exe").is_file():
@@ -131,7 +133,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--secrets", type=Path, default=ROOT / "secrets.eos.json", help="Git-ignored JSON with the EOS fields")
     ap.add_argument("--artifact", default="RixeDev", help="EOS artifact name (default RixeDev)")
-    ap.add_argument("--editor", action="store_true", help="write the editor user config")
+    ap.add_argument("--editor", action="store_true", help="write Config/UserEngine.ini (editor and local tools)")
     ap.add_argument("--build", help="packaged Windows folder containing fps.exe")
     ap.add_argument("--disable", action="store_true", help="remove the RIXE EOS block instead")
     ap.add_argument("--set-secret", action="store_true",
