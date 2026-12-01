@@ -1,6 +1,6 @@
 # RIXE — owner decisions: licence, FOV, graphics presets, health, content parity (28 November 2026)
 
-**Status:** owner-approved direction (28 Nov 2026). Recorded as a decision record, like `DECISIONS_GAMEPLAY_2026-11-25.md`. It does not change specification phases or scope beyond the explicit decisions below.
+**Status:** owner-approved direction (28 Nov 2026). Recorded as a decision record, like `DECISIONS_GAMEPLAY_2026-11-25.md`. It does not change specification phases or scope beyond the explicit decisions below. Section 6 amends section 5 (1 Dec 2026).
 
 ## 1. Licence
 
@@ -34,9 +34,28 @@
 
 ## 5. Shared official game and cosmetics
 
+**Amended on 1 Dec 2026 by section 6:** where the wording below forbids selling cosmetics, section 6 now allows it under conditions.
+
 - Every player of the official RIXE release must have access to the same base-game content and the same official cosmetic catalogue: weapons, maps, character content, skins, visual effects and other included content.
 - No paid-exclusive skin, cosmetic DLC that fragments the catalogue, platform-exclusive or region-exclusive official cosmetic, or paid gameplay advantage.
 - Official cosmetics must follow the same availability and unlock rules for everyone. The owner may choose non-paid progression/unlock conditions, but must not sell exclusive access to part of the official catalogue.
 - All players receive the same official content updates. Do not withhold higher-quality official models, textures or visual effects behind payment.
 - Local graphics options may scale rendering for hardware capability and performance. They must not change gameplay, hitboxes, information available to players, or competitive fairness. Identical pixel output cannot be guaranteed across different GPUs, screens and settings.
 - This decision describes the official game. It does not grant third parties permission to commercially redistribute RIXE or its content.
+
+## 6. Amendment, 1 December 2026: paid cosmetic skins
+
+The owner decided on 1 Dec 2026 (in the working session) that paid cosmetic skins may be sold in a future official release. This is a decision about what is allowed; nothing is on sale and no commercial release is approved. The plan and the open items are in `COMMERCIAL_COSMETICS_PLAN_2026-12-01.md`.
+
+A paid skin is allowed only if all of these hold:
+
+- It is purely visual and gives no gameplay, hitbox, information or competitive advantage.
+- Every player can buy the same catalogue at the same price, on every platform and in every region (store tax differences aside).
+- It is not platform-exclusive or region-exclusive.
+- It does not withhold higher-quality official models, textures or visual effects: the base game and free updates stay the same for everyone.
+
+Still forbidden: any paid gameplay advantage, and any cosmetic that only some players could ever obtain because of platform or region.
+
+Not decided: random paid packs (loot boxes), limited-time exclusives and a premium currency. Each needs a separate owner decision.
+
+The `spec/` sections that state the parity rule are not edited by this change and must be aligned later with `python Tools/split_spec.py join` and `python Tools/split_spec.py check`.

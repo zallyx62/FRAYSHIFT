@@ -2,7 +2,7 @@
 
 This is a reading aid, not a replacement. Nothing is removed from `spec/`, which stays the authoritative source for every approved idea, decision and acceptance criterion. Section 12 of the spec defines the mandatory phase order; `SUIVI_PHASES_RIXE.md` records which phases are actually validated and with what evidence. This page only summarises both. RIXE is the former code name (see `README.md`).
 
-**Gate before any distribution:** the licence position (`PRIORITY_LICENCE_RESOLUTION_2026-11-29.md`, `LICENCE_PLAN_2026-11-29.md`). Prove template provenance for the 539 tracked Unreal packages, keep raw Fab Standard files out of the public tree, and publish no build before that is done.
+**Gate for free noncommercial test builds:** cleared by the owner's licence decision of 1 Dec 2026 (`SUIVI_PHASES_RIXE.md` section 35); the public test build `v0.1.0-test.1` is published. **Gate before any commercial distribution or sale, including paid cosmetic skins:** a qualified legal review and the steps in `COMMERCIAL_COSMETICS_PLAN_2026-12-01.md`. Raw Fab Standard files stay out of the public tree.
 
 | Phase | What it delivers | Status (per `SUIVI_PHASES_RIXE.md`) |
 |---|---|---|

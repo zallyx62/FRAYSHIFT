@@ -53,6 +53,10 @@ licensed under CC BY-NC 4.0." No commercial use is granted. Full texts and the
 file-by-file register: LICENSE, LICENSE-ARTWORK.md, THIRD_PARTY_NOTICES.md and
 ASSET_PROVENANCE_MANIFEST.json in the source repository.
 
+Future official releases may offer paid cosmetic skins. Such items would be
+sold separately by the author, are not part of this free test build, and are
+not covered by the noncommercial licences above.
+
 NO WARRANTY: this test build is provided "as is", without warranty of any kind.
 To the extent permitted by law, neither the FRAYSHIFT/RIXE author nor Epic
 Games, Inc. is liable for any damage arising from its use.
