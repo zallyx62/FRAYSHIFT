@@ -252,6 +252,8 @@ def validate_asset_provenance_manifest() -> None:
             "UNDETERMINED",
             "EPIC_EXAMPLE_VERIFIED_EXACT",
             "EPIC_EXAMPLE_DERIVATIVE_MODIFIED",
+            "EPIC_EXAMPLE_MAP_DATA_ADDED",
+            "RIXE_ORIGINAL_OWNER_APPROVED",
         }, f"invalid provenance classification: {path_text}")
         if classification == "EPIC_EXAMPLE_VERIFIED_EXACT":
             # Byte-identical to the UE template: Epic EULA only, never a RIXE licence.
@@ -263,11 +265,32 @@ def validate_asset_provenance_manifest() -> None:
                     f"verified Epic Example must name Epic as rights holder: {path_text}")
             require(isinstance(entry.get("source_evidence"), str) and entry["source_evidence"],
                     f"verified Epic Example needs recorded evidence: {path_text}")
-        elif classification == "EPIC_EXAMPLE_DERIVATIVE_MODIFIED":
+        elif classification in {"EPIC_EXAMPLE_DERIVATIVE_MODIFIED", "EPIC_EXAMPLE_MAP_DATA_ADDED"}:
+            # Owner decision of 1 Dec 2026: modified Examples (EULA 5(b)) are redistributed under
+            # Epic's terms only; they never receive a RIXE licence.
             require(entry.get("license") == "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
                     f"modified Epic Example must stay under the Unreal EULA: {path_text}")
-            require(entry.get("redistribution") == "BLOCKED_PENDING_VERIFICATION",
-                    f"modified Epic Example must remain blocked until inspected: {path_text}")
+            require(entry.get("redistribution") in {"EPIC_EULA_TERMS_ONLY", "BLOCKED_PENDING_VERIFICATION"},
+                    f"modified Epic Example redistribution must follow the EULA only: {path_text}")
+            require(str(entry.get("rights_holder", "")).startswith("Epic Games, Inc."),
+                    f"modified Epic Example must name Epic as base rights holder: {path_text}")
+            if entry.get("redistribution") == "EPIC_EULA_TERMS_ONLY":
+                require(isinstance(entry.get("clearance"), str) and "Owner decision" in entry["clearance"],
+                        f"cleared modified Epic Example needs the recorded owner decision: {path_text}")
+        elif classification == "RIXE_ORIGINAL_OWNER_APPROVED":
+            # Scope from THIRD_PARTY_NOTICES.md sections 1-2: logic -> PolyForm, artwork/maps -> CC BY-NC.
+            require(path_text.startswith("Content/Rixe/"),
+                    f"only Content/Rixe assets can be original RIXE assets: {path_text}")
+            software = path_text.startswith((
+                "Content/Rixe/Blueprints/", "Content/Rixe/Weapons/Blueprints/",
+                "Content/Rixe/Input/", "Content/Rixe/UI/WBP_"))
+            expected = "POLYFORM_NONCOMMERCIAL_1_0_0" if software else "CC_BY_NC_4_0"
+            require(entry.get("license") == expected,
+                    f"original RIXE asset must use {expected}: {path_text}")
+            require(entry.get("redistribution") == "RIXE_LICENCE",
+                    f"original RIXE asset redistribution must follow its RIXE licence: {path_text}")
+            require(isinstance(entry.get("clearance"), str) and "Owner decision" in entry["clearance"],
+                    f"original RIXE asset needs the recorded owner decision: {path_text}")
         else:
             require(entry.get("license") == "UNASSIGNED_PENDING_VERIFICATION",
                     f"unverified asset must not be assigned a RIXE licence: {path_text}")

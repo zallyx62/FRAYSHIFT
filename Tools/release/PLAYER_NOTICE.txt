@@ -1,0 +1,58 @@
+FRAYSHIFT (code name RIXE) - free noncommercial TEST BUILD for Windows x64
+===========================================================================
+
+STATUS: playable prototype / test build. NOT a finished game, not an alpha.
+Free of charge. No account, no purchase, no data collection.
+
+LAUNCH
+------
+1. Unzip the whole folder (keep the folder structure).
+2. Run fps.exe. Windows SmartScreen may warn because the build is not signed:
+   "More info" > "Run anyway".
+3. You start in the arena with bots. Press M for the menu.
+
+PLAY WITH FRIENDS (direct IP, listen server)
+--------------------------------------------
+- Host: menu M > "Heberger" (Host). Others join with your IP address.
+- Join: menu M > type the host's IP > "Rejoindre" (Join). UDP port 7777.
+- Over the Internet the host must open UDP port 7777 on their router, or all
+  players use a virtual LAN (for example ZeroTier or Radmin VPN).
+- Online services (Epic Online Services lobbies, invitations, voice over EOS)
+  are NOT included in this build.
+
+CONTROLS (default)
+------------------
+ZQSD or WASD move - mouse aim - left click fire - right click hold to aim
+Left Shift sprint - C crouch toggle / Left Ctrl hold - R reload
+1 rifle / 2 pistol / wheel switch - Space jump - Enter chat - M menu
+Chat commands: /mute <name>, /unmute <name>, /mutes (local only)
+
+KNOWN LIMITS
+------------
+- Network play was tested on one PC (loopback) only; separate machines and
+  Internet play are not verified yet.
+- The scoring is a provisional elimination counter.
+- Unsigned build, Development configuration (diagnostic console available).
+
+LICENCES AND NOTICES
+--------------------
+FRAYSHIFT uses Unreal(R) Engine. Unreal(R) is a trademark or registered
+trademark of Epic Games, Inc. in the United States of America and elsewhere.
+Unreal(R) Engine, Copyright 1998 - 2026, Epic Games, Inc. All rights reserved.
+
+This build contains Unreal Engine technology, Epic Online Services SDK runtime
+files and Unreal Engine template Examples (some modified), all governed only by
+Epic Games' terms (https://www.unrealengine.com/eula/unreal). They are not
+licensed under the FRAYSHIFT/RIXE licences below, and Epic Games is not
+responsible for this game.
+
+Original FRAYSHIFT/RIXE software (C++ and Blueprint game logic): PolyForm
+Noncommercial License 1.0.0. Original FRAYSHIFT/RIXE artwork (meshes,
+materials, textures, map): CC BY-NC 4.0 - "RIXE - original work by zallyx62;
+licensed under CC BY-NC 4.0." No commercial use is granted. Full texts and the
+file-by-file register: LICENSE, LICENSE-ARTWORK.md, THIRD_PARTY_NOTICES.md and
+ASSET_PROVENANCE_MANIFEST.json in the source repository.
+
+NO WARRANTY: this test build is provided "as is", without warranty of any kind.
+To the extent permitted by law, neither the FRAYSHIFT/RIXE author nor Epic
+Games, Inc. is liable for any damage arising from its use.

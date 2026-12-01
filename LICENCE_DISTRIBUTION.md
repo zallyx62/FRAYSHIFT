@@ -1,7 +1,7 @@
 # RIXE — registre de compatibilité des licences et de distribution
 
-**Statut : BLOQUANT POUR LA DISTRIBUTION D'UNE BUILD PUBLIQUE OU COMMERCIALE.**  
-Le dépôt source est actuellement public. Le présent registre ne constitue ni une validation juridique ni une autorisation d'Epic.
+**Status (1 Dec 2026): every Unreal package is classified by owner decision. A free, noncommercial public test build may be distributed with the notices of `Tools/release/PLAYER_NOTICE.txt`. Commercial distribution remains blocked.**  
+Le dépôt source est actuellement public. Le présent registre ne constitue ni une validation juridique ni une autorisation d'Epic. No qualified legal review was obtained (EUR 0 budget); the owner accepted that residual risk on 1 Dec 2026.
 
 **Limite importante :** le statut `BLOCKED_PENDING_VERIFICATION` des 539 assets Unreal est une règle de suivi, pas un contrôle d'accès. Tant que ces fichiers restent versionnés dans ce dépôt public, ils sont accessibles au clonage et au téléchargement ; la CI ne bloque pas cette exposition. Leur présence publique n'établit pas à elle seule une violation, mais elle ne doit pas être confondue avec une interdiction technique de redistribution. Aucun asset ni historique Git n'est supprimé ou réécrit dans le cadre de cet audit.
 
@@ -59,14 +59,14 @@ La procédure détaillée, les sources et la séparation avec l'EULA Unreal sont
 | Code/outils RIXE | PolyForm Noncommercial 1.0.0 | Outils Python/DSL, code web original, Blueprints de gameplay, Blueprints d'armes, mappings d'entrée, logique des widgets UI | Exclure les dépendances tierces, les fichiers de provenance incertaine et les ressources Epic |
 | Art RIXE | CC BY-NC 4.0 | Modèles, meshes, textures, matériaux visuels, skins, UI textures, sons, musiques, animations, autres œuvres graphiques originales | Auteur, source, droits et attribution vérifiés asset par asset |
 | Documentation RIXE | CC BY-NC 4.0 | Markdown racine, cahier des charges, sections `spec/**` | Vérifier les contributions rédactionnelles et conserver les attributions |
-| Assets mixtes / non classés | Aucune licence RIXE déclarée | Maps `Content/Rixe/Maps/**`, external actors/objects, contenus mêlant Blueprints et données artistiques | Auditer les dépendances avant toute classification |
+| Assets mixtes / non classés | Aucune licence RIXE déclarée | Tout nouveau paquet non encore inscrit au manifeste | Auditer les dépendances avant toute classification |
 | Epic / tiers | Licence d'origine | Engine, Examples, Starter Content, Fab/Learn/Quixel, plugins, assets téléchargés | Respecter strictement les conditions propres à chaque fournisseur |
 
 Les chemins proposés dans `THIRD_PARTY_NOTICES.md` sont des périmètres candidats, pas une preuve que chaque fichier est détenu ou librement redistribuable.
 
 ## Inventaire fichier par fichier — état au 28 novembre 2026
 
-Le dépôt contient 539 fichiers `.uasset` / `.umap` dans l'arbre Git audité : 251 candidats au template Epic, 75 candidats RIXE et 213 données de maps externalisées. Ces catégories sont fondées sur les chemins, pas sur l'inspection interne des paquets. Le manifeste `ASSET_PROVENANCE_MANIFEST.json` conserve le chemin, la taille et l'empreinte Git de chaque fichier ; `ASSET_PROVENANCE_AUDIT.md` décrit la méthode et les preuves requises. Audit binaire du 1er décembre 2026 (voir `THIRD_PARTY_NOTICES.md` section 4) : 333 fichiers sont identiques octet pour octet au template UE 5.8 First Person BP + Arena Shooter et sont classés Examples Epic soumis uniquement à l'EULA Unreal ; 123 sont des Examples Epic modifiés, 75 des candidats RIXE et 8 des acteurs de carte ajoutés : ces 206 entrées restent bloquées. Aucune licence RIXE n'est attribuée à un fichier binaire. La CI vérifie que le manifeste couvre tous les paquets binaires et qu'aucun contenu n'a changé sans réexamen.
+Le dépôt contient 539 fichiers `.uasset` / `.umap` dans l'arbre Git audité : 251 candidats au template Epic, 75 candidats RIXE et 213 données de maps externalisées. Ces catégories sont fondées sur les chemins, pas sur l'inspection interne des paquets. Le manifeste `ASSET_PROVENANCE_MANIFEST.json` conserve le chemin, la taille et l'empreinte Git de chaque fichier ; `ASSET_PROVENANCE_AUDIT.md` décrit la méthode et les preuves requises. Audit binaire du 1er décembre 2026 (voir `THIRD_PARTY_NOTICES.md` section 4) : 333 fichiers sont identiques octet pour octet au template UE 5.8 First Person BP + Arena Shooter et sont classés Examples Epic soumis uniquement à l'EULA Unreal ; 123 sont des Examples Epic modifiés et 8 des acteurs de carte ajoutés (EULA Unreal uniquement, redistribuables comme Examples modifiés, §5(b)) ; 75 sont des créations RIXE (30 PolyForm Noncommercial, 45 CC BY-NC 4.0). Owner decision of 1 Dec 2026; no RIXE licence is applied to any Epic file. La CI vérifie que le manifeste couvre tous les paquets binaires et qu'aucun contenu n'a changé sans réexamen.
 
 ## Project configuration and repository automation — scope pending classification
 
