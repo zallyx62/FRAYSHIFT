@@ -102,7 +102,7 @@ Le cahier des charges consolidé contient désormais **89 sections principales n
 | 8 — Compatibilité Steam Deck et autres plateformes | Session complète sur Steam Deck physique via Proton, après validation formelle de la phase 7 | **Non vérifiée** | Aucun test sur Steam Deck physique enregistré ; ne pas commencer cette phase avant la clôture formelle de la phase 7 |
 | 9 — Portages consoles à long terme | Faisabilité, accès SDK, licences, certification, coûts et tests PS5/PS4 après phases 7 et 8 | **Non vérifiée** | Aucun portage console engagé ni validé ; toute dépense reste soumise à accord explicite |
 
-**Dedicated-server status:** the current project remains Blueprint-only and has no `Source/` module or `Server.Target.cs`. The configured `ServerDefaultMap` and `GlobalDefaultServerGameMode` are future defaults only; they do not prove that a dedicated-server executable can be built. Epic's UE 5.8 workflow requires a C++ project and a source build of Unreal Engine. The current playable network model is the listen server; a dedicated-server build is not implemented or tested ([Epic UE 5.8 guide](https://dev.epicgames.com/documentation/unreal-engine/setting-up-dedicated-servers-in-unreal-engine)).
+**Dedicated-server status:** since 1 Dec 2026 the project has a small C++ game module (`Source/fps`, game and editor targets only, for the EOS anonymous login, SUIVI section 34) but still no `Server.Target.cs`. The configured `ServerDefaultMap` and `GlobalDefaultServerGameMode` are future defaults only; they do not prove that a dedicated-server executable can be built. Epic's UE 5.8 workflow requires a C++ project and a source build of Unreal Engine. The current playable network model is the listen server; a dedicated-server build is not implemented or tested ([Epic UE 5.8 guide](https://dev.epicgames.com/documentation/unreal-engine/setting-up-dedicated-servers-in-unreal-engine)).
 
 L'ordre et les dépendances des phases restent ceux de la section 12 du cahier des charges. La première build Windows reste la priorité définie dans sa section 24. Cet audit n'ajoute aucune fonctionnalité, phase, priorité, étape ou livrable.
 
@@ -947,3 +947,27 @@ Branch `phase3/chat-safety-eos-prep-v1`, base `main` `571415a`. Code commits `c7
 - **Editor test (1 Dec 2026 17:27 UTC):** `OSS: Created online subsystem instance for: EOS`; the EOS platform was created with the FRAYSHIFT product, sandbox and deployment (checked against the secrets file by a script, values not printed); `SDK Config Platform/Product Update Request Successful`; the ClientSecret does not appear in the log; 0 Blueprint runtime errors at startup.
 - **Incident:** the ClientSecret was also pasted twice at a PowerShell prompt (visible in that terminal). The two lines were removed from the PSReadLine history file. Rotating the client secret in the portal is recommended before any distribution.
 - **Not done:** player login. With a Blueprint-only project, `OnlineSubsystemEOS` can log a player in only through Epic Account Services (Epic account, `bUseEAS`); anonymous EOS Connect with a device id needs a small C++ module. Choosing between them is an owner decision (identity and scope). Lobbies, invitations, P2P and the packaged EOS build are not tested.
+
+## 34. Phase 3 — anonymous EOS login through a C++ module (1 December 2026)
+
+Owner decision (1 Dec 2026, in the session): anonymous EOS identity, accepting a C++ module. Branch `phase3/eos-anon-login`, code commit `bdcaa4f`, base `phase3/eos-userengine` (`a8fa3f5`). Phase 3 stays **Non vérifiée**.
+
+### Change
+
+- New C++ game module `Source/fps` with `fps.Target.cs` / `fpsEditor.Target.cs`; `fps.uproject` declares the module. Building from source now needs Visual Studio 2022 (MSVC 14.44 used here). No dedicated-server target.
+- `URixeOnlineSubsystem` (GameInstance subsystem): reuses the `OnlineSubsystemEOS` platform, `EOS_Connect_CreateDeviceId` (reuses an existing id), `EOS_Connect_Login` with `EOS_ECT_DEVICEID_ACCESS_TOKEN` (null token, display name), `EOS_Connect_CreateUser` on `EOS_InvalidUser`. Blueprint API and states documented in `UNREAL.md`. Auto-login at game start (`rixe.eos.AutoLogin`, default 1). Without EOS the state is `Unavailable` and LAN/direct play continues. Product user ids are logged redacted.
+- Why C++: `OnlineSubsystemEOS` is precompiled with `ADD_USER_LOGIN_INFO=0`, so its own Connect login cannot send the display name that device-id login requires, and Blueprint has no Connect device-id node.
+
+### Tests
+
+1. `Build.bat fpsEditor Win64 Development`: `Result: Succeeded` (first build, 0 warning in the module).
+2. **PIE, listen server + 1 client** with the local EOS config (1 Dec 2026 17:37 UTC): both game instances `Anonymous login OK, product user 000...7ce`; EOS messaging connected; the client joined over the existing IP path (`Join succeeded`); 0 Blueprint runtime errors.
+3. **Packaged Development `bdcaa4f`** (C++ compiled by BuildCookRun): `BUILD SUCCESSFUL`, cook `0 error(s), 1 warning(s)` (the EOS `bUseNewEcomFlow` notice), `D:\RIXE_Builds\dev-bdcaa4f`. `Tools/packaged_listen_restart_test.py --travels 2`: `PASSED`; host and client logs show `OSS ... EOS` and `Anonymous login OK`.
+4. Evidence: `D:\RIXE_Builds\evidence-bdcaa4f`.
+
+### Findings / limits
+
+- **The local packaged build embeds the EOS credentials** (found in `fps-Windows.pak` by a byte search on 1 Dec 2026, values not printed): Unreal stages the local `Config/UserEngine.ini` layer. This is required for EOS to run, but builds in `D:\RIXE_Builds` made with EOS enabled must not be shared; the official build needs a dedicated, documented credential step and a rotated secret.
+- In EOS mode the existing voice-chat session (`CreateSession` on the Null subsystem) fails with `Cannot map local player to unique net ID` (logged once per match, no Blueprint runtime error): engine voice is not registered. Voice must move to EOS (RTC lobby voice) or the session code must use the EOS identity. Text chat and gameplay are unaffected.
+- Every instance on one PC and OS user gets the same EOS user (one device id). Two-player EOS tests need two machines or OS users.
+- Not done: lobbies, private-party join code, invitations, P2P/relay, separate machines/NAT.
