@@ -971,3 +971,35 @@ Owner decision (1 Dec 2026, in the session): anonymous EOS identity, accepting a
 - In EOS mode the existing voice-chat session (`CreateSession` on the Null subsystem) fails with `Cannot map local player to unique net ID` (logged once per match, no Blueprint runtime error): engine voice is not registered. Voice must move to EOS (RTC lobby voice) or the session code must use the EOS identity. Text chat and gameplay are unaffected.
 - Every instance on one PC and OS user gets the same EOS user (one device id). Two-player EOS tests need two machines or OS users.
 - Not done: lobbies, private-party join code, invitations, P2P/relay, separate machines/NAT.
+
+## 35. Licence resolution by owner decision and first public test build (1 December 2026)
+
+**Licence (PR #92, merged as `27b98e4`, CI green).** The owner classified the 206 packages that were still blocked:
+- the 123 modified Epic Examples and the 8 project-added map packages are redistributed as modified Examples under Unreal EULA section 5(b) only;
+- the 75 `Content/Rixe` packages are original RIXE assets: 30 PolyForm Noncommercial and 45 CC BY-NC 4.0.
+
+`Tools/validate_project.py` enforces the licence per path. No qualified legal review was obtained (EUR 0 budget); the owner accepted that risk. Commercial distribution stays blocked. This is not legal advice.
+
+**Public test build `v0.1.0-test.1`** (spec section 24; owner decision of 1 Dec 2026 to publish a public pre-release):
+
+1. **Source and build.** Packaged Development Win64 from a clean worktree of `main` @ `27b98e4`. The worktree has no `Config/UserEngine.ini` and no `secrets.eos.json`.
+   - Command: `RunUAT BuildCookRun ... -archivedirectory=D:\RIXE_Builds\pub-27b98e4 -nocompileeditor`. The editor module DLL was copied from the main checkout, whose C++ source is identical, because Live Coding in the open editor blocks an editor-target build.
+   - Result: game target compiled, cook `Success - 0 error(s), 0 warning(s)`, `BUILD SUCCESSFUL` in 10 min.
+   - Log: `D:\RIXE_Builds\build-pub-27b98e4.log`.
+2. **Secret check.**
+   - A byte search of the staged build for the EOS ClientId, ProductId, SandboxId, DeploymentId, and the ClientSecret and encryption-key prefixes found 0 hits.
+   - `UnrealPak -List` shows only the tracked `DefaultEngine.ini`, `DefaultGame.ini` and `DefaultInput.ini` as project config.
+   - At runtime EOS reports "no settings found" and the game runs on the Null subsystem (LAN/direct IP), as designed.
+3. **Network regression.** `Tools/packaged_listen_restart_test.py --travels 2 --tag pub27b`: `travels=2 host_listens=3 client_welcomes=3 bad_lines=0 PASSED`, with 0 Blueprint runtime errors or `Accessed None` in either log. This was one PC over loopback.
+4. **Clean launch.** The release zip was extracted to a new folder and `fps.exe` was started. `Lvl_ArenaShooter` loaded, the process was still running after 45 s, and the log has no fatal or Blueprint error.
+5. **Release contents.**
+   - The zip `FRAYSHIFT-test-27b98e4-win64.zip` is 393 MB, SHA-256 `b1cf4fc8647120256c80cb8b0bb1fe14aa2f9531d51572a98d314ea4b985e897`.
+   - It contains the staged build without `fps.pdb`, manifests or logs, plus `README_FIRST.txt` (from `Tools/release/PLAYER_NOTICE.txt`: launch steps, Unreal trademark/copyright notice, Epic terms, RIXE licences, no warranty) and `licences/` (`LICENSE`, `LICENSE-ARTWORK.md`, `THIRD_PARTY_NOTICES.md`).
+   - GitHub pre-release: https://github.com/zallyx62/FRAYSHIFT/releases/tag/v0.1.0-test.1
+
+**Status:** playable prototype / test build. It does not validate phase 2.
+
+**Not verified:**
+- separate machines and the Internet;
+- a Shipping configuration (this is a Development build, so the console is available);
+- signed executables.
