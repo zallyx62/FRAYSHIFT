@@ -569,7 +569,7 @@ The weaknesses are in three areas:
 5. **Done** (SUIVI section 14, code `29780b3`, PR #30). **M1:** Action 9 at most once per life, unchanged string is a no-op, cooldown on the range level.
 6. **Done** (SUIVI section 15, code `38f298e`, PR #31). **M2:** Action 6 calls the server weapon's RixeReload; remove the 1.6 s Delay block; cancel the reload on swap.
 7. **Done** (SUIVI section 16, code `4f509b1`, PR #32). **M5 + L8:** replicated match phase; gate scoring and respawn; check victory synchronously.
-8. **S1 done** (SUIVI section 17, code `af521de`); **L13 open**, waiting for the owner sprint decisions. **S1 (+ L13):** action whitelist, per-action token bucket and cooldowns, Text only for actions 3 and 9, IsValid on the pawn; implement RixeActionSig.
+8. **S1 done** (SUIVI section 17, code `af521de`); **L13 done** (SUIVI section 31, code `af14d22`, PIE listen server + 1 client). **S1 (+ L13):** action whitelist, per-action token bucket and cooldowns, Text only for actions 3 and 9, IsValid on the pawn; implement RixeActionSig.
 9. **Done** (SUIVI section 18, code `1c4ae92`). **M3:** replicated absolute weapon index plus a server swap cooldown.
 10. **S6 done** (SUIVI section 19, code `829c1a4`); **L2 server ADS time open**. **S6 + L2:** reset ADS/sprint flags on possess and in Die; single ADS source. Server ADS timing waits for the owner's decision on aim time.
 11. **Done** (SUIVI section 20, code `9aeeb98`). **M9 (+ L15):** assign teams once in OnPostLogin onto the smaller team; GetTeam returns TeamByte.

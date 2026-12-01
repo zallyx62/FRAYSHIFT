@@ -1,6 +1,6 @@
 # RIXE — Suivi vérifiable des phases
 
-**Dernière mise à jour :** 29 novembre 2026  
+**Dernière mise à jour :** 1er décembre 2026  
 **Dépôt :** `zallyx62/FRAYSHIFT` (anciennement `zallyx62/fps-` ; les anciens liens GitHub redirigent)  
 **Référence fonctionnelle :** dernière version approuvée de `CAHIER_DES_CHARGES_RIXE.md`.
 
@@ -93,7 +93,7 @@ Le cahier des charges consolidé contient désormais **89 sections principales n
 |---|---|---|---|
 | 0 — Sécurisation et état des lieux | Sauvegardes vérifiées, audit de l'environnement, état reproductible et blocages identifiés | **Validée** (owner acceptance, 24 Nov 2026) | Evidence recorded in section 8 (verified backup, environment audit, secret scan) |
 | 1 — Première boucle FPS Windows jouable | Build Windows empaquetée et partie complète reproductible sur une carte pilote | **Validée** (owner acceptance, 24 Nov 2026) | Packaged Development build `aeaf808` tested locally with bots (section 8); not distributed, no network test (network tests belong to Phase 2) |
-| 2 — Fondations FPS, combat, réseau et carte pilote | Combat stable, autorité serveur testée, bots, tests réseau progressifs et régressions critiques corrigées | **Non vérifiée** | Corrections H1/S2, M4 + L6, M1, M2, M5 + L8, S1, M3, S6, M9 + L15, S4, S3 et item 14 (L1 + M7 + M6) documentées en sections 10–24, avec essais PIE et builds Development empaquetées. M8 réfuté (section 13). La partie M6 « armes répliquées » est traitée en section 24, Le défaut de travel du serveur d'écoute est corrigé et testé en build empaquetée sur boucle locale pour les deux modes d'hébergement (section 26). La phase reste bloquée : HUD propriétaire encore décalé d'un aller-retour, ramassage réservé au serveur depuis le 1er décembre (section 30), arrivée tardive testée seulement en boucle locale (section 28), et aucun test sur machines/réseaux distincts ni sur Internet. Les décisions ADS, sprint, scoring et délai de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md`; leur implémentation et validation restent à faire. |
+| 2 — Fondations FPS, combat, réseau et carte pilote | Combat stable, autorité serveur testée, bots, tests réseau progressifs et régressions critiques corrigées | **Non vérifiée** | Corrections H1/S2, M4 + L6, M1, M2, M5 + L8, S1, M3, S6, M9 + L15, S4, S3 et item 14 (L1 + M7 + M6) documentées en sections 10–24, avec essais PIE et builds Development empaquetées. M8 réfuté (section 13). La partie M6 « armes répliquées » est traitée en section 24. Le défaut de travel du serveur d'écoute est corrigé et testé en build empaquetée sur boucle locale pour les deux modes d'hébergement (section 26). La phase reste bloquée : HUD propriétaire encore décalé d'un aller-retour, ramassage réservé au serveur depuis le 1er décembre (section 30), arrivée tardive testée seulement en boucle locale (section 28), et aucun test sur machines/réseaux distincts ni sur Internet. Les décisions ADS, sprint, scoring et délai de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` ; les règles de sprint (L13) sont implémentées et testées en PIE et en build empaquetée sur boucle locale (section 31) ; ADS, scoring et délai de réapparition restent à implémenter. |
 | 3 — EOS et parties privées | Identité, invitations, lobby privé, lancement, retour et reconnexion testés de bout en bout | **Non vérifiée** | Prototype documenté avec OnlineSubsystem Null et connexion IP directe ; aucun parcours EOS validé |
 | 4 — Matchmaking public et contenu de lancement | File publique, lobby, groupes, départs/reconnexion, cartes et modes validés | **Non vérifiée** | Aucun rapport de validation du matchmaking public ou de l'ensemble du contenu de lancement |
 | 5 — Données durables et services communautaires | Progression/statistiques cohérentes, protégées et restaurables | **Non vérifiée** | Aucune preuve de phase enregistrée |
@@ -145,6 +145,7 @@ Mettre à jour ce registre dans le même lot de travail lorsqu'un test réel, un
 2. ~~Régression de travel du serveur d'écoute~~ : corrigée et testée le 1er décembre 2026 (section 26).
 3. Enregistrer ici le test à 2 machines avec latence et perte émulées exigé par le commentaire de `Config/DefaultGame.ini` (L14, PR #74, fusionnée sans ce test), ou désactiver les trois indicateurs `bMovementTimeDiscrepancy*`. Test A/B en boucle locale fait le 1er décembre 2026 (section 27) : pas de corrections supplémentaires ; le test à 2 machines reste à faire.
 4. Traiter les défauts de reconnexion et d'arrivée tardive recensés dans les sections 20, 22 et 24.
+5. ~~Règles de sprint (L13)~~ : implémentées le 1er décembre 2026 (section 31). Suivants dans `DECISIONS_GAMEPLAY_2026-11-25.md` : temps d'ADS serveur (L2), puis délais de réapparition et score des suicides.
 
 L'item 14b (armes répliquées) est déjà traité dans la section 24 ; il ne faut plus le lister comme prochaine tâche. Les décisions ADS, sprint, scoring et délais de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` : elles ne sont plus en attente d'arbitrage propriétaire, mais leur implémentation et leur validation restent à faire.
 
@@ -880,3 +881,34 @@ Code commit `bc74222` (only `BP_ShooterCharacter`): `EventAddWeaponClass` (the `
 3. Evidence: `D:\RIXE_Builds\evidence-bc74222`.
 
 **Not verified:** an actual pickup actor in a map (none placed); separate machines.
+
+## 31. Phase 2 — audit L13: server-side sprint rules (1 December 2026)
+
+Branch `phase2/l13-sprint-rules-v1`, base `main` `0323f8c`. Code commit `af14d22` (11 Blueprint assets: `BP_ShooterCharacter`, `BP_ShooterWeaponBase`, the 8 `BP_Rixe_*` weapons and the template `BP_ShooterWeapon_Pistol`). Rules from `DECISIONS_GAMEPLAY_2026-11-25.md` section 3. Phase 2 stays **Non vérifiée**.
+
+### Change
+
+- `RixeApplySpeed` grants the 900 cm/s sprint speed only when sprint is held, ADS is off and `RixeSprintDirOk` is true: horizontal velocity within 45° of the actor's facing, or below 50 cm/s (starting from a standstill). The result is kept in `RixeSprintFast`.
+- `RixeSprintTick`, spliced at the start of Event Tick, runs while sprint is held on the server and on the owning client: ADS, a reload in progress or a firing weapon ends the sprint (`RixeEndSprint`, which also clears the controller's `RixeSprintSrv` on authority); otherwise it re-applies the speed so the direction rule follows the real velocity. Sprint input pressed during ADS or a reload is therefore dropped on the next tick.
+- Fire: `Fire Bullet` now calls `RixeSprintGate` first. If the holder is sprinting it ends the sprint and, when the sprint speed was active, opens a sprint-out window of the current weapon's `RixeSprintOutTime` (pistol and revolver 0.15 s, SMG 0.22, shotgun 0.23, AR 0.25, DMR and LMG 0.40, sniper 0.60; template weapons 0.25, template pistol 0.15). Shots inside the window are refused on that machine; a full-auto weapon starts firing when the window closes (its refire timer keeps running), a semi-auto press is fired once at the end of the window (`RixeSprintOutShot`, with the holder's current aim). Bots have no sprint state and are unaffected.
+- The server uses its own clock for its window; the owning client predicts the same rule locally. No timestamp is taken from the client.
+
+### Tests
+
+1. **Compile:** the 11 changed Blueprints plus `BP_ShooterPlayerController` and `BP_ShooterNPC` compile with warnings as errors.
+2. **PIE, listen server + 1 client** (editor on `D:\fps 5.8`, 1 Dec 2026 14:12–14:21 UTC, `Lvl_ArenaShooter` with bots), helpers `rixe_l13_test.py` and `rixe_l13_dir.py` (not shipped):
+   - Host pawn, server functions called directly: sprint on (855 = 900 × AR 0.95), ADS overrides (399), ADS ends sprint, sprint input ignored while aiming, no sprint after ADS release, fire gate refuses the shot and opens a 0.250 s window equal to the AR value, gate still closed inside the window: **8/8 PASS**.
+   - Direction rule with real `AddMovementInput` on the host for 30 frames per direction (−90°…180°): `RixeSprintFast` matched the rule on every sample (8/8); steady samples: −70° and −90° at 570 cm/s gave 570, 180° gave 570, 0° and 40° gave 855.
+   - Semi-auto: revolver gate while sprinting refused the press and set the pending shot; after the window its ammo went 6 → 5 (shot fired once).
+   - Remote client through the real `ServerRixeAction` path on the server copy: sprint → 855; fire → sprint ended on the server, `RixeSprintSrv` false, window 0.25 s, ammo still 30 immediately, then 20 one second later and replicated to the client; reload while sprinting → the next server tick ended the sprint; sprint pressed during the reload → dropped on the next tick.
+   - 0 `Blueprint Runtime Error`, `Accessed None` or `LogScript` warning in the editor log for the whole session, which included several match restarts.
+   - Test-helper lesson: writing `CharacterMovement.Velocity` with Python `set_editor_property` on a PIE pawn reruns its construction and empties its weapon list; use movement input instead.
+3. **Packaged Development Win64 `af14d22`:** `RunUAT BuildCookRun`, same parameters as section 8. Cook `Success - 0 error(s), 0 warning(s)`, `BUILD SUCCESSFUL`, 965 MB, `D:\RIXE_Builds\dev-af14d22`, log `D:\RIXE_Builds\build-dev-af14d22.log`. `Tools/packaged_listen_restart_test.py --travels 2`: `travels=2 host_listens=3 client_welcomes=3 bad_lines=0 PASSED`; 0 `Blueprint Runtime Error`, `Accessed None` or `LogScript` warning in either log; the same 48 `LogRHI: Error` compute-pipeline lines as earlier builds.
+4. Evidence: `D:\RIXE_Builds\evidence-af14d22` (editor log extract, packaged logs, helpers).
+
+### Not verified / limits
+
+- The sprint input in the packaged build was not driven with a real keyboard; the rules were exercised in PIE through server functions, the real `ServerRixeAction` path and movement input. No player feel test.
+- For one tick after a sprint press during ADS or a reload, the server can still apply the sprint speed before `RixeSprintTick` drops it; this is a one-frame window, not a sustained speed gain.
+- Client prediction of the sprint-out window uses the client's own fire press time; under latency the server's window starts later, so the first server-side shot is up to one trip later than the client's predicted shot (cosmetic only: hits come from the server, item 14).
+- Sprint speed values (600/900, ratio 1.5) were not re-measured; separate machines and Internet latency not tested.
