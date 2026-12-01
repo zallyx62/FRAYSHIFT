@@ -112,7 +112,9 @@ Red | Blue score at the top, victory banner, chat at the bottom left, key help, 
 
 ## Text chat
 
-**Enter** opens the input area, **Enter** sends, **Esc** cancels. The server appends "Nickname: message" to the GameState's `ChatLog` (last 8 lines), replicated to everyone. Server-side protection: message cut to 100 characters, at most one message every 0.5 seconds per player.
+**Enter** opens the input area, **Enter** sends, **Esc** cancels. The server appends "Nickname: message" to the GameState's `ChatLog` (last 8 lines), replicated to everyone. Server-side protection: message cut to 100 characters, at most one message every 0.5 seconds per player. Since `c7de2a4` (phase 3 item 6, SUIVI section 32) `RixeChatLine` also replaces newlines and carriage returns, trims, drops empty messages, allows at most 5 messages per player per 10 s, refuses the same message (case-insensitive) within 10 s, and takes the sender name from the server `PlayerState` with `:` and control characters replaced (24 characters). Player lines are stored as `¦Name : text`; system lines have no marker.
+
+**Local text-chat mute:** typing `/mute <name>`, `/unmute <name>` or `/mutes` in the chat box is handled on the client only (`WBP_RixeHUD.RixeChatCommand`) and never sent. `RixeChatText` hides the muted senders' lines and shows a local note. The list lives in `BP_RixeGameInstance.RixeMutedNames` for the session (it survives match restarts, it is not saved). Names are not a stable identity: a renamed player is no longer muted; a stable mute/block needs the EOS identity. Voice mute, blocking and reporting are not implemented yet.
 
 ## Voice chat
 
@@ -129,6 +131,13 @@ Unreal's voice only registers the players ("talkers") in an **online session**. 
 - at the start of every match (`RixeVoiceSession` in `BP_ShooterPlayerController`, retried every 0.5 seconds while the player state has not arrived), useful for tests in the editor.
 
 Tested in the editor: microphone opened then closed without error on the server and on the client (`StartLocalProcessing(0) returned 0x00000000`), the server registers the client as a talker, and the client registers the server from the second round. With the Host / Join buttons, registration is done from the first round. Not tested: voice on a dedicated server over the Internet (the `Null` session is local-network only).
+
+## EOS (phase 3) — plugins and local credentials
+
+- `fps.uproject` enables `OnlineSubsystemEOS`, `OnlineServicesEOS`, `OnlineServicesEOSGS` and `EOSVoiceChat` (owner, 1 Dec 2026). The tracked `Config/DefaultEngine.ini` keeps `DefaultPlatformService=Null`, so the game still runs over LAN/direct IP without any EOS credential.
+- **Credentials never go to GitHub.** Fill a Git-ignored `secrets.eos.json` at the repository root (template `Tools/eos_secrets.example.json`) or the `RIXE_EOS_*` environment variables, then run `python Tools/eos_local_config.py --editor` (writes `Saved/Config/WindowsEditor/Engine.ini`) or `--build <packaged Windows folder>` (writes that build's `fps/Saved/Config/Windows/Engine.ini`). `--disable` removes the block. The script refuses a secrets file inside the repository that Git does not ignore and never prints the values.
+- `Tools/validate_project.py` fails if `DefaultPlatformService` is not `Null` in the tracked config, if `secrets.eos.json` is tracked, if a tracked text file contains something that looks like an EOS client secret or encryption key, or if a tracked `.ini` contains EOS `+Artifacts=`.
+- Not done yet: the Epic Developer Portal product and client (owner sign-in and EOS terms required), EOS login, lobbies/sessions, invitations, P2P/relay. The official build will need a separate, private way to embed the credentials at packaging time.
 
 ## Anti-cheat
 
