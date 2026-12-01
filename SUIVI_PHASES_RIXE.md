@@ -1176,3 +1176,36 @@ Result: **PASS**. `BP_RixeTarget` compiles with warnings treated as errors, and 
 - Two hits in the same network update reach the client as one (cosmetic only).
 - A late-joining client sees targets at full health until the next hit.
 - Packaged-build and separate-machine tests were not run for this change.
+
+## 42. Phase 2 — audit L4: explosion damage per victim (1 December 2026)
+
+**Finding:** the explosion loop calls `ProcessHit` with the blast centre as the hit location. This caused three problems:
+- head multiplier on every victim when the blast was above head height;
+- falloff by grenade travel distance instead of distance to the blast;
+- flat damage across the radius, through walls.
+
+**Change** (`BP_ShooterProjectileBase` only):
+- `RixeApplyHit` now calls `RixeIsHeadX` and `RixeFalloffX` in place of `RixeIsHead` and `RixeFalloff`. For bullets (`Explode on Hit` false) these wrappers call the old functions unchanged.
+- For explosions, the head check returns false, and the multiplier comes from the new `RixeBlastMul(victim)`:
+  - a visibility line trace from the blast centre to the victim, ignoring the victim and the projectile; if it is blocked, the multiplier is 0;
+  - otherwise the multiplier goes linearly from 1.0 at the centre to 0.25 at the explosion radius (`MapRangeClamped`).
+- The victim reaches these functions through `RixeHitActorV`, which `RixeNotePreHP` sets at the start of each hit.
+- The 0.25 edge value is provisional tuning: no approved number exists for explosions.
+
+**Test:** PIE listen server + 1 client + bots, helper `Saved/rixe_blast_test.py` (not shipped). The host was given the template grenade launcher, and a real grenade projectile (radius 300) was moved next to full-health bots before `RixeApplyHit` was called the way the explosion loop calls it.
+
+| Case | Distance | Damage | Expected | Result |
+|---|---|---|---|---|
+| Open ground | 100 cm | 37.50 | 37.50 | PASS |
+| Open ground | 150 cm | 31.25 | 31.25 | PASS |
+| Under the floor | 300 cm | 0.00 | 0.00 (blocked) | PASS |
+
+No head multiplier was applied. An earlier run with a normal AR bullet gave its usual 22 damage at every offset, which shows the bullet path is unchanged.
+
+The template grenade launcher has `RixeDamage` 0, because `RixeFire` overwrites the projectile damage with the weapon's `RixeDamage`. In the current game its grenades therefore deal no damage, and it is not part of the 8-weapon RIXE roster. For the test, its class default was set to 50 in memory only. It was reset to 0 afterwards and not saved.
+
+`BP_ShooterProjectileBase` compiles with warnings treated as errors. There is no Blueprint runtime error.
+
+**Not done:**
+- Giving the template grenade launcher a damage value: grenades belong to the later grenade-throw work in spec section 33.
+- Packaged-build and separate-machine tests.
