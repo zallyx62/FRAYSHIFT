@@ -13,6 +13,7 @@ All 539 packages in `Content/` are `BLOCKED_PENDING_VERIFICATION` in `ASSET_PROV
 3. Non-identical or unproven template-like files and external actors: inspect in the editor; replace with owner-made content or free Fab CC BY / Standard items, or remove them from tracking.
 4. The 75 `Content/Rixe` files: verify authorship and dependencies. Anything depending on unproven Epic or third-party content stays blocked.
 5. Add a bootstrap script or documented procedure so a source clone recreates template content from a legitimate local UE install and downloads Standard Fab items into `FabPrivate/` itself.
+   - Status (1 Dec 2026): `Tools/bootstrap_template_content.py` added (dry run by default; copies only missing files, never overwrites). Not yet run against a real UE 5.8 install: **not verified**. Fab Standard items are still downloaded manually.
 6. Update the manifest, `THIRD_PARTY_NOTICES.md`, `LICENCE_DISTRIBUTION.md` and `SUIVI_PHASES_RIXE.md`; run `python Tools/validate_project.py`. Use a branch and PR.
 7. Packaged build parity: the official build embeds the Fab assets, so all players get identical content.
 
