@@ -435,6 +435,13 @@ def main() -> None:
         plugin_by_name.get("ModelingToolsEditorMode", {}).get("TargetAllowList") == ["Editor"],
         "fps.uproject: ModelingToolsEditorMode must remain Editor-only",
     )
+    # DefaultGame.ini scans GameFeatureData; the cook commandlet must load its class even
+    # when the optional MCP plugins (which used to pull GameFeatures in) are skipped.
+    require(
+        plugin_by_name.get("GameFeatures", {}).get("Enabled") is True
+        and plugin_by_name["GameFeatures"].get("TargetAllowList") == ["Editor"],
+        "fps.uproject: GameFeatures must be enabled Editor-only for the GameFeatureData scan rule",
+    )
 
     engine_ini = (ROOT / "Config/DefaultEngine.ini").read_text(encoding="utf-8")
     require("r.RayTracing=False" in engine_ini, "hardware ray tracing must remain disabled by default")

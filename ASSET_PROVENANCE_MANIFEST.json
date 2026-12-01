@@ -1954,10 +1954,10 @@
     },
     {
       "path": "Content/Rixe/Blueprints/BP_RixeMatchRules.uasset",
-      "git_blob_sha": "dd397924fbd45ace31510b89daa3aba390710eea",
-      "bytes": 117675,
+      "git_blob_sha": "f8d675538bd3cc2a37e57011ffba210a9d67d646",
+      "bytes": 139948,
       "source_classification": "RIXE_CANDIDATE_UNVERIFIED",
-      "source_evidence": "No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference (2026-12-01). Git history: added only by the repository owner account and Claude Code sessions. Import-table scan (2026-12-01): references only /Engine/ content, /Game/Rixe/ and Epic template paths (FirstPerson, LevelPrototyping, Variant_Shooter, Weapons); no third-party paths.",
+      "source_evidence": "No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference (2026-12-01). Git history: added only by the repository owner account and Claude Code sessions. Import-table scan (2026-12-01): references only /Engine/ content, /Game/Rixe/ and Epic template paths (FirstPerson, LevelPrototyping, Variant_Shooter, Weapons); no third-party paths. Updated 2026-12-01 for the listen-host restart fix (commit 720df36, a Blueprint graph edit made in the editor by a Claude Code session); new import scan unchanged in scope.",
       "rights_holder": null,
       "license": "UNASSIGNED_PENDING_VERIFICATION",
       "redistribution": "BLOCKED_PENDING_VERIFICATION",
