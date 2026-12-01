@@ -1275,3 +1275,41 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 - Sprint was not driven by real key input under latency in PIE. Sprint uses the same saved-move path, but the server-side sprint permission still arrives by RPC. A few corrections are possible at the very start of a sprint under latency.
 - The server's ADS spread timing (section 36) still uses the RPC time, separate from the movement blend.
 - Packaged two-machine test still needed.
+
+## 45. Phase 3 item 6 — block, report and privacy rules (2 December 2026)
+
+**Scope:** spec section 12, phase 3 item 6 (minimal community safety before public tests), and section 17.2 (block, mute and report, local measures first, no automatic sanction).
+
+**Change:**
+- **`ARixePlayerState`** (C++, now the `PlayerStateClass` of `BP_ShooterGameMode`) replicates each player's EOS product user id (`RixeProductUserId`).
+  - The owning client sends its id through `ServerSetProductUserId`.
+  - The server accepts only 32 hexadecimal characters; it rejects any payload over 64 characters.
+  - The id is never shown in the UI.
+- **`URixeSafetySubsystem`** (C++ GameInstance subsystem), driven from the chat box:
+  - `/block name`, `/unblock name`, `/blocks`.
+    - Blocking hides the player's chat lines (it adds the name to `BP_RixeGameInstance.RixeMutedNames`) and mutes their voice locally (`GameplayMutePlayer`).
+    - The list is saved on this PC only (`Saved/RixeSafety/Blocked.txt`, name and EOS id when known) and reapplied every 2 s and at the next launch. Nothing is sent.
+  - `/report name category [context]`.
+    - Categories: harcelement, triche, spam, inapproprie, sabotage (English names accepted). Context is limited to 200 printable characters.
+    - Refused when the category is unknown, the player is not in the match, the target is the reporter (same player or same EOS id), the target was already reported in the last 10 minutes, or 5 reports were already sent in the last hour.
+    - The report is sent with `EOS_Reports_SendPlayerBehaviorReport` (EOS Player Reports, free, visible in the Developer Portal) only when both players have an EOS identity. In LAN/direct mode the player is told the report was not sent. The game applies no sanction.
+  - Every 2 s the subsystem also publishes the local EOS id on the player's own `ARixePlayerState`.
+- **`WBP_RixeHUD.RixeChatCommand2`** now runs the safety commands first, then the existing `/mute` commands; plain text is still sent as chat.
+- **`PRIVACY_RULES.md`:** draft privacy rules describing what data the game handles, where, and for how long, with the owner decisions still needed before an official release.
+
+**Build:** `Build.bat fpsEditor`: Succeeded. The self-report fix was applied with Live Coding (`Live coding succeeded`).
+
+**Tests:** PIE listen server + 1 client, EOS enabled locally (anonymous login), helper `Saved/rixe_safety_test.py` (not shipped), commands run through the client HUD:
+- Both player states are `RixePlayerState`, and both carry a replicated 32-character EOS id.
+- `/blocks`: "Aucun joueur bloque". PASS
+- `/block` adds the name to the chat mute list and writes the file with the EOS id. PASS
+- `/unblock` removes both. PASS
+- Refusals all PASS: unknown category, unknown player, the reporter's own name, a target with the same EOS id. Plain text is not handled as a command.
+- First run, before the self-check by EOS id: a report reached EOS and returned `EOS_InvalidRequest`, because on one PC both instances share one EOS user. This shows the call path works. The second run refuses it as a self-report.
+- 0 Blueprint runtime errors.
+
+**Not verified:**
+- A successful EOS report between two different EOS users: it needs two PCs or two OS users. Planned for the owner's two-PC test.
+- Voice mute, because no voice chat was active in PIE.
+- The result of a report is only written to the log; the player sees "envoye" when the request is sent, not when EOS accepts it.
+- Blocking works by display name plus EOS id, but chat hiding still matches by name.
