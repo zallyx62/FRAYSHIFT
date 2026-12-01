@@ -70,7 +70,18 @@ The current repository contains Epic/template-derived folders, including:
 - `Content/__ExternalActors__/**`
 - `Content/__ExternalObjects__/**`
 
-These paths are a provisional inventory, not proof that every file is an Epic Example. Map-generated external actors/objects and any files copied from other packs must be traced to their actual source. Keep all Epic notices. Do not apply PolyForm or CC BY-NC to these files.
+**Binary audit of 1 December 2026.** The project wizard layout of the UE 5.8 First Person *Blueprint* template with the Arena Shooter variant (`Templates/TP_FirstPersonBP` plus the High `Characters`, `LevelPrototyping`, `Input` packs and the Standard `Weapons`, `Variant_Shooter` packs) was reassembled from the local install with `Tools/bootstrap_template_content.py --assemble-reference` and compared with `Tools/audit_template_provenance.py`:
+
+| Result | Files | Manifest classification |
+|---|---:|---|
+| Byte-identical to the template file at the same path | 333 | `EPIC_EXAMPLE_VERIFIED_EXACT`: Epic Example, Unreal EULA only (`EPIC_EULA_TERMS_ONLY`) |
+| Same path, bytes differ (modified or resaved in this project) | 123 | `EPIC_EXAMPLE_DERIVATIVE_MODIFIED`: modified Epic Example, still blocked |
+| No template match: `Content/Rixe/**` | 75 | `RIXE_CANDIDATE_UNVERIFIED`, still blocked |
+| No template match: map actors/objects added in `Lvl_ArenaShooter` | 8 | `MIXED_MAP_DATA_UNVERIFIED`, still blocked |
+
+An import-table scan of the 123 modified files, the 8 added map packages and the 75 `Content/Rixe` files found references only to `/Engine/`, the Epic template paths above and `/Game/Rixe/`: no third-party or marketplace path. The earlier note that the repository map is `Lvl_ArenaShooter` while the documentation names `Lvl_Shooter` is resolved: `Lvl_ArenaShooter` is the map shipped in the Blueprint template's Arena Shooter pack.
+
+Keep all Epic notices. Do not apply PolyForm or CC BY-NC to any of these files, modified or not. This is not legal advice; the modified Examples and RIXE candidates stay blocked until owner/legal review.
 
 Unreal Engine code and Engine Tools are not licensed by RIXE. Do not commit engine source or redistribute Engine Tools outside the channels permitted by the EULA. When a distributed game incorporates Licensed Technology, Epic's EULA requires it to be included in object code as an inseparable part of the Product and requires the applicable end-user licence/disclaimer. Do not package Epic source assets separately.
 

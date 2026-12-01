@@ -141,7 +141,7 @@ Mettre à jour ce registre dans le même lot de travail lorsqu'un test réel, un
 
 **Prochaine action projet (mise à jour du 29 novembre 2026) :**
 
-1. **Priorité absolue : la résolution de la provenance Epic/Unreal** (`PRIORITY_LICENCE_RESOLUTION_2026-11-29.md`, `LICENCE_PLAN_2026-11-29.md`). Aucune build n'est publiée avant. Elle demande l'éditeur Unreal 5.8 pour l'audit de référence.
+1. **Provenance Epic/Unreal** (`PRIORITY_LICENCE_RESOLUTION_2026-11-29.md`) : audit binaire fait le 1er décembre 2026 (section 25) ; 333 Examples Epic prouvés, 206 entrées restent bloquées en attente de la décision du propriétaire. Aucune build n'est publiée avant.
 2. Reproduire et corriger la régression de travel du serveur d'écoute après la première victoire sur build empaquetée (SUIVI section 24 et AUDIT_PHASE2 section 6, item 15). Tester séparément l'hébergement en ligne de commande `?listen` et le bouton « Héberger ».
 3. Enregistrer ici le test à 2 machines avec latence et perte émulées exigé par le commentaire de `Config/DefaultGame.ini` (L14, PR #74, fusionnée sans ce test), ou désactiver les trois indicateurs `bMovementTimeDiscrepancy*`.
 4. Traiter les défauts de reconnexion et d'arrivée tardive recensés dans les sections 20, 22 et 24.
@@ -782,3 +782,29 @@ Scope: audit section 6 item 14b (finding M6, weapon-actor part). Branch `phase2/
 - Python `call_method` drives the fire, swap and loadout tests on the server copies. Real input was used only for the packaged client burst.
 
 **Next verifiable action:** reproduce and fix the packaged listen-host travel defect documented above. Test both command-line `?listen` hosting and the in-game « Héberger » path; verify that the host remains in listen mode after `ProcessServerTravel` and that clients reconnect. Then continue with audit item 15 (L14). ADS timing, sprint rules, scoring and respawn delays are already decided in `DECISIONS_GAMEPLAY_2026-11-25.md`; implementation and validation remain queued as separate tasks.
+
+## 25. Priority licence task — binary provenance audit (1 December 2026)
+
+Task: `PRIORITY_LICENCE_RESOLUTION_2026-11-29.md` steps 1–5. Branch `chore/licence-provenance-audit-2026-12-01`, base `main` `6382130`. No game code or `.uasset` was changed.
+
+### Procedure
+
+1. `Tools/bootstrap_template_content.py --ue-root D:/UE_5.8 --assemble-reference <DIR>` copies, unmodified, the packages the UE 5.8 project wizard installs for the First Person **Blueprint** template with the Arena Shooter variant (`TP_FirstPersonBP/Content` + High `Characters`, `LevelPrototyping`, `Input` + Standard `Weapons`, `Variant_Shooter` with its external actors/objects): 456 packages. The layout comes from `Templates/TP_FirstPersonBP/Config/TemplateDefs.ini`. A first attempt against the C++ template (`TP_FirstPerson`) gave only 263 exact matches, which showed the project came from the BP template.
+2. `Tools/audit_template_provenance.py --reference-content <DIR>/Content` (Git blob SHA-1 comparison of all 539 manifest entries).
+3. Import-table string scan of every non-exact package for `/Game/` and `/Engine/` references.
+
+### Results
+
+- 333 byte-identical: 128 `Characters`, 6 `FirstPerson`, 8 `Input`, 28 `LevelPrototyping`, 31 `Variant_Shooter`, 27 `Weapons`, 64 FirstPerson and 41 Arena Shooter external actors/objects. Classified `EPIC_EXAMPLE_VERIFIED_EXACT` (Unreal EULA only).
+- 123 same path, different bytes: the Blueprints RIXE edited during phase 2 (`BP_ShooterCharacter`, `BP_ShooterPlayerController`, `BP_ShooterWeaponBase`…) and 100 Arena Shooter map actors. Classified `EPIC_EXAMPLE_DERIVATIVE_MODIFIED`, still blocked.
+- 83 no match: 75 `Content/Rixe` and 8 actors/objects added to `Lvl_ArenaShooter`. Still blocked.
+- Import scan: no reference outside `/Engine/`, the Epic template paths and `/Game/Rixe/`.
+- `Content/Rixe` Git authors: only the owner account and Claude Code sessions.
+- `Tools/validate_project.py` now enforces the new classifications (exact Epic Examples must carry the EULA-only licence and evidence). It passed locally (Python 3.11 from the UE install with current numpy/scipy/Pillow, not the pinned CI versions).
+- Bug fixed: the bootstrap script previously auto-detected `TP_FirstPerson`, `TP_FirstPersonBP` and `TP_UEIntro_BP` separately; `--apply` would have copied 246 C++-template files into `Content/`. It now uses the exact wizard layout.
+
+### Not verified / limits
+
+- Not legal advice. Redistribution of the 123 modified Examples, the 8 map packages and the 75 RIXE candidates still needs the owner/legal decision; no RIXE licence was assigned.
+- The 539 binaries remain in the public repository and its history (no history rewrite without owner confirmation).
+- `--apply` was not exercised on a fresh clone.

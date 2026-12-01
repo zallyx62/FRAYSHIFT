@@ -13,9 +13,17 @@ All 539 packages in `Content/` are `BLOCKED_PENDING_VERIFICATION` in `ASSET_PROV
 3. Non-identical or unproven template-like files and external actors: inspect in the editor; replace with owner-made content or free Fab CC BY / Standard items, or remove them from tracking.
 4. The 75 `Content/Rixe` files: verify authorship and dependencies. Anything depending on unproven Epic or third-party content stays blocked.
 5. Add a bootstrap script or documented procedure so a source clone recreates template content from a legitimate local UE install and downloads Standard Fab items into `FabPrivate/` itself.
-   - Status (1 Dec 2026): `Tools/bootstrap_template_content.py` added (dry run by default; copies only missing files, never overwrites). Not yet run against a real UE 5.8 install: **not verified**. Fab Standard items are still downloaded manually.
+   - Status (1 Dec 2026): `Tools/bootstrap_template_content.py` now mirrors the exact UE 5.8 wizard layout (TP_FirstPersonBP + Arena Shooter packs). Run against the local `D:/UE_5.8` install: 0 missing, 333 identical, 123 different (left untouched). `--apply` not exercised on a fresh clone yet. Fab Standard items are still downloaded manually.
 6. Update the manifest, `THIRD_PARTY_NOTICES.md`, `LICENCE_DISTRIBUTION.md` and `SUIVI_PHASES_RIXE.md`; run `python Tools/validate_project.py`. Use a branch and PR.
 7. Packaged build parity: the official build embeds the Fab assets, so all players get identical content.
+
+## Progress (1 December 2026)
+
+- Step 1 **done**: reference reassembled from the local UE 5.8 install (no editor needed: the wizard copies template packages verbatim). Results: 333 exact, 123 same path/different bytes, 83 no match. Reproduce with `python Tools/bootstrap_template_content.py --ue-root <UE> --assemble-reference <DIR>` then `python Tools/audit_template_provenance.py --reference-content <DIR>/Content`.
+- Step 2 **done**: the 333 exact files are `EPIC_EXAMPLE_VERIFIED_EXACT` in the manifest (Unreal EULA only), enforced by `Tools/validate_project.py`; `THIRD_PARTY_NOTICES.md` section 4 updated.
+- Step 3 **partly done**: the 123 modified Examples and 8 added map packages reference only `/Engine/`, Epic template paths and `/Game/Rixe/` (import-table scan). They stay blocked until the owner/legal review accepts redistribution of modified Examples (EULA section 5(b) permits modified Examples, but this is not legal advice).
+- Step 4 **partly done**: `Content/Rixe` (75) was added only by the owner account and Claude Code sessions and depends only on Engine/Epic template/RIXE content. Assigning a RIXE licence is a licence change and needs explicit owner approval.
+- Remaining: owner decision on the 206 blocked entries; step 7 on the next packaged build.
 
 ## Confirm with the owner first
 
