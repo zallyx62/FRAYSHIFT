@@ -1266,6 +1266,11 @@ These defects are recorded as **not reproduced** on the current code. The earlie
   - Positive control: moving the pawn 150 cm on the server only (`Saved/rixe_force_correction.py`) produced the expected "Server: Error" and "Client: Error" lines, so the detector works.
 - 0 `Blueprint Runtime Error` or `Accessed None`; `BP_FirstPersonCharacter`, `BP_ShooterCharacter` and `BP_ShooterNPC` compile with warnings treated as errors.
 
+**Packaged regression:** Development build of `3f3d451` (C++ compiled by BuildCookRun, cook 0 errors and 0 warnings, `D:/RIXE_Builds/dev-3f3d451`) passed `Tools/packaged_listen_restart_test.py --travels 2` on one PC:
+- 2 match restarts, 3 host listens, 3 client welcomes, 0 bad lines;
+- 0 movement-correction lines in the client log;
+- 0 `Accessed None` or Blueprint runtime errors in either log.
+
 **Limits:**
 - Sprint was not driven by real key input under latency in PIE. Sprint uses the same saved-move path, but the server-side sprint permission still arrives by RPC. A few corrections are possible at the very start of a sprint under latency.
 - The server's ADS spread timing (section 36) still uses the RPC time, separate from the movement blend.
