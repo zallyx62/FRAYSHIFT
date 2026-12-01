@@ -16,28 +16,32 @@
 			"Enabled": true
 		},
 		{
+			"Name": "GameFeatures",
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
+		},
+		{
 			"Name": "ModelContextProtocol",
 			"Enabled": true,
 			"TargetAllowList": [
 				"Editor"
-			],
-			"Optional": true
+			]
 		},
 		{
 			"Name": "MCPClientToolset",
 			"Enabled": true,
 			"TargetAllowList": [
 				"Editor"
-			],
-			"Optional": true
+			]
 		},
 		{
 			"Name": "AllToolsets",
 			"Enabled": true,
 			"TargetAllowList": [
 				"Editor"
-			],
-			"Optional": true
+			]
 		}
 	]
 }

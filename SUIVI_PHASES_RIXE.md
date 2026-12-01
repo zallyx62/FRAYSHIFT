@@ -93,7 +93,7 @@ Le cahier des charges consolidé contient désormais **89 sections principales n
 |---|---|---|---|
 | 0 — Sécurisation et état des lieux | Sauvegardes vérifiées, audit de l'environnement, état reproductible et blocages identifiés | **Validée** (owner acceptance, 24 Nov 2026) | Evidence recorded in section 8 (verified backup, environment audit, secret scan) |
 | 1 — Première boucle FPS Windows jouable | Build Windows empaquetée et partie complète reproductible sur une carte pilote | **Validée** (owner acceptance, 24 Nov 2026) | Packaged Development build `aeaf808` tested locally with bots (section 8); not distributed, no network test (network tests belong to Phase 2) |
-| 2 — Fondations FPS, combat, réseau et carte pilote | Combat stable, autorité serveur testée, bots, tests réseau progressifs et régressions critiques corrigées | **Non vérifiée** | Corrections H1/S2, M4 + L6, M1, M2, M5 + L8, S1, M3, S6, M9 + L15, S4, S3 et item 14 (L1 + M7 + M6) documentées en sections 10–24, avec essais PIE et builds Development empaquetées. M8 réfuté (section 13). La partie M6 « armes répliquées » est traitée en section 24, mais la phase reste bloquée : défaut de travel du serveur d'écoute après la première victoire (section 24), HUD propriétaire encore décalé d'un aller-retour, ramassage non protégé par autorité, pas de test d'arrivée tardive, et aucun test sur machines/réseaux distincts ni sur Internet. Les décisions ADS, sprint, scoring et délai de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md`; leur implémentation et validation restent à faire. |
+| 2 — Fondations FPS, combat, réseau et carte pilote | Combat stable, autorité serveur testée, bots, tests réseau progressifs et régressions critiques corrigées | **Non vérifiée** | Corrections H1/S2, M4 + L6, M1, M2, M5 + L8, S1, M3, S6, M9 + L15, S4, S3 et item 14 (L1 + M7 + M6) documentées en sections 10–24, avec essais PIE et builds Development empaquetées. M8 réfuté (section 13). La partie M6 « armes répliquées » est traitée en section 24, Le défaut de travel du serveur d'écoute est corrigé et testé en build empaquetée sur boucle locale pour les deux modes d'hébergement (section 26). La phase reste bloquée : HUD propriétaire encore décalé d'un aller-retour, ramassage réservé au serveur depuis le 1er décembre (section 30), arrivée tardive testée seulement en boucle locale (section 28), et aucun test sur machines/réseaux distincts ni sur Internet. Les décisions ADS, sprint, scoring et délai de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md`; leur implémentation et validation restent à faire. |
 | 3 — EOS et parties privées | Identité, invitations, lobby privé, lancement, retour et reconnexion testés de bout en bout | **Non vérifiée** | Prototype documenté avec OnlineSubsystem Null et connexion IP directe ; aucun parcours EOS validé |
 | 4 — Matchmaking public et contenu de lancement | File publique, lobby, groupes, départs/reconnexion, cartes et modes validés | **Non vérifiée** | Aucun rapport de validation du matchmaking public ou de l'ensemble du contenu de lancement |
 | 5 — Données durables et services communautaires | Progression/statistiques cohérentes, protégées et restaurables | **Non vérifiée** | Aucune preuve de phase enregistrée |
@@ -142,8 +142,8 @@ Mettre à jour ce registre dans le même lot de travail lorsqu'un test réel, un
 **Prochaine action projet (mise à jour du 29 novembre 2026) :**
 
 1. **Provenance Epic/Unreal** (`PRIORITY_LICENCE_RESOLUTION_2026-11-29.md`) : audit binaire fait le 1er décembre 2026 (section 25) ; 333 Examples Epic prouvés, 206 entrées restent bloquées en attente de la décision du propriétaire. Aucune build n'est publiée avant.
-2. Reproduire et corriger la régression de travel du serveur d'écoute après la première victoire sur build empaquetée (SUIVI section 24 et AUDIT_PHASE2 section 6, item 15). Tester séparément l'hébergement en ligne de commande `?listen` et le bouton « Héberger ».
-3. Enregistrer ici le test à 2 machines avec latence et perte émulées exigé par le commentaire de `Config/DefaultGame.ini` (L14, PR #74, fusionnée sans ce test), ou désactiver les trois indicateurs `bMovementTimeDiscrepancy*`.
+2. ~~Régression de travel du serveur d'écoute~~ : corrigée et testée le 1er décembre 2026 (section 26).
+3. Enregistrer ici le test à 2 machines avec latence et perte émulées exigé par le commentaire de `Config/DefaultGame.ini` (L14, PR #74, fusionnée sans ce test), ou désactiver les trois indicateurs `bMovementTimeDiscrepancy*`. Test A/B en boucle locale fait le 1er décembre 2026 (section 27) : pas de corrections supplémentaires ; le test à 2 machines reste à faire.
 4. Traiter les défauts de reconnexion et d'arrivée tardive recensés dans les sections 20, 22 et 24.
 
 L'item 14b (armes répliquées) est déjà traité dans la section 24 ; il ne faut plus le lister comme prochaine tâche. Les décisions ADS, sprint, scoring et délais de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` : elles ne sont plus en attente d'arbitrage propriétaire, mais leur implémentation et leur validation restent à faire.
@@ -808,3 +808,75 @@ Task: `PRIORITY_LICENCE_RESOLUTION_2026-11-29.md` steps 1–5. Branch `chore/lic
 - Not legal advice. Redistribution of the 123 modified Examples, the 8 map packages and the 75 RIXE candidates still needs the owner/legal decision; no RIXE licence was assigned.
 - The 539 binaries remain in the public repository and its history (no history rewrite without owner confirmation).
 - `--apply` was not exercised on a fresh clone.
+
+## 26. Phase 2 — audit item 15: packaged listen-host match restart (1 December 2026)
+
+Branch `phase2/listen-host-restart-v2`, base `main` `6326206`. The fix commits were written on 26 Nov 2026 by an interrupted session on the unpushed branch `phase2/listen-host-restart` (tested then on packaged `7a8ffcc`, logs in `D:\RIXE_Builds\evidence-7a8ffcc`) and re-applied here unchanged.
+
+### Cause
+
+The host's `servertravel` stops it accepting connections for the travel pause (4 s) and the map load. The reconnecting client waits in the IpConnection address-resolution phase, limited by `IpNetDriver.ResolutionConnectionTimeout` (engine default 20 s). On run 1 of section 24 the packaged host load took 16.2 s, so the client gave up about 150 ms too early and loaded a standalone map. The host itself kept listening; the `World NetMode = Standalone` line is printed by World Partition before the net driver starts listening, not a loss of listen mode.
+
+### Changes
+
+- `720df36`: `BP_RixeMatchRules` restart appends `?listen` only on a listen server (belt and braces; offline games unchanged).
+- `546e282`: `Config/DefaultEngine.ini` sets `ResolutionConnectionTimeout=60.0`, matching `InitialConnectTimeout`.
+- `65fe6a1`: **packaged cook fix.** Since `945ffae` (28 Nov) made the MCP plugins `Optional`, the cook commandlet no longer loaded them nor the `GameFeatures` plugin they pulled in, so the `GameFeatureData` scan rule in `DefaultGame.ini` failed an ensure and every packaged build failed (`ExitCode=25`, first seen on `546e282`, log `D:\RIXE_Builds\build-dev-546e282.log`). `GameFeatures` is now enabled Editor-only and the validator enforces it.
+- `Tools/packaged_listen_restart_test.py`: repeatable command-line host/client restart check. It launches `fps/Binaries/Win64/fps.exe` directly and kills the process tree: the root `fps.exe` is only a bootstrap, and killing it left the game running on port 7777 in the first version (found and fixed during this session; rerun: PASSED, 0 leftover processes).
+
+### Tests (packaged Development Win64 `65fe6a1`, one PC, loopback)
+
+1. Build: `BUILD SUCCESSFUL`, cook `Success - 0 error(s), 0 warning(s)`, 965 MB, `D:\RIXE_Builds\dev-65fe6a1`. No MCP plugin in the staging manifests.
+2. Command-line host `Lvl_ArenaShooter?listen` + client `127.0.0.1` (12:50–12:54 UTC): two victories, each `ProcessServerTravel …?listen`; the host listened on 7777 again 8.6 s and 4.4 s later; the client was `Welcomed by server` and the host logged `Join succeeded` after each restart.
+3. In-game **Héberger une partie** (menu M) from a standalone start, then client `127.0.0.1` (12:55–12:58 UTC): the host browsed to `?listen?Name=Joueur38`, two victories and restarts, the client rejoined both times (screenshot `menu-host-client-after-2nd-restart.jpg`).
+4. All four logs: 0 `Blueprint Runtime Error`, `Accessed None`, `LogScript` warning, ensure, network or travel failure. Same 48 `LogRHI: Error` compute-pipeline lines as earlier builds.
+5. Evidence: `D:\RIXE_Builds\evidence-65fe6a1` (logs, screenshot), build log `D:\RIXE_Builds\build-dev-65fe6a1.log`.
+
+### Observations / not verified
+
+- `LogOnlineSession: Warning: OSS: Cannot create session 'GameSession': session already exists` when hosting through the menu: the Null session created at match start already exists; harmless here, not fixed.
+- The in-game menu header still shows "RIXE" while the window title is FRAYSHIFT (rename incomplete; display only).
+- Loopback on one machine only: no separate machines, Internet latency, packet loss, late join or dedicated server.
+
+## 27. Phase 2 — audit item 16 (L14): movement time discrepancy, loopback A/B with emulated network (1 December 2026)
+
+Build: packaged Development `65fe6a1` (contains the L14 flags from PR #74). One PC, loopback; host `?listen` and client both started with `PktLag=60 PktLagVariance=20 PktLoss=2` (the log confirms `PktLag set to 60`), so about 120 ms round trip plus 2 % loss each way, and `LogNetPlayerMovement` at Verbose. The client character was moved with real keyboard input through the same 44-s sequence in both runs (walk, sprint, strafe, jumps, backwards).
+
+| Run | Flags | Host discrepancy detections | Host `TimeStamp expired` | Host forced position updates | Client correction replays | Script errors |
+|---|---|---:|---:|---:|---:|---:|
+| A (13:12 UTC) | as committed (on) | 4 | 178 | 5 | 33 | 0 |
+| B (13:14 UTC) | off via `-ini:Game` override (confirmed in log) | 0 | 203 | 2 | 48 | 0 |
+
+Reading: detections were small (current discrepancy 0.25–0.28 s) and did not increase client corrections; run-to-run noise is larger than any difference. No visible rubber-banding on screenshots. Logs: `D:\RIXE_Builds\evidence-65fe6a1\l14`.
+
+**Not verified:** the 2-machine test required by the config comment (real NIC/Wi-Fi jitter, separate clocks), speed hacks or teleports, Internet. The flags stay on; item 16 is partly verified only.
+
+## 28. Phase 2 — late join while a match is in progress (1 December 2026)
+
+Build: packaged Development `65fe6a1`, one PC, loopback. The host (`?listen`) played alone with bots for 45 s; the client then joined at 13:20:20 UTC with the score at 15–17.
+
+- The client got a team (ÉQUIPE BLEUE), a weapon in hand and the same score as the host (15 | 17 on both screens).
+- A 1-s real mouse burst on the client lowered its HUD ammo bar (screenshot `late-client-after-burst.jpg`); the score kept matching (16 | 18).
+- The match ended at 13:20:40; after `ProcessServerTravel …?listen` the client was welcomed again at 13:20:51 (`Join succeeded` on the host).
+- 0 `Blueprint Runtime Error`, `Accessed None` or `LogScript` warning in either log. Evidence: `D:\RIXE_Builds\evidence-65fe6a1\late`.
+
+**Not verified:** late join on separate machines or over the Internet; a late joiner's view of other players' weapon attachments and skins was not checked in detail.
+
+## 29. Editor tooling regression: `Optional` MCP plugins never loaded (1 December 2026)
+
+`945ffae` (28 Nov) marked `ModelContextProtocol`, `MCPClientToolset` and `AllToolsets` as `"Optional": true` so that a clean install would not require them. They are Engine plugins under `D:\UE_5.8\Engine\Plugins\Experimental`, present in every UE 5.8 install, and with the flag the editor on this branch loaded none of them (no `LogModelContextProtocol` line, MCP unreachable). The same omission caused the packaged cook failure fixed in `65fe6a1` (section 26). The flag is removed; the plugins stay Editor-only (`TargetAllowList: ["Editor"]`) and the validator now forbids `Optional` on them. After the change the editor logs `LogModelContextProtocol: Tool search enabled` and MCP calls succeed. The shared default still keeps `bAutoStartServer=False`; the opt-in is per user in the ignored `Saved/Config`.
+
+## 30. Phase 2 — pickup path gated to the server (1 December 2026)
+
+Code commit `bc74222` (only `BP_ShooterCharacter`): `EventAddWeaponClass` (the `BPI_WeaponHolder` pickup entry point) now starts with `IsServer` → Branch; clients do nothing and receive the weapon through the replicated `Owned Weapons` (item 14b). `compile_blueprint` with warnings as errors passed. No pickup is placed in the RIXE maps, so this closes the path rather than fixing an observed bug.
+
+### Tests
+
+1. **PIE, listen server + 1 client** (editor on the worktree, 1 Dec 2026 13:37–13:38 UTC; play settings set in the Play menu and restored to Standalone / 1 player afterwards), helper `rixe_pickup_test.py`:
+   - Client-world call of `Add Weapon Class(GrenadeLauncher)`: owned weapons unchanged (`[2, 2]`), 0 grenade launchers in both worlds.
+   - Server-world call: server pawn `Owned Weapons` 2 → 3, one grenade launcher on the server; a later report shows the client copy at 3 owned and one launcher (replicated).
+   - 0 `Blueprint Runtime Error` / `Accessed None` in the editor log.
+2. **Packaged Development `bc74222`** (also contains the `Optional` removal of section 29): cook `Success - 0 error(s), 0 warning(s)`, no MCP plugin in the staging manifests; `Tools/packaged_listen_restart_test.py`: `travels=2 host_listens=3 client_welcomes=3 bad_lines=0 PASSED`; host + client screenshot shows armed bots, the client's weapon and the same score on both screens.
+3. Evidence: `D:\RIXE_Builds\evidence-bc74222`.
+
+**Not verified:** an actual pickup actor in a map (none placed); separate machines.
