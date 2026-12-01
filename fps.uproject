@@ -3,6 +3,17 @@
 	"EngineAssociation": "5.8",
 	"Category": "",
 	"Description": "FRAYSHIFT - FPS d'arène par équipes (Unreal Engine 5.8, Blueprint).",
+	"Modules": [
+		{
+			"Name": "fps",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"AdditionalDependencies": [
+				"Engine",
+				"CoreUObject"
+			]
+		}
+	],
 	"Plugins": [
 		{
 			"Name": "ModelingToolsEditorMode",
