@@ -458,6 +458,7 @@ def main() -> None:
     )
     tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True, check=True).stdout.split("\n")
     require("secrets.eos.json" not in tracked, "secrets.eos.json must never be committed")
+    require(not any(re.match(r"Config/User[^/]*\.ini$", n) for n in tracked), "Config/User*.ini is a local layer and must never be committed")
     secret_value = re.compile(r"""(ClientSecret|ClientEncryptionKey|EncryptionKey)\s*=\s*"?([A-Za-z0-9+/=_-]{16,})""")
     for name in tracked:
         if not name or not name.endswith((".ini", ".json", ".md", ".txt", ".py", ".cfg", ".yml", ".yaml")):

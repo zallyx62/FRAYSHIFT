@@ -52,6 +52,8 @@ secrets.*
 credentials.*
 # EOS client credentials for local tests (see Tools/eos_local_config.py)
 /secrets.eos.json
+# Local, never-committed Unreal config layer (EOS credentials are written there)
+/Config/User*.ini
 # Configuration locale des outils IA / MCP (peut contenir des jetons)
 .mcp.json
 .claude/settings.local.json
