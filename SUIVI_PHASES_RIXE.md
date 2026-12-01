@@ -1229,3 +1229,44 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 - the owner's two-machine test (LAN or Internet), including latency, disconnect and reconnect;
 - S7 (movement speed outside CharacterMovement prediction): the proper fix needs C++ and the owner's approval;
 - a packaged test of sections 38–42 on two machines.
+
+## 44. Phase 2 — audit S7: movement speed predicted inside CharacterMovement (2 December 2026)
+
+**Owner approval:** C++ for S7 approved on 1 December 2026 in the session.
+
+**Problem:**
+- Sprint and ADS speed were applied by changing `MaxWalkSpeed` from Blueprint, after a separate RPC.
+- The client and the server switched speed at different moments, about half a round trip apart. This was outside the CharacterMovement saved moves, so under latency the server could correct the player.
+
+**Change:**
+- New C++ classes in `Source/fps`:
+  - `URixeCharacterMovement` (a `UCharacterMovementComponent`);
+  - `ARixeCharacter` (an `ACharacter` that uses it).
+- `BP_FirstPersonCharacter` is reparented from `Character` to `RixeCharacter`, so both `BP_ShooterCharacter` and `BP_ShooterNPC` get the component. Existing movement settings are kept (checked: jump 420, air control 0.6, crouch 300, bots unable to crouch).
+- **Saved moves.** The owning client's sprint and aim intent travel with every saved move (custom flags 0 and 1).
+- **Speed blend.** The ADS speed blend advances inside the move with the move's own delta time. The aim-in time is the weapon's ADS time; aim-out takes 0.85 of it. On a correction the client replays from the blend value saved with each move.
+- **Maximum speed.** `GetMaxSpeed` returns `lerp(sprint ? 900 : 600, 420, blend) × weapon movement multiplier` while walking or falling (unchanged values).
+- **Server checks.** For a remote player, the server only allows sprint when its own rules allow it: sprint action received, weapon not firing or reloading, and moving within 45 degrees of facing. It uses aiming speed if either the move or the server's ADS state says the player aims. A modified client therefore cannot sprint while aiming or firing.
+- **Blueprint.** `BP_ShooterCharacter.RixeApplySpeed` now starts with `RixeSyncMove`. It passes sprint, aim, weapon busy state, movement multiplier and ADS time to `RixeSetMoveInputs` on the owning client and the server. The old `MaxWalkSpeed` value is ignored once the component is in control.
+- **Bots.** They never call it and keep the engine behaviour.
+
+**Build:** `Build.bat fpsEditor Win64 Development`: `Result: Succeeded`, no warning in the new files.
+
+**Tests** (PIE listen server + 1 client + bots):
+- **Speed blend:** helper `Saved/rixe_s7_speed_test.py` (the section 38 test, reading `GetMaxSpeed`), AR (ADS 0.27 s, multiplier 0.95):
+
+| Side | Aiming in | End | Aiming out | End | Result |
+|---|---|---|---|---|---|
+| Client's own pawn | 533 at 0.058 s, 493 at 0.122 s, 449 at 0.191 s | 399 | 439 at 0.053 s, 484 at 0.114 s, 528 at 0.172 s | 570 | 2/2 PASS |
+| Server copy of that pawn | 496 at 0.111 s, 452 at 0.155 s, 424 at 0.206 s | 399 | 466 at 0.095 s, 505 at 0.167 s | 570 | 2/2 PASS |
+
+- **Corrections under latency:**
+  - Setup: helper `Saved/rixe_netemu.py 120 1` (120 ms lag, 1 % loss, `p.NetShowCorrections 1`), then `Saved/rixe_s7_lag_test.py`. The client's own pawn ran forward for 8 s (13.2 m) while toggling aim every 0.5 s (16 toggles, speed between 399 and 570).
+  - Result: no correction during the 7.5 s of toggles. The only corrections were in the first 0.35 s: the server copy was pushed sideways (X axis) at the start position before the toggles began, which is not a speed difference.
+  - Positive control: moving the pawn 150 cm on the server only (`Saved/rixe_force_correction.py`) produced the expected "Server: Error" and "Client: Error" lines, so the detector works.
+- 0 `Blueprint Runtime Error` or `Accessed None`; `BP_FirstPersonCharacter`, `BP_ShooterCharacter` and `BP_ShooterNPC` compile with warnings treated as errors.
+
+**Limits:**
+- Sprint was not driven by real key input under latency in PIE. Sprint uses the same saved-move path, but the server-side sprint permission still arrives by RPC. A few corrections are possible at the very start of a sprint under latency.
+- The server's ADS spread timing (section 36) still uses the RPC time, separate from the movement blend.
+- Packaged two-machine test still needed.
