@@ -17,6 +17,7 @@ so a clone without credentials still plays over LAN/direct IP. ``--disable``
 removes the RIXE EOS block again. Secret values are never printed.
 
 Example:
+  python Tools/eos_local_config.py --set-secret
   python Tools/eos_local_config.py --editor
   python Tools/eos_local_config.py --build D:/RIXE_Builds/dev-<sha>/Windows
   python Tools/eos_local_config.py --editor --disable
@@ -92,6 +93,26 @@ def strip_block(text: str) -> str:
     return re.sub(re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n?", "", text, flags=re.S)
 
 
+def set_secret(path: Path) -> int:
+    import getpass
+    import subprocess
+    try:
+        path.relative_to(ROOT)
+        if subprocess.run(["git", "-C", str(ROOT), "check-ignore", "-q", str(path)]).returncode != 0:
+            raise SystemExit(f"refusing to write {path.name}: it is not Git-ignored")
+    except ValueError:
+        pass
+    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    value = getpass.getpass("EOS ClientSecret (hidden, paste then Enter): ").strip()
+    if not value or '"' in value:
+        print("nothing stored", file=sys.stderr)
+        return 2
+    data["ClientSecret"] = value
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    print(f"ClientSecret stored in {path} ({len(value)} characters, value not shown)")
+    return 0
+
+
 def target_files(args: argparse.Namespace) -> list[Path]:
     out = []
     if args.editor:
@@ -113,7 +134,12 @@ def main() -> int:
     ap.add_argument("--editor", action="store_true", help="write the editor user config")
     ap.add_argument("--build", help="packaged Windows folder containing fps.exe")
     ap.add_argument("--disable", action="store_true", help="remove the RIXE EOS block instead")
+    ap.add_argument("--set-secret", action="store_true",
+                    help="ask for the ClientSecret with hidden input and store it in the secrets file only")
     args = ap.parse_args()
+
+    if args.set_secret:
+        return set_secret(args.secrets.resolve())
 
     secrets = args.secrets.resolve()
     if not args.disable:
