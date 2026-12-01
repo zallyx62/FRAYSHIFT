@@ -1068,3 +1068,28 @@ The first attempts failed because of the test helper, not the game: bots scored 
 - A real disconnect over the network. `OnLogout` was exercised by calling the function directly.
 - Packaged-build and separate-machine tests.
 
+## 38. Phase 2 — movement speed follows ADS progress (1 December 2026)
+
+**Rule implemented:** `DECISIONS_GAMEPLAY_2026-11-25.md` section 1. Movement speed, 600 to 420 cm/s, follows the ADS progress value; until now it switched instantly.
+
+**Change** (`BP_ShooterCharacter` only):
+- New `RixeMoveAdsAlpha` and `RixeMoveAdsSyncTime`. `RixeApplySpeed` now lerps from the walk or sprint speed to 420 with that alpha, times the weapon `RixeMoveMul`.
+- `RixeSprintTick` (server and owning client) re-applies the speed during an ADS transition. It also tracks state changes and the 0.6 s after each change.
+- Both machines run the same function. The server marks the change when it receives ADS action 7 or 8; the owning client marks it on local input.
+- Accuracy timing on the server (section 36) is unchanged.
+
+**Tests**: PIE listen server plus one client, using the helper `Saved/rixe_adsmove_test.py` (not shipped), with the AR (ADS time 0.27 s, `RixeMoveMul` 0.95, so 570 cm/s walk and 399 cm/s aim).
+
+| Side | Samples while aiming in | End of aim-in | Samples while aiming out | End of aim-out | Result |
+|---|---|---|---|---|---|
+| Client local pawn (aim toggle on) | 519.9 at 0.079 s, 490.4 at 0.126 s, 455.8 at 0.180 s | 399.0 | 450.1 at 0.069 s, 500.6 at 0.136 s | 570.0 | 2/2 PASS |
+| Server copy of the remote pawn (`ServerRixeAction` 7/8) | 534.8 at 0.056 s, 496.6 at 0.116 s, 451.0 at 0.188 s | 399.0 | 444.1 at 0.061 s, 484.6 at 0.115 s, 520.5 at 0.163 s | 570.0 | 2/2 PASS |
+
+`BP_ShooterCharacter` compiles with warnings treated as errors. There is no `Accessed None` or Blueprint runtime error.
+
+**Limits:**
+- In real play the server starts the transition half a round trip after the client. During that window the client moves a little slower than the server allows, which may cause small corrections. This was not measured with latency.
+- A Python call of a Server RPC from the client world runs locally in PIE, so the two sides were driven separately, not through one real RPC.
+- Flinch is not implemented.
+- Packaged-build and separate-machine tests were not run for this change.
+
