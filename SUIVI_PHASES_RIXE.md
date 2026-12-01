@@ -1156,3 +1156,23 @@ An earlier version of this change was lost when the editor crashed: the Blueprin
 **Not verified:**
 - L10 with a real late-joining client. The change compiles and normal joins still work, but a third client joining after damage was not run.
 - Packaged-build and separate-machine tests for this change.
+
+## 41. Phase 2 — audit S5: range targets react on every machine (1 December 2026)
+
+**Finding re-checked:** the audit said hits on `BP_RixeTarget` never register. In the current `ProcessHit`, both outputs of the `Cast To Character` node lead to the same branch, and `RixeFriendlyAuth` returns false for a non-character, so the server already called `RixeApplyHit` → `RixeTargetHit`. The remaining defect was the second half of S5: the target state was not replicated (the actor did not replicate), so only the host saw damage numbers and knock-downs.
+
+**Change** (`BP_RixeTarget` only):
+- The actor now replicates (`bReplicates` on the class default; the 9 targets placed in `Lvl_RixeRange` inherit it).
+- `RixeTargetHit` first calls the new `RixeTargetRep(Damage, bHead)`. On authority, while the target is up, it stores the hit in the replicated `RixeRepDmg` and `RixeRepHead`, then increments `RixeRepSeq` (RepNotify).
+- `OnRep_RixeRepSeq` replays `RixeTargetHit` with those values on clients only. Every machine therefore runs the same health, knock-down, text and 2.5 s reset logic.
+
+**Test:** PIE on `Lvl_RixeRange`, listen server + 1 client, helper `Saved/rixe_target_test.py` (not shipped). The host's server weapon fired 3 real projectiles at the nearest target, 1000 cm away. On the client the target is a simulated proxy. 1 s later:
+- server: health 34, up, 3 hits;
+- client: health 34, up, 3 hits.
+
+Result: **PASS**. `BP_RixeTarget` compiles with warnings treated as errors, and there is no Blueprint runtime error.
+
+**Limits:**
+- Two hits in the same network update reach the client as one (cosmetic only).
+- A late-joining client sees targets at full health until the next hit.
+- Packaged-build and separate-machine tests were not run for this change.
