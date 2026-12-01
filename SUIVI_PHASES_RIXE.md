@@ -822,7 +822,7 @@ The host's `servertravel` stops it accepting connections for the travel pause (4
 - `720df36`: `BP_RixeMatchRules` restart appends `?listen` only on a listen server (belt and braces; offline games unchanged).
 - `546e282`: `Config/DefaultEngine.ini` sets `ResolutionConnectionTimeout=60.0`, matching `InitialConnectTimeout`.
 - `65fe6a1`: **packaged cook fix.** Since `945ffae` (28 Nov) made the MCP plugins `Optional`, the cook commandlet no longer loaded them nor the `GameFeatures` plugin they pulled in, so the `GameFeatureData` scan rule in `DefaultGame.ini` failed an ensure and every packaged build failed (`ExitCode=25`, first seen on `546e282`, log `D:\RIXE_Builds\build-dev-546e282.log`). `GameFeatures` is now enabled Editor-only and the validator enforces it.
-- `Tools/packaged_listen_restart_test.py`: repeatable command-line host/client restart check.
+- `Tools/packaged_listen_restart_test.py`: repeatable command-line host/client restart check. It launches `fps/Binaries/Win64/fps.exe` directly and kills the process tree: the root `fps.exe` is only a bootstrap, and killing it left the game running on port 7777 in the first version (found and fixed during this session; rerun: PASSED, 0 leftover processes).
 
 ### Tests (packaged Development Win64 `65fe6a1`, one PC, loopback)
 
