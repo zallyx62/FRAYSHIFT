@@ -861,3 +861,7 @@ Build: packaged Development `65fe6a1`, one PC, loopback. The host (`?listen`) pl
 - 0 `Blueprint Runtime Error`, `Accessed None` or `LogScript` warning in either log. Evidence: `D:\RIXE_Builds\evidence-65fe6a1\late`.
 
 **Not verified:** late join on separate machines or over the Internet; a late joiner's view of other players' weapon attachments and skins was not checked in detail.
+
+## 29. Editor tooling regression: `Optional` MCP plugins never loaded (1 December 2026)
+
+`945ffae` (28 Nov) marked `ModelContextProtocol`, `MCPClientToolset` and `AllToolsets` as `"Optional": true` so that a clean install would not require them. They are Engine plugins under `D:\UE_5.8\Engine\Plugins\Experimental`, present in every UE 5.8 install, and with the flag the editor on this branch loaded none of them (no `LogModelContextProtocol` line, MCP unreachable). The same omission caused the packaged cook failure fixed in `65fe6a1` (section 26). The flag is removed; the plugins stay Editor-only (`TargetAllowList: ["Editor"]`) and the validator now forbids `Optional` on them. After the change the editor logs `LogModelContextProtocol: Tool search enabled` and MCP calls succeed. The shared default still keeps `bAutoStartServer=False`; the opt-in is per user in the ignored `Saved/Config`.

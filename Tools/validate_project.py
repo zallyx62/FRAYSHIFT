@@ -424,12 +424,14 @@ def main() -> None:
     require(len(plugin_names) == len(set(plugin_names)), "fps.uproject: duplicate plugin names detected")
 
     plugin_by_name = {item["Name"]: item for item in plugins}
-    optional_editor_plugins = ("ModelContextProtocol", "MCPClientToolset", "AllToolsets")
-    for name in optional_editor_plugins:
+    editor_tool_plugins = ("ModelContextProtocol", "MCPClientToolset", "AllToolsets")
+    for name in editor_tool_plugins:
         plugin = plugin_by_name.get(name)
         require(plugin is not None, f"fps.uproject: missing editor tooling plugin reference {name}")
         require(plugin.get("Enabled") is True, f"fps.uproject: {name} must remain enabled for local tooling")
-        require(plugin.get("Optional") is True, f"fps.uproject: {name} must be optional on clean installations")
+        # These are Engine/Plugins/Experimental plugins shipped with every UE 5.8 install.
+        # "Optional": true stopped them loading at all (editor and cook), so it is forbidden.
+        require("Optional" not in plugin, f"fps.uproject: {name} must not be marked Optional (it then never loads)")
         require(plugin.get("TargetAllowList") == ["Editor"], f"fps.uproject: {name} must be Editor-only")
     require(
         plugin_by_name.get("ModelingToolsEditorMode", {}).get("TargetAllowList") == ["Editor"],
