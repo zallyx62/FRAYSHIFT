@@ -93,7 +93,7 @@ Le cahier des charges consolidé contient désormais **89 sections principales n
 |---|---|---|---|
 | 0 — Sécurisation et état des lieux | Sauvegardes vérifiées, audit de l'environnement, état reproductible et blocages identifiés | **Validée** (owner acceptance, 24 Nov 2026) | Evidence recorded in section 8 (verified backup, environment audit, secret scan) |
 | 1 — Première boucle FPS Windows jouable | Build Windows empaquetée et partie complète reproductible sur une carte pilote | **Validée** (owner acceptance, 24 Nov 2026) | Packaged Development build `aeaf808` tested locally with bots (section 8); not distributed, no network test (network tests belong to Phase 2) |
-| 2 — Fondations FPS, combat, réseau et carte pilote | Combat stable, autorité serveur testée, bots, tests réseau progressifs et régressions critiques corrigées | **Non vérifiée** | Corrections H1/S2, M4 + L6, M1, M2, M5 + L8, S1, M3, S6, M9 + L15, S4, S3 et item 14 (L1 + M7 + M6) documentées en sections 10–24, avec essais PIE et builds Development empaquetées. M8 réfuté (section 13). La partie M6 « armes répliquées » est traitée en section 24. Le défaut de travel du serveur d'écoute est corrigé et testé en build empaquetée sur boucle locale pour les deux modes d'hébergement (section 26). La phase reste bloquée : HUD propriétaire encore décalé d'un aller-retour, ramassage réservé au serveur depuis le 1er décembre (section 30), arrivée tardive testée seulement en boucle locale (section 28), et aucun test sur machines/réseaux distincts ni sur Internet. Les décisions ADS, sprint, scoring et délai de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` ; les règles de sprint (L13) sont implémentées et testées en PIE et en build empaquetée sur boucle locale (section 31) ; ADS, scoring et délai de réapparition restent à implémenter. |
+| 2 — Fondations FPS, combat, réseau et carte pilote | Combat stable, autorité serveur testée, bots, tests réseau progressifs et régressions critiques corrigées | **Non vérifiée** | Corrections H1/S2, M4 + L6, M1, M2, M5 + L8, S1, M3, S6, M9 + L15, S4, S3 et item 14 (L1 + M7 + M6) documentées en sections 10–24, avec essais PIE et builds Development empaquetées. M8 réfuté (section 13). La partie M6 « armes répliquées » est traitée en section 24. Le défaut de travel du serveur d'écoute est corrigé et testé en build empaquetée sur boucle locale pour les deux modes d'hébergement (section 26). La phase reste bloquée : HUD propriétaire encore décalé d'un aller-retour, ramassage réservé au serveur depuis le 1er décembre (section 30), arrivée tardive testée seulement en boucle locale (section 28), et aucun test sur machines/réseaux distincts ni sur Internet. Les décisions ADS, sprint, scoring et délai de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` ; les règles de sprint (L13) sont implémentées et testées en PIE et en build empaquetée sur boucle locale (section 31) ; le temps de visée serveur (L2) est implémenté et testé en PIE (section 36) ; scoring des suicides et délai de réapparition restent à implémenter. |
 | 3 — EOS et parties privées | Identité, invitations, lobby privé, lancement, retour et reconnexion testés de bout en bout | **Non vérifiée** | Prototype documenté avec OnlineSubsystem Null et connexion IP directe ; aucun parcours EOS validé. Démarrée le 1er décembre 2026 à la demande du propriétaire (section 32) : plugins EOS activés, identifiants EOS tenus hors du dépôt, anti-spam du chat et sourdine locale du chat textuel testés en PIE et en build empaquetée. Bloquée par la création du produit EOS sur le Developer Portal (connexion et acceptation des conditions par le propriétaire). |
 | 4 — Matchmaking public et contenu de lancement | File publique, lobby, groupes, départs/reconnexion, cartes et modes validés | **Non vérifiée** | Aucun rapport de validation du matchmaking public ou de l'ensemble du contenu de lancement |
 | 5 — Données durables et services communautaires | Progression/statistiques cohérentes, protégées et restaurables | **Non vérifiée** | Aucune preuve de phase enregistrée |
@@ -1003,3 +1003,30 @@ Owner decision (1 Dec 2026, in the session): anonymous EOS identity, accepting a
 - separate machines and the Internet;
 - a Shipping configuration (this is a Development build, so the console is available);
 - signed executables.
+
+## 36. Phase 2 — audit L2: server-side ADS time (1 December 2026)
+
+**Rule implemented:** `DECISIONS_GAMEPLAY_2026-11-25.md` section 1.
+- ADS is a progress value from 0 to 1 that starts when the server receives the request.
+- Per-class times: pistol 0.18 s, SMG 0.19 s, shotgun 0.22 s, AR 0.27 s, marksman 0.35 s, LMG 0.45 s, sniper 0.45 s plus 0.10 s focus.
+- Zoom-out takes 0.85 × the ADS time.
+- Spread follows the progress value.
+
+The implementation is described in `UNREAL.md` ("Server ADS time"). The client camera zoom uses the same times, at a constant rate.
+
+**Tests**: PIE listen server plus one client, in one process, using the helper `Saved/rixe_l2_test.py`, which is not shipped. Every check passed and the log shows no `Accessed None` or Blueprint runtime error.
+1. **Host pawn** (AR, through the server action path): 7/7 PASS.
+   - Pressing ADS starts at alpha 0 and `RixeIsAds` is false.
+   - At 0.200 s, alpha is 0.742 (expected 0.742).
+   - At 0.463 s, alpha is 1.000 and `RixeIsAds` is true.
+   - After release: 0.420 at 0.133 s, and 0.000 at 0.339 s (zoom-out over 0.23 s).
+   - `RixeResetMoveState` sets alpha to 0 and `AdsSrv` to false.
+2. **Remote client**, through the `ServerRixeAction` RPC on its server-side controller: 7/7 PASS, with the same expected values (0.633 at 0.171 s; 0.479 at 0.120 s after release).
+3. **Sniper focus**, `RixeAdsAlpha(0.45, 0.10)` driven by the real timer: 3/3 PASS. Alpha is 0.668 at 0.367 s, still 0.884 at 0.486 s (after the 0.45 s ADS time), and reaches 1.000 at 0.603 s.
+
+All three Blueprints compile with warnings treated as errors.
+
+**Not done:**
+- Movement speed still switches instantly to 420 cm/s instead of following the progress value. The server and client speeds must change together to avoid corrections, so this needs its own change.
+- Flinch, the view push when an enemy hits you while aiming.
+- Packaged-build and separate-machine tests.
