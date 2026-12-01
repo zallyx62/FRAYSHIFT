@@ -122,3 +122,7 @@ Aucun modèle Fab ne doit recevoir PolyForm Noncommercial ou CC BY-NC parce qu'i
 - Epic Community Forum — réponse historique sur CC BY : https://forums.unrealengine.com/t/licensing-and-eula-of-engine/108354
 
 **Conclusion :** le manifeste recense exhaustivement les 539 paquets. Les chemins de 242 fichiers correspondent aux familles explicitement documentées par Epic UE 5.8 ; les 9 fichiers Input sont plausibles, les 213 external actors / objects sont liés par arborescence à deux cartes, et les 75 fichiers Content/Rixe sont des candidats au contenu RIXE. La preuve binaire n'est pas encore faite : elle sera obtenue ou infirmée fichier par fichier en exécutant le comparateur sur un projet UE 5.8 vierge.
+
+## 8. Binary comparison result (1 December 2026)
+
+The comparison described in section 5 was run against the exact UE 5.8 wizard layout of the First Person Blueprint template with the Arena Shooter variant, reassembled from the local install (`Tools/bootstrap_template_content.py --assemble-reference`). Results: 333 `EXACT_PATH_AND_BINARY_MATCH`, 123 `SAME_PATH_DIFFERENT_BINARY`, 83 `NO_MATCH_FOUND` (75 `Content/Rixe`, 8 added map packages). The manifest records the evidence per file; see `THIRD_PARTY_NOTICES.md` section 4 and `SUIVI_PHASES_RIXE.md` section 25. The `Lvl_Shooter` / `Lvl_ArenaShooter` question in section 2 is resolved: `Lvl_ArenaShooter` is the map of the Blueprint template's Arena Shooter pack.

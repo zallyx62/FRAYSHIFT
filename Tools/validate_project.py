@@ -244,16 +244,35 @@ def validate_asset_provenance_manifest() -> None:
         path = ROOT / path_text
         require(path.is_file(), f"asset manifest path does not exist: {path_text}")
         require(entry.get("bytes") == path.stat().st_size, f"asset manifest size changed: {path_text}")
-        require(entry.get("source_classification") in {
+        classification = entry.get("source_classification")
+        require(classification in {
             "RIXE_CANDIDATE_UNVERIFIED",
             "EPIC_TEMPLATE_CANDIDATE_UNVERIFIED",
             "MIXED_MAP_DATA_UNVERIFIED",
             "UNDETERMINED",
+            "EPIC_EXAMPLE_VERIFIED_EXACT",
+            "EPIC_EXAMPLE_DERIVATIVE_MODIFIED",
         }, f"invalid provenance classification: {path_text}")
-        require(entry.get("license") == "UNASSIGNED_PENDING_VERIFICATION",
-                f"unverified asset must not be assigned a RIXE licence: {path_text}")
-        require(entry.get("redistribution") == "BLOCKED_PENDING_VERIFICATION",
-                f"unverified asset must remain blocked from redistribution: {path_text}")
+        if classification == "EPIC_EXAMPLE_VERIFIED_EXACT":
+            # Byte-identical to the UE template: Epic EULA only, never a RIXE licence.
+            require(entry.get("license") == "EPIC_UNREAL_EULA_EXAMPLE",
+                    f"verified Epic Example must stay under the Unreal EULA: {path_text}")
+            require(entry.get("redistribution") == "EPIC_EULA_TERMS_ONLY",
+                    f"verified Epic Example redistribution must follow the EULA only: {path_text}")
+            require(entry.get("rights_holder") == "Epic Games, Inc.",
+                    f"verified Epic Example must name Epic as rights holder: {path_text}")
+            require(isinstance(entry.get("source_evidence"), str) and entry["source_evidence"],
+                    f"verified Epic Example needs recorded evidence: {path_text}")
+        elif classification == "EPIC_EXAMPLE_DERIVATIVE_MODIFIED":
+            require(entry.get("license") == "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
+                    f"modified Epic Example must stay under the Unreal EULA: {path_text}")
+            require(entry.get("redistribution") == "BLOCKED_PENDING_VERIFICATION",
+                    f"modified Epic Example must remain blocked until inspected: {path_text}")
+        else:
+            require(entry.get("license") == "UNASSIGNED_PENDING_VERIFICATION",
+                    f"unverified asset must not be assigned a RIXE licence: {path_text}")
+            require(entry.get("redistribution") == "BLOCKED_PENDING_VERIFICATION",
+                    f"unverified asset must remain blocked from redistribution: {path_text}")
         require(entry.get("source_evidence") is None or isinstance(entry.get("source_evidence"), str),
                 f"invalid source evidence field: {path_text}")
         require(entry.get("rights_holder") is None or isinstance(entry.get("rights_holder"), str),
