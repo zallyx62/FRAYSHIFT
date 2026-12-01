@@ -1068,6 +1068,8 @@ The first attempts failed because of the test helper, not the game: bots scored 
 - A real disconnect over the network. `OnLogout` was exercised by calling the function directly.
 - Packaged-build and separate-machine tests.
 
+**Packaged regression (added in section 39):** a Development build of `6aeebd1` (`D:/RIXE_Builds/dev-6aeebd1`) passed `Tools/packaged_listen_restart_test.py --travels 2` on one PC: 2 match restarts, 3 host listens, 3 client welcomes, 0 error lines. This shows the change did not break hosting, joining or match restarts; the respawn timings themselves were not measured in the packaged build.
+
 ## 38. Phase 2 — movement speed follows ADS progress (1 December 2026)
 
 **Rule implemented:** `DECISIONS_GAMEPLAY_2026-11-25.md` section 1. Movement speed, 600 to 420 cm/s, follows the ADS progress value; until now it switched instantly.
@@ -1090,6 +1092,33 @@ The first attempts failed because of the test helper, not the game: bots scored 
 **Limits:**
 - In real play the server starts the transition half a round trip after the client. During that window the client moves a little slower than the server allows, which may cause small corrections. This was not measured with latency.
 - A Python call of a Server RPC from the client world runs locally in PIE, so the two sides were driven separately, not through one real RPC.
-- Flinch is not implemented.
+- Flinch is now implemented (section 39).
 - Packaged-build and separate-machine tests were not run for this change.
 
+## 39. Phase 2 — flinch while aiming (1 December 2026)
+
+**Rule implemented:** `DECISIONS_GAMEPLAY_2026-11-25.md` section 1. An enemy hit while you aim pushes your view off target, and the effect builds with each hit.
+
+**Change** (`BP_ShooterCharacter` only):
+- New function `RixeFlinch`, called at the end of `OnRep_Current HP`. On the server it runs through the Blueprint RepNotify call, and on clients through replication, so it works on the machine of the player who was hit.
+- It acts only when the pawn is locally controlled, `bRixeADS` is true, and health went down but is still above 0.
+- New variables: `RixeLastHP`, `RixeFlinchT`, `RixeFlinchStack`.
+  - The stack goes up by 1 for each hit within 1 s of the previous one, to a maximum of 4. After 1 s without a hit it starts again at 1.
+  - Each hit adds pitch input of -0.3 x stack (the view kicks up by 0.75 degrees per stack level with the default input scale). It also adds a random yaw input between -0.15 x stack and +0.15 x stack.
+- Provisional tuning; the decision record gives no number.
+
+**Tests**: PIE listen server plus one client, using the helper `Saved/rixe_flinch_test.py` (not shipped). The test acts on the host's own pawn and deals three 5-HP hits through `ReceiveAnyDamage`, 0.2 s apart. The view change is measured 0.2 s after each hit.
+
+| Mode | Pitch and yaw change per hit (degrees) | Stack | Result |
+|---|---|---|---|
+| Aiming | (0.75, 0.016), (1.5, 0.12), (2.25, 0.034) | 3 | PASS |
+| Hip fire | (0, 0), (0, 0), (0, 0) | unchanged | PASS |
+
+`BP_ShooterCharacter` compiles with warnings treated as errors. There is no `Accessed None` or Blueprint runtime error.
+
+An earlier version of this change was lost when the editor crashed: the Blueprint was compiled while PIE was running. The change was rebuilt with PIE stopped and saved right after compiling.
+
+**Limits:**
+- Hits were dealt through the damage event on the host, not by a remote player's real shots. The client-side path (RepNotify on a remote client) was not run separately.
+- A heal or respawn does not count as a hit. Damage from your own grenade also flinches you, as the rule does not say otherwise.
+- Packaged-build and separate-machine tests were not run for this change.
