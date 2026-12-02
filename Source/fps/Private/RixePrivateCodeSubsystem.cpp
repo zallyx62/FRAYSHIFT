@@ -10,6 +10,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "GeneralProjectSettings.h"
+#include "HAL/PlatformApplicationMisc.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/DateTime.h"
 #include "Misc/Guid.h"
@@ -139,6 +140,13 @@ namespace RixeCode
 		{
 			UE_LOG(LogRixeCode, Log, TEXT("Removed a blocked player from the private lobby: %s"), UTF8_TO_TCHAR(EOS_EResult_ToString(D->ResultCode)));
 		}
+	}
+
+	/** Display form of a normalized code: two groups of four ("ABCD-EFGH"), easier to read aloud and to copy.
+	 *  NormalizeCode accepts the dash, so the grouped form can be typed or pasted back as is. */
+	static FString Grouped(const FString& Code)
+	{
+		return Code.Len() == 8 ? Code.Left(4) + TEXT("-") + Code.Right(4) : Code;
 	}
 
 	/** Shows an asynchronous result in this game instance's chat box (WBP_RixeHUD.RixeLocalNote, shown as "> note"). */
@@ -488,7 +496,7 @@ void URixePrivateCodeSubsystem::HandleUpdated(int32 Result)
 	CurrentCode = PendingCode;
 	CurrentExpiry = PendingExpiry;
 	RegisterMemberNotify();
-	FinishCreate(true, FString::Printf(TEXT("Code de partie : %s (valable %d min, %d joueurs)."), *CurrentCode,
+	FinishCreate(true, FString::Printf(TEXT("Code de partie : %s (valable %d min, %d joueurs). /code copy pour le copier."), *RixeCode::Grouped(CurrentCode),
 		(int32)((CurrentExpiry - FDateTime::UtcNow().ToUnixTimestamp() + 30) / 60), PendingUses));
 }
 
@@ -770,10 +778,30 @@ bool URixePrivateCodeSubsystem::HandleChatCommand(const FString& Msg, FString& O
 	const FString Cmd = Parts[0].ToLower();
 	if (Cmd == TEXT("/code"))
 	{
-		if (Parts.Num() > 1 && Parts[1].ToLower() == TEXT("off"))
+		const FString Sub = Parts.Num() > 1 ? Parts[1].ToLower() : FString();
+		if (Sub == TEXT("off"))
 		{
 			RevokeCode();
 			OutNote = LastMessage;
+		}
+		else if (Sub == TEXT("show") || Sub == TEXT("copy"))
+		{
+			// Local only: the code is never sent to other players; copy puts it on this machine's clipboard.
+			const int64 Left = CurrentExpiry - FDateTime::UtcNow().ToUnixTimestamp();
+			if (CurrentCode.IsEmpty() || Left <= 0)
+			{
+				OutNote = TEXT("Aucun code actif. /code [minutes] pour en creer un.");
+			}
+			else if (Sub == TEXT("copy"))
+			{
+				FPlatformApplicationMisc::ClipboardCopy(*RixeCode::Grouped(CurrentCode));
+				OutNote = FString::Printf(TEXT("Code %s copie dans le presse-papiers."), *RixeCode::Grouped(CurrentCode));
+			}
+			else
+			{
+				OutNote = FString::Printf(TEXT("Code de partie : %s (encore %d min)."), *RixeCode::Grouped(CurrentCode), (int32)((Left + 59) / 60));
+			}
+			UE_LOG(LogRixeCode, Log, TEXT("Code %s: %s"), *Sub, CurrentCode.IsEmpty() ? TEXT("none") : TEXT("active"));
 		}
 		else
 		{
