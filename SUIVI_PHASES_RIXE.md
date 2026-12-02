@@ -1832,3 +1832,18 @@ These targets are engineering starting points, not owner-approved product rules.
 - No reaction to firing, no per-weapon settings, no cross-platform sync (no account system), no gamepad/touch UI.
 
 **Next verifiable action:** in game (PIE or packaged), check the default crosshair, `/xhair forme rond`, `/xhair couleur jaune`, `/xhair preset precis`, `/xhair profil save 1` then reload, ADS fade and a match restart; then add the menu tab with a live preview.
+
+## 61. Phase 2 item 5 — packaged regression of `main` `d8fc02b` (2 December 2026)
+
+**Scope:** "Next verifiable action" of section 59: run the late-join test, and the listen/travel regression, on a packaged build of current `main`. No code change. Phase 2 stays **Non vérifiée**.
+
+**Build:** `RunUAT BuildCookRun` Development Win64 from a clean worktree at `main` `d8fc02b` (includes interactive doors, section 57, and the EOS P2P switch, section 58, off by default) to `D:\RIXE_Builds\dev-d8fc02b\Windows` (local, not distributed): `BUILD SUCCESSFUL` in 17 min 53 s, cook 752 packages, 0 errors, 0 warnings. The worktree has no `Content/FabPrivate`; no committed asset references it. Two first attempts stopped at once with UBT `ConflictingInstance` (another session was compiling) and were retried, not a project error.
+
+**Runs** (one PC, loopback, OnlineSubsystem Null, UE bundled Python 3):
+- `Tools/packaged_listen_restart_test.py --travels 2 --tag p59`: `travels=2 host_listens=3 client_welcomes=3 bad_lines=0`, PASSED.
+- `Tools/packaged_late_join_test.py --tag latejoin3`: `host_alive=True host_listens=3 host_travels=2 host_joins=3 welcomes_A=1 welcomes_B=2`, 0 script errors, 0 network errors, PASSED. Client A joined 41.7 s into a running match and was killed; client B joined 16.0 s into a running match, then followed a match restart (rejoined 1.6 s after the new listen).
+- Logs in `D:\RIXE_Builds\dev-d8fc02b\Windows\fps\Saved\Logs\` (`p59_*`, `latejoin3_*`), not committed.
+
+**Not verified / limits:** same as section 59 (one PC, loopback, no EOS, idle clients, log-based checks). The build predates the crosshair change of section 60 (`main` `1a71d8a`). Doors are in the build but were not used by these idle clients.
+
+**Next verifiable action:** the owner's two-machine test (LAN, then Internet), with both scripts' scenarios played by hand.
