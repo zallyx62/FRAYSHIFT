@@ -358,6 +358,11 @@ FString URixePrivateCodeSubsystem::HostAddress() const
 	if (UNetDriver* Driver = World ? World->GetNetDriver() : nullptr)
 	{
 		FString Bound = Driver->LowLevelGetNetworkNumber();
+		if (Bound.StartsWith(TEXT("EOS:"), ESearchCase::IgnoreCase))
+		{
+			// EOS P2P listen server (rixe.net.EOSP2P=1): "EOS:<product user id>", bracketed so FURL keeps it whole.
+			return FString::Printf(TEXT("[%s]"), *Bound);
+		}
 		FString Left, Right;
 		if (Bound.Split(TEXT(":"), &Left, &Right, ESearchCase::IgnoreCase, ESearchDir::FromEnd) && FCString::Atoi(*Right) > 0)
 		{
@@ -466,7 +471,9 @@ void URixePrivateCodeSubsystem::HandleCreated(int32 Result, const FString& Lobby
 		return;
 	}
 	const FTCHARToUTF8 Version(*BuildVersion());
-	const FTCHARToUTF8 Address(*HostAddress());
+	const FString HostAddr = HostAddress();
+	UE_LOG(LogRixeCode, Log, TEXT("Create code: host transport %s."), HostAddr.StartsWith(TEXT("[EOS:")) ? TEXT("EOS P2P") : TEXT("direct IP"));
+	const FTCHARToUTF8 Address(*HostAddr);
 	const bool bOk = RixeCode::AddAttribute(Mod, RixeCode::KeyExpiry, nullptr, PendingExpiry)
 		&& RixeCode::AddAttribute(Mod, RixeCode::KeyVersion, &Version, 0)
 		&& RixeCode::AddAttribute(Mod, RixeCode::KeyAddress, &Address, 0);
@@ -651,6 +658,19 @@ void URixePrivateCodeSubsystem::HandleJoined(int32 Result, const FString& LobbyI
 	else if (Address.IsEmpty() || Address.Contains(TEXT("?")) || Address.Contains(TEXT("#")))
 	{
 		Problem = TEXT("Salon rejoint mais adresse de l'hote absente.");
+	}
+	else if (Address.StartsWith(TEXT("[EOS:"), ESearchCase::IgnoreCase))
+	{
+		// EOS P2P host: the address must be the lobby owner's own EOS id, and this player needs the P2P transport.
+		const URixeOnlineSubsystem* EOS = GetGameInstance()->GetSubsystem<URixeOnlineSubsystem>();
+		if (!Address.Equals(FString::Printf(TEXT("[EOS:%s]"), *Owner), ESearchCase::IgnoreCase))
+		{
+			Problem = TEXT("Adresse de l'hote invalide.");
+		}
+		else if (!EOS || !EOS->IsP2PActive())
+		{
+			Problem = TEXT("L'hote utilise EOS P2P : mets rixe.net.EOSP2P=1 et relance le jeu pour le rejoindre.");
+		}
 	}
 	if (!Problem.IsEmpty())
 	{

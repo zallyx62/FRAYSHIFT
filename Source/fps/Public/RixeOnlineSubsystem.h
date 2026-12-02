@@ -57,6 +57,14 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "RIXE|EOS")
 	FRixeEOSLoginComplete OnLoginComplete;
 
+	/**
+	 * True when this game instance routes the game net driver through EOS P2P (rixe.net.EOSP2P=1 and login OK):
+	 * the next listen server is reachable as "[EOS:<product user id>]" through EOS NAT traversal, with Epic relays
+	 * as fallback. Direct IP joins keep working as a client; a P2P listen server does not accept direct IP joins.
+	 */
+	UFUNCTION(BlueprintPure, Category = "RIXE|EOS")
+	bool IsP2PActive() const { return bP2PActive; }
+
 	/** EOS Connect ID token (JWT) of the local user, empty when not logged in. Sent to the host to prove the product user id. */
 	FString CopyIdToken() const;
 
@@ -76,10 +84,17 @@ private:
 	void ConnectLogin();
 	void Finish(bool bSuccess, const FString& Message);
 	static FString Redact(const FString& Id);
+	/** Installs the RIXE EOS socket subsystem and switches GameNetDriver to NetDriverEOS (rixe.net.EOSP2P=1 only). */
+	void EnableP2P();
+	/** Restores the previous GameNetDriver definition; the socket subsystem is released one frame later. */
+	void DisableP2P();
 
 	ERixeEOSLoginState State = ERixeEOSLoginState::NotLoggedIn;
 	FString ProductUserId;
 	FString LastError;
 	FString PendingDisplayName;
 	bool bAutoLoginScheduled = false;
+	bool bP2PActive = false;
+	/** EOS socket subsystem bound to this login (opaque FSocketSubsystemEOS*, owned here). */
+	void* P2PSockets = nullptr;
 };

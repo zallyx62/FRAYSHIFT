@@ -17,6 +17,7 @@ public class fps : ModuleRules
 			"OnlineSubsystemEOS",
 			"EOSShared",
 			"EOSSDK",
+			"SocketSubsystemEOS", // EOS P2P transport (rixe.net.EOSP2P)
 			"Sockets",
 			"EngineSettings",
 			"ApplicationCore", // clipboard for /code copy
