@@ -45,6 +45,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "RIXE|Safety")
 	bool IsPlayerStateBlocked(const APlayerState* PS) const;
 
+	/** True when an entry of the local block list holds this EOS product user id (used by private codes). */
+	bool IsProductUserIdBlocked(const FString& ProductUserId) const;
+
 	/** Category: harcelement, triche, spam, inapproprie, sabotage (English names accepted too). */
 	UFUNCTION(BlueprintCallable, Category = "RIXE|Safety")
 	FString ReportPlayer(const FString& Name, const FString& Category, const FString& Context);

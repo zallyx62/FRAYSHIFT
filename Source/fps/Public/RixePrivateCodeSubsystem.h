@@ -65,6 +65,8 @@ public:
 	void HandleCreated(int32 Result, const FString& LobbyId);
 	void HandleUpdated(int32 Result);
 	void HandleJoined(int32 Result, const FString& LobbyId);
+	/** Host: a member's status changed in a lobby; members on the host's block list are removed. */
+	void HandleMemberStatus(const FString& LobbyId, const FString& MemberId, int32 Status);
 
 	static FString MakeCode();
 	static FString NormalizeCode(const FString& In);
@@ -81,6 +83,11 @@ private:
 	void DestroyLobby(const FString& LobbyId);
 	void LeaveJoinedLobby();
 	void Watchdog();
+	/** Player: after the host had time to remove a blocked member, checks the seat is still held, then travels. */
+	void ConfirmJoin();
+	void RegisterMemberNotify();
+	void UnregisterMemberNotify();
+	static bool IsBlockedId(const UGameInstance* GI, const FString& ProductUserId);
 
 	FString CurrentCode;
 	FString CurrentLobbyId;
@@ -97,4 +104,9 @@ private:
 	/** RevokeCode was called while a creation was still in flight: destroy the lobby as soon as it exists. */
 	bool bRevokeRequested = false;
 	FTimerHandle WatchdogHandle;
+	FTimerHandle ConfirmHandle;
+	FString PendingAddress;
+	/** EOS member-status notification (host side) and the weak pointer passed to it. */
+	uint64 MemberNotifyId = 0;
+	void* MemberNotifyCtx = nullptr;
 };

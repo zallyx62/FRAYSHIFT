@@ -1367,7 +1367,33 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 - On one PC both instances share one EOS user, which already owns the lobby, so the real join above does not prove that a second EOS user can join a `JOINVIAPRESENCE` lobby by id. Needs the owner's two-PC test, together with "lobby full" (needs more players than seats).
 - The host address in the lobby is the host's local address and port: it works on the same LAN or with a forwarded port. Internet play without port forwarding needs EOS P2P/relay, a later step.
 - Expiry is enforced by the host watchdog and checked by the joining client; it is not enforced by EOS itself.
-- Block lists are not yet checked when a player joins by code (spec 79.2); the menu join shows the result in the chat box only when an in-game HUD exists.
+- Block lists are not yet checked when a player joins by code (spec 79.2; done in section 47); the menu join shows the result in the chat box only when an in-game HUD exists.
 - The code is not shown in a dedicated UI yet (only the chat box and log).
 
 **Packaged regression of `2199370` (main `02f1cef`, includes the section 45 review fixes):** `RunUAT BuildCookRun` Development Win64 to `D:\RIXE_Builds\dev-2199370\Windows`: `BUILD SUCCESSFUL` (compile 10 actions, cook `0 error(s), 1 warning(s)`). The first compile attempt stalled while the editor was open (memory 17.5/21.2 GB committed); it completed once the editor was closed. `Tools/packaged_listen_restart_test.py --travels 2 --tag p46`: `travels=2 host_listens=3 client_welcomes=3 bad_lines=0`, PASSED (logs `fps/Saved/Logs/p46_host.log` and `p46_client.log` in the build folder, not committed). No fatal error, ensure or Blueprint runtime error in either log. This test does not exercise `/code` or `/join` (no EOS step in the packaged script), so the private code itself is verified only in PIE.
+
+## 47. Phase 3 — block lists respected when joining by code (spec 79.2) (2 December 2026)
+
+**Scope:** spec 79.2, "respect the block lists" for the shareable private-match code (section 46 limitation).
+
+**Change (`URixePrivateCodeSubsystem`, `URixeSafetySubsystem`):**
+- Player side: after joining the code's lobby, the client reads the lobby owner's EOS product user id (`EOS_LobbyDetails_GetLobbyOwner`). If that id is on the player's local block list, the join is refused ("Tu as bloque l'hote de cette partie") and the lobby is left before any travel.
+- Host side: while a code is live, the host watches lobby members (`EOS_Lobby_AddNotifyLobbyMemberStatusReceived`). A member whose EOS id is on the host's block list is removed from the lobby (`EOS_Lobby_KickMember`). The block list itself is never published or sent.
+- The client now waits 2 s after joining, checks that it is still a lobby member, then travels; a removed player gets "Acces refuse par l'hote" (the reason is not revealed).
+- `URixeSafetySubsystem::IsProductUserIdBlocked` (matching by EOS id only; name-only entries do not apply to codes).
+- **Fix of a section 46 defect found by this test:** the 5 s watchdog could revoke a new code between lobby creation and attribute publication (expiry still 0 then), so `/code` sometimes ended in "Code revoque". The watchdog now skips while a creation is in progress.
+
+**Build:** `Build.bat fpsEditor` Succeeded; the watchdog fix with Live Coding (`Live coding succeeded`).
+
+**Tests (PIE listen server + 1 client, one PC, EOS anonymous login, helper `Saved/rixe_code_test.py`, not shipped):**
+- First run: `/code 30` ended in "Code revoque" right after creation (`Private code revoked (expired)`), which exposed the watchdog defect above. After the fix: code published. PASS
+- Host EOS id written to the local block list (`Saved/RixeSafety/Blocked.txt`), PIE restarted, client `/join CODE`: "Tu as bloque l'hote de cette partie", lobby left (`EOS_Success`), no travel. PASS
+- Block list cleared, PIE restarted, client `/join CODE`: still a member after 2 s, travelled to the host, `Welcomed by server` / `Join succeeded`. PASS
+- 0 Blueprint runtime errors.
+
+**Not verified / limitations:**
+- Host-side removal of a blocked member is not tested: on one PC both instances share one EOS user, which already owns the lobby. Needs the owner's two-PC test.
+- A player removed from the lobby has already been able to read the lobby attributes (including the host address) for a moment, and a modified client could ignore the removal and travel directly. A real guarantee needs the game server to refuse blocked players (or EOS P2P/relay instead of a published address); not done.
+- Players blocked by name only (no EOS id known) are not matched for codes.
+- Cross-play preferences (also in spec 79.2) are not implemented: there is only one platform (Windows) today.
+- No packaged build of this change yet.
