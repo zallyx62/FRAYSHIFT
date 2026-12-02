@@ -1506,3 +1506,7 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 - 0 `Accessed None`, Blueprint runtime or Python errors in the editor log during the runs.
 - Environment note: this worktree's editor module (`UnrealEditor-fps.dll`) was older than the section 47 C++ change, so `WBP_RixeMenu` failed to compile on load ("Could not find a function named JoinWithCode"). Rebuilding `fpsEditor` with `Build.bat` fixed it; no asset or source change was needed.
 - Limits: the helper drives the server actions directly, not real mouse input; the client-side local swap prediction was not driven (the client applied the swap from the replicated index); one PC only.
+
+**Project hygiene (2 Dec 2026, branch `fix/uproject-eosshared`):**
+- `fps.uproject` now lists `EOSShared` (enabled). The `fps` module already depended on it (`Source/fps/fps.Build.cs`), and UBT warned: "fps.uproject does not list plugin 'EOSShared' as a dependency". The plugin was already loaded through `OnlineSubsystemEOS`, so there is no runtime change. After the change, `Build.bat fps Win64 Development` no longer prints that warning.
+- `Tools/bootstrap_template_content.py --apply` now warns about every copied Epic file that is neither tracked nor Git-ignored, so it is not committed by mistake. Checked with an untracked probe file in `Content/`: only that file was reported.

@@ -45,6 +45,22 @@ UE_ROOT_HINTS = [
 ]
 
 
+def committable(rels: list[str]) -> list[str]:
+    """Return the Content-relative paths that Git would offer to commit (untracked, not ignored)."""
+    if not rels:
+        return []
+    import subprocess
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "ls-files", "--others", "--exclude-standard", "-z", "--", "Content"],
+            capture_output=True, check=True,
+        ).stdout.decode("utf-8", "replace")
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    untracked = {p[len("Content/"):] for p in out.split("\0") if p.startswith("Content/")}
+    return sorted(r.replace("\\", "/") for r in rels if r.replace("\\", "/") in untracked)
+
+
 def git_blob_sha1(path: Path) -> str:
     data = path.read_bytes()
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
@@ -150,6 +166,14 @@ def main() -> int:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
         print(f"  copied {len(missing)} missing files (nothing overwritten)")
+        exposed = committable([rel for _, rel in missing])
+        if exposed:
+            print(f"  WARNING: {len(exposed)} copied Epic files are neither tracked nor Git-ignored;"
+                  " do not commit them (Epic content is not covered by the RIXE licences):", file=sys.stderr)
+            for rel in exposed[:20]:
+                print(f"    Content/{rel}", file=sys.stderr)
+            if len(exposed) > 20:
+                print(f"    ... and {len(exposed) - 20} more", file=sys.stderr)
     else:
         print("  dry run: nothing copied (use --apply)")
     print("Fab: download free Fab Standard / CC BY items manually into FabPrivate/ (see FAB_UNREAL_LICENSE_DECISION_2026-11-28.md).")
