@@ -19,6 +19,37 @@ TOOLS = ROOT / "Tools"
 sys.path.insert(0, str(TOOLS))
 
 
+# EOS secret scan. Matches KEY = value, KEY=value, KEY: value and "KEY": "value" (INI, JSON, C++, Python, ...).
+_EOS_SECRET_RE = re.compile(
+    r"""["']?(?:ClientSecret|ClientEncryptionKey|EncryptionKey)["']?\s*[=:]\s*["']?([A-Za-z0-9+/=_-]{16,})""",
+    re.I,
+)
+_PLACEHOLDER_RE = re.compile(r"your|replace|example|placeholder|changeme|dummy|sample|xxxx|todo|secret_here|_here$", re.I)
+_BINARY_EXTS = (
+    ".uasset", ".umap", ".png", ".jpg", ".jpeg", ".tga", ".bmp", ".gif", ".ico", ".psd", ".exr", ".hdr",
+    ".wav", ".mp3", ".ogg", ".mp4", ".fbx", ".blend", ".pak", ".ucas", ".utoc", ".zip", ".7z", ".dll", ".exe",
+    ".lib", ".so", ".dylib", ".pdf", ".ttf", ".otf", ".bin", ".ushaderbytecode", ".upk", ".jar",
+)
+
+
+def is_binary_name(name: str) -> bool:
+    return name.lower().endswith(_BINARY_EXTS)
+
+
+def find_eos_secret(text: str):
+    """Return the first realistic EOS secret value found in text, else None.
+
+    Realistic means 16+ secret-alphabet characters that are not a placeholder, are not a single repeated
+    character, and contain a digit (so identifiers and prose that merely name the key are ignored).
+    """
+    for match in _EOS_SECRET_RE.finditer(text):
+        value = match.group(1)
+        if _PLACEHOLDER_RE.search(value) or len(set(value)) <= 2 or not any(c.isdigit() for c in value):
+            continue
+        return value
+    return None
+
+
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise SystemExit(f"FAILED: {message}")
@@ -482,15 +513,17 @@ def main() -> None:
     tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True, check=True).stdout.split("\n")
     require("secrets.eos.json" not in tracked, "secrets.eos.json must never be committed")
     require(not any(re.match(r"Config/User[^/]*\.ini$", n) for n in tracked), "Config/User*.ini is a local layer and must never be committed")
-    secret_value = re.compile(r"""(ClientSecret|ClientEncryptionKey|EncryptionKey)\s*=\s*"?([A-Za-z0-9+/=_-]{16,})""")
     for name in tracked:
-        if not name or not name.endswith((".ini", ".json", ".md", ".txt", ".py", ".cfg", ".yml", ".yaml")):
+        if not name or is_binary_name(name):
             continue
         path = ROOT / name
         if not path.is_file():
             continue
-        text = path.read_text(encoding="utf-8", errors="replace")
-        require(secret_value.search(text) is None, f"{name}: looks like an EOS client secret or encryption key; keep it in secrets.eos.json")
+        raw = path.read_bytes()
+        if b"\0" in raw:
+            continue
+        text = raw.decode("utf-8", errors="replace")
+        require(find_eos_secret(text) is None, f"{name}: looks like an EOS client secret or encryption key; keep it in secrets.eos.json")
         require(not name.endswith(".ini") or "+Artifacts=" not in text,
                 f"{name}: EOS artifacts (credentials) must not be committed")
 
