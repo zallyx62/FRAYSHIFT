@@ -3155,10 +3155,10 @@
     },
     {
       "path": "Content/Variant_Shooter/Blueprints/Pickups/BP_ShooterWeaponBase.uasset",
-      "git_blob_sha": "731df89abab0a610a485919daf3ecca322b9b2e0",
-      "bytes": 1283432,
+      "git_blob_sha": "56a5d017c81c1dd72aa7066c6aeafbd60fbc5a03",
+      "bytes": 1327052,
       "source_classification": "EPIC_EXAMPLE_DERIVATIVE_MODIFIED",
-      "source_evidence": "Same path as Variant_Shooter/Blueprints/Pickups/BP_ShooterWeaponBase.uasset in the UE 5.8 First Person Blueprint template (Templates/TP_FirstPersonBP) with Arena Shooter variant packs (TemplateResources High/Characters, High/LevelPrototyping, High/Input, Standard/Weapons, Standard/Variant_Shooter), reassembled from the local install D:/UE_5.8 on 2026-12-01; bytes differ (modified or resaved in this project). Tools/audit_template_provenance.py, 2026-12-01. Updated 2026-12-01: sprint-rule variables/functions (audit L13, SUIVI section 31) added by a Claude Code session; no new imports outside /Engine/, Epic template paths and /Game/Rixe/. Updated for audit L3/L5/L7/L9/L10 (SUIVI 40).",
+      "source_evidence": "Same path as Variant_Shooter/Blueprints/Pickups/BP_ShooterWeaponBase.uasset in the UE 5.8 First Person Blueprint template (Templates/TP_FirstPersonBP) with Arena Shooter variant packs (TemplateResources High/Characters, High/LevelPrototyping, High/Input, Standard/Weapons, Standard/Variant_Shooter), reassembled from the local install D:/UE_5.8 on 2026-12-01; bytes differ (modified or resaved in this project). Tools/audit_template_provenance.py, 2026-12-01. Updated 2026-12-01: sprint-rule variables/functions (audit L13, SUIVI section 31) added by a Claude Code session; no new imports outside /Engine/, Epic template paths and /Game/Rixe/. Updated for audit L3/L5/L7/L9/L10 (SUIVI 40). Updated for the owner HUD ammo prediction (SUIVI 48).",
       "rights_holder": "Epic Games, Inc. (base Example); project modifications",
       "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
       "redistribution": "EPIC_EULA_TERMS_ONLY",
