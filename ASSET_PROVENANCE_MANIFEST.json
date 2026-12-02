@@ -2906,10 +2906,10 @@
     },
     {
       "path": "Content/Variant_Shooter/Blueprints/AI/BP_ShooterAIController.uasset",
-      "git_blob_sha": "22928f85de8fcaa8a7ee9531dea9257c12c2fa87",
-      "bytes": 78591,
+      "git_blob_sha": "f402b3d521d8e4b9e0ed643e2eb14b297935242f",
+      "bytes": 79025,
       "source_classification": "EPIC_EXAMPLE_DERIVATIVE_MODIFIED",
-      "source_evidence": "Same path as Variant_Shooter/Blueprints/AI/BP_ShooterAIController.uasset in the UE 5.8 First Person Blueprint template (Templates/TP_FirstPersonBP) with Arena Shooter variant packs (TemplateResources High/Characters, High/LevelPrototyping, High/Input, Standard/Weapons, Standard/Variant_Shooter), reassembled from the local install D:/UE_5.8 on 2026-12-01; bytes differ (modified or resaved in this project). Tools/audit_template_provenance.py, 2026-12-01.",
+      "source_evidence": "Same path as Variant_Shooter/Blueprints/AI/BP_ShooterAIController.uasset in the UE 5.8 First Person Blueprint template (Templates/TP_FirstPersonBP) with Arena Shooter variant packs (TemplateResources High/Characters, High/LevelPrototyping, High/Input, Standard/Weapons, Standard/Variant_Shooter), reassembled from the local install D:/UE_5.8 on 2026-12-01; bytes differ (modified or resaved in this project). Tools/audit_template_provenance.py, 2026-12-01. Updated 2026-12-02: OnDeath uses SetLifeSpan to destroy dead bots' controllers (SUIVI 54); import scan still clean.",
       "rights_holder": "Epic Games, Inc. (base Example); project modifications",
       "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
       "redistribution": "EPIC_EULA_TERMS_ONLY",
