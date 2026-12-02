@@ -1275,3 +1275,97 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 - Sprint was not driven by real key input under latency in PIE. Sprint uses the same saved-move path, but the server-side sprint permission still arrives by RPC. A few corrections are possible at the very start of a sprint under latency.
 - The server's ADS spread timing (section 36) still uses the RPC time, separate from the movement blend.
 - Packaged two-machine test still needed.
+
+## 45. Phase 3 item 6 — block, report and privacy rules (2 December 2026)
+
+**Scope:** spec section 12, phase 3 item 6 (minimal community safety before public tests), and section 17.2 (block, mute and report, local measures first, no automatic sanction).
+
+**Change:**
+- **`ARixePlayerState`** (C++, now the `PlayerStateClass` of `BP_ShooterGameMode`) replicates each player's EOS product user id (`RixeProductUserId`).
+  - The owning client sends its id through `ServerSetProductUserId`.
+  - The server accepts only 32 hexadecimal characters; it rejects any payload over 64 characters.
+  - The id is never shown in the UI.
+- **`URixeSafetySubsystem`** (C++ GameInstance subsystem), driven from the chat box:
+  - `/block name`, `/unblock name`, `/blocks`.
+    - Blocking hides the player's chat lines (it adds the name to `BP_RixeGameInstance.RixeMutedNames`) and mutes their voice locally (`GameplayMutePlayer`).
+    - The list is saved on this PC only (`Saved/RixeSafety/Blocked.txt`, name and EOS id when known) and reapplied every 2 s and at the next launch. Nothing is sent.
+  - `/report name category [context]`.
+    - Categories: harcelement, triche, spam, inapproprie, sabotage (English names accepted). Context is limited to 200 printable characters.
+    - Refused when the category is unknown, the player is not in the match, the target is the reporter (same player or same EOS id), the target was already reported in the last 10 minutes, or 5 reports were already sent in the last hour.
+    - The report is sent with `EOS_Reports_SendPlayerBehaviorReport` (EOS Player Reports, free, visible in the Developer Portal) only when both players have an EOS identity. In LAN/direct mode the player is told the report was not sent. The game applies no sanction.
+  - Every 2 s the subsystem also publishes the local EOS id on the player's own `ARixePlayerState`.
+- **`WBP_RixeHUD.RixeChatCommand2`** now runs the safety commands first, then the existing `/mute` commands; plain text is still sent as chat.
+- **`PRIVACY_RULES.md`:** draft privacy rules describing what data the game handles, where, and for how long, with the owner decisions still needed before an official release.
+
+**Build:** `Build.bat fpsEditor`: Succeeded. The self-report fix was applied with Live Coding (`Live coding succeeded`).
+
+**Tests:** PIE listen server + 1 client, EOS enabled locally (anonymous login), helper `Saved/rixe_safety_test.py` (not shipped), commands run through the client HUD:
+- Both player states are `RixePlayerState`, and both carry a replicated 32-character EOS id.
+- `/blocks`: "Aucun joueur bloque". PASS
+- `/block` adds the name to the chat mute list and writes the file with the EOS id. PASS
+- `/unblock` removes both. PASS
+- Refusals all PASS: unknown category, unknown player, the reporter's own name, a target with the same EOS id. Plain text is not handled as a command.
+- First run, before the self-check by EOS id: a report reached EOS and returned `EOS_InvalidRequest`, because on one PC both instances share one EOS user. This shows the call path works. The second run refuses it as a self-report.
+- 0 Blueprint runtime errors.
+
+**Not verified:**
+- A successful EOS report between two different EOS users: it needs two PCs or two OS users. Planned for the owner's two-PC test.
+- Voice mute, because no voice chat was active in PIE.
+- The result of a report is only written to the log; the player sees "envoye" when the request is sent, not when EOS accepts it.
+- Blocking works by display name plus EOS id, but chat hiding still matches by name (players blocked by EOS id are now added by their current name, see the review fixes below).
+
+**Packaged regression of `f12b106`:** `RunUAT BuildCookRun` Development Win64 to `D:\RIXE_Builds\dev-f12b106\Windows` (`BUILD SUCCESSFUL`, cook 0 errors). `Tools/packaged_listen_restart_test.py --travels 2 --tag p3b`: listen host + client, 2 host restarts with client reconnect: PASS (client welcomed again after each travel; logs `fps/Saved/Logs/p3b_host.log` and `p3b_client.log` in the build folder, not committed). A first run (`p3`) stopped because the host window was closed from outside (`ViewportClosed`), not because of a game defect.
+
+**Review fixes (after an independent code review of `f12b106`):**
+- EOS identity is now proven, not just claimed: the client sends its EOS Connect ID token (`EOS_Connect_CopyIdToken`) with `ServerSetProductUserId`; the server checks it with `EOS_Connect_VerifyIdToken` and stores the id only if the token's product user id matches and no other player already holds it. Token limited to 8192 characters, at most 5 verification requests per player state, one at a time; the client resends at most 3 times per id.
+- Every EOS Connect callback now ignores non-final results (`EOS_EResult_IsOperationComplete`).
+- Ambiguous names (several players match) are refused for `/block` and `/report`; the local player is never a match.
+- Blocking by EOS id now also hides chat: the current names of players blocked by id are added to the chat mute list and removed on `/unblock`.
+- Voice muting uses `ClientMutePlayer` / `ClientUnmutePlayer` with the player's unique net id and is undone on unblock.
+- S7 prediction: `FSavedMove_Rixe::CombineWith` keeps the start ADS alpha of the older move, and `ClientUpdatePositionAfterServerUpdate` restores the sprint/ADS wish flags after replay.
+- `fps.Build.cs`: `CoreOnline` dependency (needed for `FUniqueNetIdWrapper`).
+
+**Build:** `Build.bat fpsEditor`: the first link failed (LNK2019 `FUniqueNetIdWrapper::ToString`); fixed with `CoreOnline`, then Succeeded.
+
+**Tests of the fixes (PIE listen server + 1 client, one PC):**
+- EOS on: 8/10 checks. `identity_unique` PASS: the host's token was verified by EOS, and the client's claim of the same id (same EOS user on one PC) was rejected (`rejected an EOS product user id claim`). The 2 failures (`block`, first report) are the expected self-identity refusals caused by the shared EOS user on one PC.
+- EOS off (`rixe.eos.AutoLogin 0`): 10/10 (block, unblock, LAN report refusal, refusals).
+- S7 with 120 ms lag and 1 % loss, 16 sprint/ADS toggles while moving 856 cm: speeds 399-570, 0 `ClientAdjustPosition` / `Error` correction lines. Positive control (`Saved/rixe_force_correction.py`, forced server-side teleport): 10 correction lines logged, so the check does detect corrections.
+
+**Still not verified:** EOS identity verification and reports between two different EOS users (two PCs); voice mute with live voice; a packaged build of these fixes.
+
+## 46. Phase 3 — shareable private-match code (spec section 79) (2 December 2026)
+
+**Scope:** spec section 79 (shareable match code, approved 28 November 2026): short temporary code, no personal data in the code, revocation, attempt limit, "join with a code" field in the main menu, compatible with the LAN/direct path.
+
+**Change:**
+- **`URixePrivateCodeSubsystem`** (C++ GameInstance subsystem, `Source/fps`).
+  - Host: `/code [minutes]` (default 60, 1-240) creates an 8-character code from a 32-symbol alphabet without I, O, 0, 1 (40 random bits from the OS GUID generator). `/code off` revokes it.
+  - The code is never published. The host creates an EOS lobby whose id is `rixe1-` + SHA-1 of a salted code (`EOS_Lobby_CreateLobby` with `bEnableJoinById`, permission `JOINVIAPRESENCE`, presence and invitations off, so it is not listed in searches). The lobby holds the expiry time, build version and host address as lobby attributes; the lobby size limits the number of uses (8 guests by default).
+  - Player: `/join CODE` (spaces and dashes allowed), or the main-menu join field: `WBP_RixeMenu` BtnJoin now sends text that `LooksLikeCode` (8 code symbols, no dot or colon) to `JoinWithCode`; anything else keeps the existing direct-address path.
+  - Join: `EOS_Lobby_JoinLobbyById` on the hashed id, then the client checks expiry, version and address before `ClientTravel`. Clear refusals: invalid code, unknown or revoked code, full, expired, version mismatch, own code, EOS not available (LAN mode), operation already in progress.
+  - At most 5 join attempts per minute per player. The host revokes the code at expiry, when it stops hosting (5 s watchdog) and on shutdown; a lobby created after a revoke or after the subsystem is gone is destroyed in the callback.
+  - Results are shown in the chat box (`WBP_RixeHUD.RixeLocalNote`) and logged (`LogRixeCode`). The chat commands reach the subsystem through `URixeSafetySubsystem::HandleChatCommand`, which the HUD already calls.
+- `fps.Build.cs`: `Sockets` and `EngineSettings` dependencies.
+
+**Build:** `Build.bat fpsEditor`: first attempt failed (`LowLevelGetNetworkNumber` is not const), fixed, then Succeeded. The chat routing and the chat-box display were added with Live Coding (`Live coding succeeded`, twice). `WBP_RixeMenu` compiles with warnings as errors.
+
+**Tests (PIE listen server + 1 client on one PC, EOS anonymous login on, helper `Saved/rixe_code_test.py`, not shipped), commands run through the HUD chat:**
+- `/code 30` on the host: code published in EOS (`Create code: published`), e.g. `Code de partie : HXLD5T99 (valable 30 min, 8 joueurs)`. PASS
+- `/code` on the client: refused (host only). PASS
+- `LooksLikeCode`: true for the code, false for `127.0.0.1:7777`. PASS
+- Host joining its own code: refused. PASS
+- Invalid symbols (`ABC0OI1Z`) and too short (`ABCD`): refused. PASS
+- Unknown code (`ZZZZ-ZZZZ`): EOS join fails, "Code inconnu ou revoque" shown in the client chat box. PASS
+- 6th attempt within a minute: "Trop d'essais de code". PASS
+- Real code, typed with a space (`HXLD 5T99`): lobby joined, attributes read, client travelled to `192.168.1.166:17777` and was welcomed by the host (`Join succeeded`). PASS (see limitation below).
+- `/code off`: lobby destroyed (`EOS_Success`); joining the revoked code: "Code inconnu ou revoque". PASS
+- `/code 1`: after about 60 s the host watchdog revoked the code (`Private code revoked (expired)`) and destroyed the lobby (`EOS_Success`). PASS
+- 0 Blueprint runtime errors.
+
+**Not verified / limitations:**
+- On one PC both instances share one EOS user, which already owns the lobby, so the real join above does not prove that a second EOS user can join a `JOINVIAPRESENCE` lobby by id. Needs the owner's two-PC test, together with "lobby full" (needs more players than seats).
+- The host address in the lobby is the host's local address and port: it works on the same LAN or with a forwarded port. Internet play without port forwarding needs EOS P2P/relay, a later step.
+- Expiry is enforced by the host watchdog and checked by the joining client; it is not enforced by EOS itself.
+- Block lists are not yet checked when a player joins by code (spec 79.2); the menu join shows the result in the chat box only when an in-game HUD exists.
+- The code is not shown in a dedicated UI yet (only the chat box and log); no packaged build of this change yet.

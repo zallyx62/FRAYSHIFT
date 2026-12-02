@@ -25,6 +25,10 @@ namespace RixeEOS
 
 	static void EOS_CALL OnCreateDeviceId(const EOS_Connect_CreateDeviceIdCallbackInfo* Data)
 	{
+		if (!EOS_EResult_IsOperationComplete(Data->ResultCode))
+		{
+			return;	// EOS will call again with the final result and the same ClientData
+		}
 		FWeakSub* Weak = static_cast<FWeakSub*>(Data->ClientData);
 		if (URixeOnlineSubsystem* Sub = Weak->Get())
 		{
@@ -35,6 +39,10 @@ namespace RixeEOS
 
 	static void EOS_CALL OnConnectLogin(const EOS_Connect_LoginCallbackInfo* Data)
 	{
+		if (!EOS_EResult_IsOperationComplete(Data->ResultCode))
+		{
+			return;	// EOS will call again with the final result and the same ClientData
+		}
 		FWeakSub* Weak = static_cast<FWeakSub*>(Data->ClientData);
 		if (URixeOnlineSubsystem* Sub = Weak->Get())
 		{
@@ -45,12 +53,44 @@ namespace RixeEOS
 
 	static void EOS_CALL OnCreateUser(const EOS_Connect_CreateUserCallbackInfo* Data)
 	{
+		if (!EOS_EResult_IsOperationComplete(Data->ResultCode))
+		{
+			return;	// EOS will call again with the final result and the same ClientData
+		}
 		FWeakSub* Weak = static_cast<FWeakSub*>(Data->ClientData);
 		if (URixeOnlineSubsystem* Sub = Weak->Get())
 		{
 			Sub->HandleCreateUser(static_cast<int32>(Data->ResultCode), Data->LocalUserId);
 		}
 		delete Weak;
+	}
+
+	struct FVerifyContext
+	{
+		FString ExpectedId;
+		TFunction<void(bool)> Done;
+	};
+
+	static void EOS_CALL OnVerifyIdToken(const EOS_Connect_VerifyIdTokenCallbackInfo* Data)
+	{
+		if (!EOS_EResult_IsOperationComplete(Data->ResultCode))
+		{
+			return;
+		}
+		FVerifyContext* Ctx = static_cast<FVerifyContext*>(Data->ClientData);
+		bool bOk = false;
+		if (Data->ResultCode == EOS_EResult::EOS_Success && EOS_ProductUserId_IsValid(Data->ProductUserId))
+		{
+			char Buffer[EOS_PRODUCTUSERID_MAX_LENGTH + 1] = {};
+			int32_t Length = sizeof(Buffer);
+			bOk = EOS_ProductUserId_ToString(Data->ProductUserId, Buffer, &Length) == EOS_EResult::EOS_Success
+				&& Ctx->ExpectedId.Equals(UTF8_TO_TCHAR(Buffer), ESearchCase::IgnoreCase);
+		}
+		if (Ctx->Done)
+		{
+			Ctx->Done(bOk);
+		}
+		delete Ctx;
 	}
 
 	static FString ResultString(int32 Code)
@@ -233,4 +273,49 @@ void URixeOnlineSubsystem::Finish(bool bSuccess, const FString& Message)
 FString URixeOnlineSubsystem::Redact(const FString& Id)
 {
 	return Id.Len() > 6 ? Id.Left(3) + TEXT("...") + Id.Right(3) : TEXT("...");
+}
+
+FString URixeOnlineSubsystem::CopyIdToken() const
+{
+	EOS_HConnect Connect = static_cast<EOS_HConnect>(GetConnectHandle());
+	if (!Connect || !IsLoggedIn())
+	{
+		return FString();
+	}
+	const FTCHARToUTF8 IdUtf8(*ProductUserId);
+	EOS_Connect_CopyIdTokenOptions Options = {};
+	Options.ApiVersion = EOS_CONNECT_COPYIDTOKEN_API_LATEST;
+	Options.LocalUserId = EOS_ProductUserId_FromString(IdUtf8.Get());
+	EOS_Connect_IdToken* Token = nullptr;
+	FString Jwt;
+	if (EOS_Connect_CopyIdToken(Connect, &Options, &Token) == EOS_EResult::EOS_Success && Token)
+	{
+		Jwt = UTF8_TO_TCHAR(Token->JsonWebToken);
+		EOS_Connect_IdToken_Release(Token);
+	}
+	return Jwt;
+}
+
+bool URixeOnlineSubsystem::VerifyIdToken(const FString& ExpectedId, const FString& Jwt, TFunction<void(bool)> Done) const
+{
+	EOS_HConnect Connect = static_cast<EOS_HConnect>(GetConnectHandle());
+	if (!Connect || ExpectedId.IsEmpty() || Jwt.IsEmpty())
+	{
+		return false;
+	}
+	const FTCHARToUTF8 IdUtf8(*ExpectedId);
+	const FTCHARToUTF8 JwtUtf8(*Jwt);
+	EOS_Connect_IdToken Token = {};
+	Token.ApiVersion = EOS_CONNECT_IDTOKEN_API_LATEST;
+	Token.ProductUserId = EOS_ProductUserId_FromString(IdUtf8.Get());
+	Token.JsonWebToken = JwtUtf8.Get();
+	if (!EOS_ProductUserId_IsValid(Token.ProductUserId))
+	{
+		return false;
+	}
+	EOS_Connect_VerifyIdTokenOptions Options = {};
+	Options.ApiVersion = EOS_CONNECT_VERIFYIDTOKEN_API_LATEST;
+	Options.IdToken = &Token;
+	EOS_Connect_VerifyIdToken(Connect, &Options, new RixeEOS::FVerifyContext{ExpectedId, MoveTemp(Done)}, &RixeEOS::OnVerifyIdToken);
+	return true;
 }
