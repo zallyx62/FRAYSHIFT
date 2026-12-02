@@ -128,6 +128,14 @@ The prototype counts the eliminations of each team (`TeamScores`): the Red score
 
 Red | Blue score at the top, victory banner, chat at the bottom left, key help, microphone indicator. Outlined text to stay readable on a light background.
 
+## Customisable crosshair (C++, spec section 21)
+
+`URixeCrosshairSubsystem` (LocalPlayer subsystem, `Source/fps/.../RixeCrosshair.*`) adds a full-screen, hit-test-invisible `URixeCrosshairWidget` (Z order -10, under the HUD, menus and scope) whenever the local player controller changes, so it also returns after a `servertravel`. It paints a **cross** or **round** shape with size, thickness, gap, arm length, circle diameter, colour, opacity, centre dot, black outline and contrast halo. **Dynamic** mode opens it with the local pawn's own speed and while falling; it fades out while aiming down sights (reads `BP_ShooterCharacter.RixeAdsAlpha`). Purely visual: it reads nothing about other players.
+
+Settings are saved in the `RixeCrosshair` save slot (active style, 3 profile slots, on/off), clamped on load. Until the menu tab exists, they are changed through the chat box, handled locally and never sent (routed from `URixeSafetySubsystem::HandleChatCommand`): `/xhair` (or `/reticule`) shows the current values and the usage; `/xhair forme rond|croix`, `taille`, `epaisseur`, `ecart`, `longueur`, `diametre`, `couleur cyan|jaune|magenta|blanc|vert|rouge|orange|RRGGBB`, `opacite`, `point|contour|halo|dynamique on|off`, `preset classique|point|rond|precis`, `reset`, `profil save|load 1-3`, `on|off`. Blueprint API: `GetStyle`, `SetStyle`, `ApplyPreset`, `SaveProfile`, `LoadProfile`, `SetCrosshairEnabled`; `URixeCrosshairWidget::PaintCrosshair` is shared for a future live preview.
+
+Not done yet: crosshair tab with live preview in `WBP_RixeMenu` (editor work), reaction to firing, per-weapon settings, cross-platform sync (no account system yet).
+
 ## Text chat
 
 **Enter** opens the input area, **Enter** sends, **Esc** cancels. The server appends "Nickname: message" to the GameState's `ChatLog` (last 8 lines), replicated to everyone. Server-side protection: message cut to 100 characters, at most one message every 0.5 seconds per player. Since `c7de2a4` (phase 3 item 6, SUIVI section 32) `RixeChatLine` also replaces newlines and carriage returns, trims, drops empty messages, allows at most 5 messages per player per 10 s, refuses the same message (case-insensitive) within 10 s, and takes the sender name from the server `PlayerState` with `:` and control characters replaced (24 characters). Player lines are stored as `¦Name : text`; system lines have no marker.

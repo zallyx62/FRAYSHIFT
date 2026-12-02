@@ -21,6 +21,7 @@ public class fps : ModuleRules
 			"Sockets",
 			"EngineSettings",
 			"ApplicationCore", // clipboard for /code copy
+			"UMG", "Slate", "SlateCore", // customisable crosshair overlay
 		});
 	}
 }
