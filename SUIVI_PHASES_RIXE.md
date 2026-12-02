@@ -1798,3 +1798,22 @@ These targets are engineering starting points, not owner-approved product rules.
 - Owner test procedure: both PCs with EOS config and `rixe.net.EOSP2P=1`; host starts a match **after** the `EOS P2P transport on` log line, `/code 30`, check `Create code: host transport EOS P2P`; friend `/join CODE`; check `Welcomed by server`, play, match restart (server travel), host leaving, reconnect. Then the same with the switch at 0 on both to confirm the direct path.
 - Not verified: packaged build, multi-client PIE (only the first game instance gets P2P; the others stay direct and log why), the EOS client policy allowing P2P (portal), latency through relays, the anti-cheat / block-list effect (EOS P2P authenticates the peer's product user id, which could later let the server refuse blocked players, section 47; not done).
 - With the switch at 1 the host refuses direct IP joins; voice still runs on the Null session (section 34 limitation unchanged).
+
+## 59. Phase 2 item 5 — packaged late-join and reconnect test (2 December 2026)
+
+**Scope:** spec 012 Phase 2 item 5 (test with several clients, measure disconnects and reconnects) and the open project action 4 above (late join and reconnection). Late join had only been tested in PIE (sections 28, 43) and doors in PIE (section 57). Tooling only: no `Source/`, `Content/` or `Config/` change. Phase 2 stays **Non vérifiée**.
+
+**Change:** new `Tools/packaged_late_join_test.py`. On a packaged Development build it starts a command-line listen host, lets bots play `--warmup` s, starts client A (late join), kills A without a clean disconnect after `--play` s, starts a fresh client B after `--gap` s and lets B play `--play-after` s, across at least one match restart. It checks that the host is still running and listening, that both joins are accepted and welcomed, that no machine logs a Blueprint runtime error or Accessed None, and that only a time-out of A's dropped connection is allowed as a network error on the host. It reports, for each accepted join, the seconds since the current match started, so a join just after a restart is not mistaken for a late join.
+
+**Runs** (packaged build `D:\RIXE_Builds\dev-0e8dc77\Windows`, built from `main` `0e8dc77` in section 54; one PC, loopback, OnlineSubsystem Null, UE bundled Python 3):
+- Run 1 (`--warmup 60`, tag `latejoin`): PASS. `host_alive=True host_listens=4 host_joins=4 welcomes_A=1 welcomes_B=3`, 0 script errors, 0 network errors. Joins at 9.1 s, 63.1 s, 4.1 s and 1.9 s into their match: the bots-only first match ended about 70 s after start, so A arrived 9 s into the second match; B arrived 63 s into a match (real late join), then followed two match restarts. The host closed A's connection 28 s after A joined, i.e. when A was killed: on Windows loopback the dead port is reported unreachable, so no time-out was needed.
+- Run 2 (final script, `--warmup 30`, tag `latejoin2`): PASS. `host_alive=True host_listens=3 host_travels=2 host_joins=4 welcomes_A=2 welcomes_B=2`, 0 script errors, 0 network errors. A joined 39.3 s into a running match and B 25.5 s into one; each then followed a match restart (rejoined 1.5 s and 1.2 s after the new listen).
+- Logs stay in `D:\RIXE_Builds\dev-0e8dc77\Windows\fps\Saved\Logs\latejoin*_*.log` (not committed).
+
+**Not verified / limits:**
+- One PC, loopback only: no separate machines, Internet, latency, packet loss or NAT; no EOS (direct IP join only).
+- The build is `0e8dc77`, older than current `main` (`fe720cb`): doors (section 57) and the EOS P2P switch (section 58, off by default) are not in it. A fresh packaged build of `main` was not made in this session (the editor and two other sessions were using the PC).
+- The check is log-based: it does not verify what a late joiner sees (scores, other players' weapons, door and range-target state; the section 41 limit on range targets still stands) nor input or gameplay of the clients, which stay idle.
+- A real time-out of a dropped client (cable pulled on another machine) was not produced; on loopback the host closes the connection at once.
+
+**Next verifiable action:** run the script on a packaged build of current `main`, then the owner's two-machine test.
