@@ -2,6 +2,7 @@
 #include "RixeSafetySubsystem.h"
 #include "RixeOnlineSubsystem.h"
 #include "RixePlayerState.h"
+#include "RixePrivateCodeSubsystem.h"
 
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -467,6 +468,17 @@ bool URixeSafetySubsystem::HandleChatCommand(const FString& Msg, FString& OutNot
 	if (!Line.StartsWith(TEXT("/")))
 	{
 		return false;
+	}
+	// Private match codes (/code, /join) live in their own subsystem; the HUD only calls this one.
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (URixePrivateCodeSubsystem* Codes = GI->GetSubsystem<URixePrivateCodeSubsystem>())
+		{
+			if (Codes->HandleChatCommand(Line, OutNote))
+			{
+				return true;
+			}
+		}
 	}
 	TArray<FString> Parts;
 	Line.ParseIntoArrayWS(Parts);

@@ -17,6 +17,8 @@ public class fps : ModuleRules
 			"OnlineSubsystemEOS",
 			"EOSShared",
 			"EOSSDK",
+			"Sockets",
+			"EngineSettings",
 		});
 	}
 }

@@ -1333,3 +1333,39 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 - S7 with 120 ms lag and 1 % loss, 16 sprint/ADS toggles while moving 856 cm: speeds 399-570, 0 `ClientAdjustPosition` / `Error` correction lines. Positive control (`Saved/rixe_force_correction.py`, forced server-side teleport): 10 correction lines logged, so the check does detect corrections.
 
 **Still not verified:** EOS identity verification and reports between two different EOS users (two PCs); voice mute with live voice; a packaged build of these fixes.
+
+## 46. Phase 3 — shareable private-match code (spec section 79) (2 December 2026)
+
+**Scope:** spec section 79 (shareable match code, approved 28 November 2026): short temporary code, no personal data in the code, revocation, attempt limit, "join with a code" field in the main menu, compatible with the LAN/direct path.
+
+**Change:**
+- **`URixePrivateCodeSubsystem`** (C++ GameInstance subsystem, `Source/fps`).
+  - Host: `/code [minutes]` (default 60, 1-240) creates an 8-character code from a 32-symbol alphabet without I, O, 0, 1 (40 random bits from the OS GUID generator). `/code off` revokes it.
+  - The code is never published. The host creates an EOS lobby whose id is `rixe1-` + SHA-1 of a salted code (`EOS_Lobby_CreateLobby` with `bEnableJoinById`, permission `JOINVIAPRESENCE`, presence and invitations off, so it is not listed in searches). The lobby holds the expiry time, build version and host address as lobby attributes; the lobby size limits the number of uses (8 guests by default).
+  - Player: `/join CODE` (spaces and dashes allowed), or the main-menu join field: `WBP_RixeMenu` BtnJoin now sends text that `LooksLikeCode` (8 code symbols, no dot or colon) to `JoinWithCode`; anything else keeps the existing direct-address path.
+  - Join: `EOS_Lobby_JoinLobbyById` on the hashed id, then the client checks expiry, version and address before `ClientTravel`. Clear refusals: invalid code, unknown or revoked code, full, expired, version mismatch, own code, EOS not available (LAN mode), operation already in progress.
+  - At most 5 join attempts per minute per player. The host revokes the code at expiry, when it stops hosting (5 s watchdog) and on shutdown; a lobby created after a revoke or after the subsystem is gone is destroyed in the callback.
+  - Results are shown in the chat box (`WBP_RixeHUD.RixeLocalNote`) and logged (`LogRixeCode`). The chat commands reach the subsystem through `URixeSafetySubsystem::HandleChatCommand`, which the HUD already calls.
+- `fps.Build.cs`: `Sockets` and `EngineSettings` dependencies.
+
+**Build:** `Build.bat fpsEditor`: first attempt failed (`LowLevelGetNetworkNumber` is not const), fixed, then Succeeded. The chat routing and the chat-box display were added with Live Coding (`Live coding succeeded`, twice). `WBP_RixeMenu` compiles with warnings as errors.
+
+**Tests (PIE listen server + 1 client on one PC, EOS anonymous login on, helper `Saved/rixe_code_test.py`, not shipped), commands run through the HUD chat:**
+- `/code 30` on the host: code published in EOS (`Create code: published`), e.g. `Code de partie : HXLD5T99 (valable 30 min, 8 joueurs)`. PASS
+- `/code` on the client: refused (host only). PASS
+- `LooksLikeCode`: true for the code, false for `127.0.0.1:7777`. PASS
+- Host joining its own code: refused. PASS
+- Invalid symbols (`ABC0OI1Z`) and too short (`ABCD`): refused. PASS
+- Unknown code (`ZZZZ-ZZZZ`): EOS join fails, "Code inconnu ou revoque" shown in the client chat box. PASS
+- 6th attempt within a minute: "Trop d'essais de code". PASS
+- Real code, typed with a space (`HXLD 5T99`): lobby joined, attributes read, client travelled to `192.168.1.166:17777` and was welcomed by the host (`Join succeeded`). PASS (see limitation below).
+- `/code off`: lobby destroyed (`EOS_Success`); joining the revoked code: "Code inconnu ou revoque". PASS
+- `/code 1`: after about 60 s the host watchdog revoked the code (`Private code revoked (expired)`) and destroyed the lobby (`EOS_Success`). PASS
+- 0 Blueprint runtime errors.
+
+**Not verified / limitations:**
+- On one PC both instances share one EOS user, which already owns the lobby, so the real join above does not prove that a second EOS user can join a `JOINVIAPRESENCE` lobby by id. Needs the owner's two-PC test, together with "lobby full" (needs more players than seats).
+- The host address in the lobby is the host's local address and port: it works on the same LAN or with a forwarded port. Internet play without port forwarding needs EOS P2P/relay, a later step.
+- Expiry is enforced by the host watchdog and checked by the joining client; it is not enforced by EOS itself.
+- Block lists are not yet checked when a player joins by code (spec 79.2); the menu join shows the result in the chat box only when an in-game HUD exists.
+- The code is not shown in a dedicated UI yet (only the chat box and log); no packaged build of this change yet.

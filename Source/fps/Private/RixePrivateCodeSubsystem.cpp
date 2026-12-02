@@ -1,0 +1,662 @@
+// RIXE phase 3 (private path): shareable private-match code through EOS Lobbies.
+#include "RixePrivateCodeSubsystem.h"
+#include "RixeOnlineSubsystem.h"
+
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "Engine/NetDriver.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
+#include "GeneralProjectSettings.h"
+#include "HAL/PlatformTime.h"
+#include "Misc/DateTime.h"
+#include "Misc/Guid.h"
+#include "Misc/SecureHash.h"
+#include "OnlineSubsystem.h"
+#include "OnlineSubsystemUtils.h"
+#include "IOnlineSubsystemEOS.h"
+#include "IEOSSDKManager.h"
+#include "SocketSubsystem.h"
+#include "IPAddress.h"
+#include "TimerManager.h"
+#include "UObject/UObjectHash.h"
+#include "UObject/UnrealType.h"
+
+#include "eos_sdk.h"
+#include "eos_lobby.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogRixeCode, Log, All);
+
+namespace RixeCode
+{
+	static const TCHAR* Alphabet = TEXT("ABCDEFGHJKLMNPQRSTUVWXYZ23456789");	// 32 symbols, no I/O/0/1
+	constexpr int32 CodeLength = 8;
+	constexpr double AttemptWindow = 60.0;
+	constexpr int32 MaxAttempts = 5;
+	static const char* BucketId = "rixe-private:1";
+	static const TCHAR* LobbyIdPrefix = TEXT("rixe1-");
+	static const TCHAR* LobbyIdSalt = TEXT("RIXE private code v1:");
+	static const char* KeyExpiry = "RIXEEXP";
+	static const char* KeyVersion = "RIXEVER";
+	static const char* KeyAddress = "RIXEADDR";
+
+	using FWeak = TWeakObjectPtr<URixePrivateCodeSubsystem>;
+
+	/** Create context: keeps what is needed to destroy the lobby even if the subsystem is gone. */
+	struct FCreateCtx
+	{
+		FWeak Weak;
+		EOS_HLobby Lobby = nullptr;
+		EOS_ProductUserId User = nullptr;
+	};
+
+	static FString LobbyIdString(EOS_LobbyId Id)
+	{
+		return Id ? FString(UTF8_TO_TCHAR(Id)) : FString();
+	}
+
+	static void EOS_CALL OnDestroyed(const EOS_Lobby_DestroyLobbyCallbackInfo* D)
+	{
+		if (EOS_EResult_IsOperationComplete(D->ResultCode))
+		{
+			UE_LOG(LogRixeCode, Log, TEXT("Private lobby destroyed: %s"), UTF8_TO_TCHAR(EOS_EResult_ToString(D->ResultCode)));
+		}
+	}
+
+	static void EOS_CALL OnLeft(const EOS_Lobby_LeaveLobbyCallbackInfo* D)
+	{
+		if (EOS_EResult_IsOperationComplete(D->ResultCode))
+		{
+			UE_LOG(LogRixeCode, Log, TEXT("Left private lobby: %s"), UTF8_TO_TCHAR(EOS_EResult_ToString(D->ResultCode)));
+		}
+	}
+
+	static void DestroyRaw(EOS_HLobby Lobby, EOS_ProductUserId User, EOS_LobbyId LobbyId)
+	{
+		if (!Lobby || !User || !LobbyId)
+		{
+			return;
+		}
+		EOS_Lobby_DestroyLobbyOptions Opt = {};
+		Opt.ApiVersion = EOS_LOBBY_DESTROYLOBBY_API_LATEST;
+		Opt.LocalUserId = User;
+		Opt.LobbyId = LobbyId;
+		EOS_Lobby_DestroyLobby(Lobby, &Opt, nullptr, &OnDestroyed);
+	}
+
+	static void EOS_CALL OnCreated(const EOS_Lobby_CreateLobbyCallbackInfo* D)
+	{
+		if (!EOS_EResult_IsOperationComplete(D->ResultCode)) { return; }
+		FCreateCtx* Ctx = static_cast<FCreateCtx*>(D->ClientData);
+		if (URixePrivateCodeSubsystem* S = Ctx->Weak.Get())
+		{
+			S->HandleCreated((int32)D->ResultCode, LobbyIdString(D->LobbyId));
+		}
+		else if (D->ResultCode == EOS_EResult::EOS_Success)
+		{
+			DestroyRaw(Ctx->Lobby, Ctx->User, D->LobbyId);	// nobody left to own it
+		}
+		delete Ctx;
+	}
+
+	static void EOS_CALL OnUpdated(const EOS_Lobby_UpdateLobbyCallbackInfo* D)
+	{
+		if (!EOS_EResult_IsOperationComplete(D->ResultCode)) { return; }
+		FWeak* W = static_cast<FWeak*>(D->ClientData);
+		if (URixePrivateCodeSubsystem* S = W->Get()) { S->HandleUpdated((int32)D->ResultCode); }
+		delete W;
+	}
+
+	static void EOS_CALL OnJoined(const EOS_Lobby_JoinLobbyByIdCallbackInfo* D)
+	{
+		if (!EOS_EResult_IsOperationComplete(D->ResultCode)) { return; }
+		FWeak* W = static_cast<FWeak*>(D->ClientData);
+		if (URixePrivateCodeSubsystem* S = W->Get()) { S->HandleJoined((int32)D->ResultCode, LobbyIdString(D->LobbyId)); }
+		delete W;
+	}
+
+	/** Shows an asynchronous result in this game instance's chat box (WBP_RixeHUD.RixeLocalNote, shown as "> note"). */
+	static void ShowNote(const UGameInstance* GI, const FString& Note)
+	{
+		UClass* HudClass = LoadClass<UObject>(nullptr, TEXT("/Game/Rixe/UI/WBP_RixeHUD.WBP_RixeHUD_C"));
+		const FStrProperty* Prop = HudClass ? FindFProperty<FStrProperty>(HudClass, TEXT("RixeLocalNote")) : nullptr;
+		const UWorld* World = GI ? GI->GetWorld() : nullptr;
+		if (!Prop || !World)
+		{
+			return;
+		}
+		TArray<UObject*> Huds;
+		GetObjectsOfClass(HudClass, Huds, true, RF_ClassDefaultObject);
+		for (UObject* Hud : Huds)
+		{
+			if (IsValid(Hud) && Hud->GetWorld() == World)
+			{
+				Prop->SetPropertyValue_InContainer(Hud, Note);
+			}
+		}
+	}
+
+	static FString ResultText(int32 Code)
+	{
+		return UTF8_TO_TCHAR(EOS_EResult_ToString(static_cast<EOS_EResult>(Code)));
+	}
+
+	static bool AddAttribute(EOS_HLobbyModification Mod, const char* Key, const FTCHARToUTF8* Str, int64 Int)
+	{
+		EOS_Lobby_AttributeData Data = {};
+		Data.ApiVersion = EOS_LOBBY_ATTRIBUTEDATA_API_LATEST;
+		Data.Key = Key;
+		if (Str)
+		{
+			Data.Value.AsUtf8 = Str->Get();
+			Data.ValueType = EOS_EAttributeType::EOS_AT_STRING;
+		}
+		else
+		{
+			Data.Value.AsInt64 = Int;
+			Data.ValueType = EOS_EAttributeType::EOS_AT_INT64;
+		}
+		EOS_LobbyModification_AddAttributeOptions Opt = {};
+		Opt.ApiVersion = EOS_LOBBYMODIFICATION_ADDATTRIBUTE_API_LATEST;
+		Opt.Attribute = &Data;
+		// PUBLIC lobby attributes are readable by members. The lobby is not advertised or searchable by code,
+		// so in practice only players who know the code (and joined) can read them.
+		Opt.Visibility = EOS_ELobbyAttributeVisibility::EOS_LAT_PUBLIC;
+		return EOS_LobbyModification_AddAttribute(Mod, &Opt) == EOS_EResult::EOS_Success;
+	}
+
+	static bool ReadAttribute(EOS_HLobbyDetails Details, const char* Key, FString& OutStr, int64& OutInt)
+	{
+		EOS_LobbyDetails_CopyAttributeByKeyOptions Opt = {};
+		Opt.ApiVersion = EOS_LOBBYDETAILS_COPYATTRIBUTEBYKEY_API_LATEST;
+		Opt.AttrKey = Key;
+		EOS_Lobby_Attribute* Attr = nullptr;
+		if (EOS_LobbyDetails_CopyAttributeByKey(Details, &Opt, &Attr) != EOS_EResult::EOS_Success || !Attr)
+		{
+			return false;
+		}
+		bool bOk = false;
+		if (Attr->Data && Attr->Data->ValueType == EOS_EAttributeType::EOS_AT_STRING && Attr->Data->Value.AsUtf8)
+		{
+			OutStr = UTF8_TO_TCHAR(Attr->Data->Value.AsUtf8);
+			bOk = true;
+		}
+		else if (Attr->Data && Attr->Data->ValueType == EOS_EAttributeType::EOS_AT_INT64)
+		{
+			OutInt = Attr->Data->Value.AsInt64;
+			bOk = true;
+		}
+		EOS_Lobby_Attribute_Release(Attr);
+		return bOk;
+	}
+}
+
+void URixePrivateCodeSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		GI->GetTimerManager().SetTimer(WatchdogHandle, FTimerDelegate::CreateUObject(this, &URixePrivateCodeSubsystem::Watchdog), 5.0f, true);
+	}
+}
+
+void URixePrivateCodeSubsystem::Deinitialize()
+{
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		GI->GetTimerManager().ClearTimer(WatchdogHandle);
+	}
+	if (bCreateBusy)
+	{
+		bRevokeRequested = true;	// OnCreated destroys the lobby once it exists (weak pointer is null by then)
+	}
+	RevokeCode();
+	LeaveJoinedLobby();
+	Super::Deinitialize();
+}
+
+void URixePrivateCodeSubsystem::Watchdog()
+{
+	if (CurrentLobbyId.IsEmpty())
+	{
+		return;
+	}
+	const UWorld* World = GetGameInstance() ? GetGameInstance()->GetWorld() : nullptr;
+	const bool bStillHosting = World && World->GetNetMode() == NM_ListenServer;
+	if (!bStillHosting || FDateTime::UtcNow().ToUnixTimestamp() >= CurrentExpiry)
+	{
+		UE_LOG(LogRixeCode, Log, TEXT("Private code revoked (%s)."), bStillHosting ? TEXT("expired") : TEXT("no longer hosting"));
+		RevokeCode();
+	}
+}
+
+FString URixePrivateCodeSubsystem::MakeCode()
+{
+	// Two version-4 GUIDs (OS cryptographic generator): take only fully random bits (Data1 and the top of Data2).
+	FString Code;
+	const FGuid G1 = FGuid::NewGuid();
+	const FGuid G2 = FGuid::NewGuid();
+	uint64 Bits = (uint64(G1.A) << 16) ^ uint64(G1.B >> 16) ^ (uint64(G2.A) << 8);
+	for (int32 i = 0; i < RixeCode::CodeLength; ++i)
+	{
+		Code.AppendChar(RixeCode::Alphabet[Bits & 31u]);
+		Bits >>= 5;
+	}
+	return Code;
+}
+
+FString URixePrivateCodeSubsystem::NormalizeCode(const FString& In)
+{
+	// Upper-case and drop spaces/dashes. Any other symbol (including O, I, 0, 1, never used in codes)
+	// makes the code invalid instead of being silently dropped or guessed.
+	FString Out;
+	for (const TCHAR C : In.ToUpper())
+	{
+		if (C == TEXT(' ') || C == TEXT('-'))
+		{
+			continue;
+		}
+		if (!FCString::Strchr(RixeCode::Alphabet, C))
+		{
+			return FString();
+		}
+		Out.AppendChar(C);
+	}
+	return Out;
+}
+
+FString URixePrivateCodeSubsystem::LobbyIdForCode(const FString& Code)
+{
+	const FTCHARToUTF8 Utf8(*(FString(RixeCode::LobbyIdSalt) + Code));
+	uint8 Digest[FSHA1::DigestSize];
+	FSHA1::HashBuffer(Utf8.Get(), Utf8.Length(), Digest);
+	return FString(RixeCode::LobbyIdPrefix) + BytesToHex(Digest, FSHA1::DigestSize).ToLower();
+}
+
+bool URixePrivateCodeSubsystem::LooksLikeCode(const FString& Text)
+{
+	const FString T = Text.TrimStartAndEnd();
+	return T.Len() == RixeCode::CodeLength && !T.Contains(TEXT(".")) && !T.Contains(TEXT(":")) && NormalizeCode(T).Len() == RixeCode::CodeLength;
+}
+
+FString URixePrivateCodeSubsystem::BuildVersion()
+{
+	const UGeneralProjectSettings* S = GetDefault<UGeneralProjectSettings>();
+	return S && !S->ProjectVersion.IsEmpty() ? S->ProjectVersion : TEXT("dev");
+}
+
+void* URixePrivateCodeSubsystem::GetLobbyHandle() const
+{
+	UGameInstance* GI = GetGameInstance();
+	IOnlineSubsystem* OSS = GI ? Online::GetSubsystem(GI->GetWorld(), FName(TEXT("EOS"))) : nullptr;
+	if (!OSS)
+	{
+		return nullptr;
+	}
+	IEOSPlatformHandlePtr Platform = static_cast<IOnlineSubsystemEOS*>(OSS)->GetEOSPlatformHandle();
+	if (!Platform.IsValid())
+	{
+		return nullptr;
+	}
+	const EOS_HPlatform PlatformHandle = *Platform;
+	return PlatformHandle ? EOS_Platform_GetLobbyInterface(PlatformHandle) : nullptr;
+}
+
+void* URixePrivateCodeSubsystem::GetLocalUser() const
+{
+	UGameInstance* GI = GetGameInstance();
+	URixeOnlineSubsystem* EOS = GI ? GI->GetSubsystem<URixeOnlineSubsystem>() : nullptr;
+	if (!EOS || !EOS->IsLoggedIn())
+	{
+		return nullptr;
+	}
+	const FTCHARToUTF8 Id(*EOS->GetProductUserId());
+	return EOS_ProductUserId_FromString(Id.Get());
+}
+
+FString URixePrivateCodeSubsystem::HostAddress() const
+{
+	// Port actually bound by the listen server's net driver (falls back to the world URL port, then 7777).
+	const UWorld* World = GetGameInstance() ? GetGameInstance()->GetWorld() : nullptr;
+	int32 Port = World ? World->URL.Port : 0;
+	if (UNetDriver* Driver = World ? World->GetNetDriver() : nullptr)
+	{
+		FString Bound = Driver->LowLevelGetNetworkNumber();
+		FString Left, Right;
+		if (Bound.Split(TEXT(":"), &Left, &Right, ESearchCase::IgnoreCase, ESearchDir::FromEnd) && FCString::Atoi(*Right) > 0)
+		{
+			Port = FCString::Atoi(*Right);
+		}
+	}
+	bool bCanBind = false;
+	TSharedRef<FInternetAddr> Addr = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM)->GetLocalHostAddr(*GLog, bCanBind);
+	return FString::Printf(TEXT("%s:%d"), *Addr->ToString(false), Port > 0 ? Port : 7777);
+}
+
+void URixePrivateCodeSubsystem::FinishCreate(bool bSuccess, const FString& Message)
+{
+	bCreateBusy = false;
+	LastMessage = Message;
+	UE_LOG(LogRixeCode, Log, TEXT("Create code: %s"), bSuccess ? TEXT("published") : *Message);
+	RixeCode::ShowNote(GetGameInstance(), Message);
+	OnCodeCreated.Broadcast(bSuccess, bSuccess ? CurrentCode : Message);
+}
+
+void URixePrivateCodeSubsystem::FinishJoin(bool bSuccess, const FString& Message)
+{
+	bJoinBusy = false;
+	LastMessage = Message;
+	UE_LOG(LogRixeCode, Log, TEXT("Join with code: %s"), *Message);
+	RixeCode::ShowNote(GetGameInstance(), Message);
+	OnJoinResult.Broadcast(bSuccess, Message);
+}
+
+void URixePrivateCodeSubsystem::CreateCode(int32 ValidMinutes, int32 MaxUses)
+{
+	// Rejections that do not start an operation never touch the busy flags.
+	const UWorld* World = GetGameInstance() ? GetGameInstance()->GetWorld() : nullptr;
+	if (!World || World->GetNetMode() != NM_ListenServer)
+	{
+		LastMessage = TEXT("Code : heberge d'abord une partie (mode hote).");
+		OnCodeCreated.Broadcast(false, LastMessage);
+		return;
+	}
+	EOS_HLobby Lobby = static_cast<EOS_HLobby>(GetLobbyHandle());
+	EOS_ProductUserId User = static_cast<EOS_ProductUserId>(GetLocalUser());
+	if (!Lobby || !User)
+	{
+		LastMessage = TEXT("Code : connexion EOS necessaire (mode LAN sans code).");
+		OnCodeCreated.Broadcast(false, LastMessage);
+		return;
+	}
+	if (bCreateBusy || bJoinBusy)
+	{
+		LastMessage = TEXT("Code : operation deja en cours.");
+		OnCodeCreated.Broadcast(false, LastMessage);
+		return;
+	}
+	if (!CurrentLobbyId.IsEmpty())
+	{
+		RevokeCode();
+	}
+	bCreateBusy = true;
+	bRevokeRequested = false;
+	PendingCode = MakeCode();
+	PendingUses = FMath::Clamp(MaxUses, 1, 15);
+	PendingExpiry = FDateTime::UtcNow().ToUnixTimestamp() + 60 * FMath::Clamp(ValidMinutes, 1, 240);
+	const FTCHARToUTF8 LobbyIdUtf8(*LobbyIdForCode(PendingCode));
+
+	EOS_Lobby_CreateLobbyOptions Opt = {};
+	Opt.ApiVersion = EOS_LOBBY_CREATELOBBY_API_LATEST;
+	Opt.LocalUserId = User;
+	Opt.MaxLobbyMembers = (uint32_t)PendingUses + 1;	// host + guests
+	Opt.PermissionLevel = EOS_ELobbyPermissionLevel::EOS_LPL_JOINVIAPRESENCE;	// never listed in searches
+	Opt.bPresenceEnabled = EOS_FALSE;
+	Opt.bAllowInvites = EOS_FALSE;
+	Opt.BucketId = RixeCode::BucketId;
+	Opt.bDisableHostMigration = EOS_TRUE;
+	Opt.bEnableRTCRoom = EOS_FALSE;
+	Opt.LobbyId = LobbyIdUtf8.Get();
+	Opt.bEnableJoinById = EOS_TRUE;
+	EOS_Lobby_CreateLobby(Lobby, &Opt, new RixeCode::FCreateCtx{RixeCode::FWeak(this), Lobby, User}, &RixeCode::OnCreated);
+}
+
+void URixePrivateCodeSubsystem::HandleCreated(int32 Result, const FString& LobbyId)
+{
+	if (static_cast<EOS_EResult>(Result) != EOS_EResult::EOS_Success)
+	{
+		FinishCreate(false, FString::Printf(TEXT("Code : creation du salon EOS impossible (%s)."), *RixeCode::ResultText(Result)));
+		return;
+	}
+	if (bRevokeRequested)
+	{
+		DestroyLobby(LobbyId);
+		FinishCreate(false, TEXT("Code revoque."));
+		return;
+	}
+	CurrentLobbyId = LobbyId;
+	EOS_HLobby Lobby = static_cast<EOS_HLobby>(GetLobbyHandle());
+	EOS_ProductUserId User = static_cast<EOS_ProductUserId>(GetLocalUser());
+	const FTCHARToUTF8 LobbyUtf8(*LobbyId);
+	EOS_Lobby_UpdateLobbyModificationOptions ModOpt = {};
+	ModOpt.ApiVersion = EOS_LOBBY_UPDATELOBBYMODIFICATION_API_LATEST;
+	ModOpt.LocalUserId = User;
+	ModOpt.LobbyId = LobbyUtf8.Get();
+	EOS_HLobbyModification Mod = nullptr;
+	if (!Lobby || !User || EOS_Lobby_UpdateLobbyModification(Lobby, &ModOpt, &Mod) != EOS_EResult::EOS_Success)
+	{
+		DestroyLobby(LobbyId);
+		FinishCreate(false, TEXT("Code : salon cree mais non modifiable."));
+		return;
+	}
+	const FTCHARToUTF8 Version(*BuildVersion());
+	const FTCHARToUTF8 Address(*HostAddress());
+	const bool bOk = RixeCode::AddAttribute(Mod, RixeCode::KeyExpiry, nullptr, PendingExpiry)
+		&& RixeCode::AddAttribute(Mod, RixeCode::KeyVersion, &Version, 0)
+		&& RixeCode::AddAttribute(Mod, RixeCode::KeyAddress, &Address, 0);
+	if (!bOk)
+	{
+		EOS_LobbyModification_Release(Mod);
+		DestroyLobby(LobbyId);
+		FinishCreate(false, TEXT("Code : attributs du salon refuses."));
+		return;
+	}
+	EOS_Lobby_UpdateLobbyOptions UpOpt = {};
+	UpOpt.ApiVersion = EOS_LOBBY_UPDATELOBBY_API_LATEST;
+	UpOpt.LobbyModificationHandle = Mod;
+	EOS_Lobby_UpdateLobby(Lobby, &UpOpt, new RixeCode::FWeak(this), &RixeCode::OnUpdated);
+	EOS_LobbyModification_Release(Mod);
+}
+
+void URixePrivateCodeSubsystem::HandleUpdated(int32 Result)
+{
+	if (static_cast<EOS_EResult>(Result) != EOS_EResult::EOS_Success || bRevokeRequested)
+	{
+		DestroyLobby(CurrentLobbyId);
+		FinishCreate(false, bRevokeRequested ? FString(TEXT("Code revoque."))
+			: FString::Printf(TEXT("Code : publication impossible (%s)."), *RixeCode::ResultText(Result)));
+		return;
+	}
+	CurrentCode = PendingCode;
+	CurrentExpiry = PendingExpiry;
+	FinishCreate(true, FString::Printf(TEXT("Code de partie : %s (valable %d min, %d joueurs)."), *CurrentCode,
+		(int32)((CurrentExpiry - FDateTime::UtcNow().ToUnixTimestamp() + 30) / 60), PendingUses));
+}
+
+void URixePrivateCodeSubsystem::DestroyLobby(const FString& LobbyId)
+{
+	if (LobbyId.IsEmpty())
+	{
+		return;
+	}
+	const FTCHARToUTF8 LobbyUtf8(*LobbyId);
+	RixeCode::DestroyRaw(static_cast<EOS_HLobby>(GetLobbyHandle()), static_cast<EOS_ProductUserId>(GetLocalUser()), LobbyUtf8.Get());
+	if (LobbyId == CurrentLobbyId)
+	{
+		CurrentLobbyId.Reset();
+		CurrentCode.Reset();
+		CurrentExpiry = 0;
+	}
+}
+
+void URixePrivateCodeSubsystem::RevokeCode()
+{
+	if (bCreateBusy)
+	{
+		bRevokeRequested = true;
+	}
+	DestroyLobby(CurrentLobbyId);
+	LastMessage = TEXT("Code revoque.");
+}
+
+void URixePrivateCodeSubsystem::LeaveJoinedLobby()
+{
+	if (JoinedLobbyId.IsEmpty())
+	{
+		return;
+	}
+	EOS_HLobby Lobby = static_cast<EOS_HLobby>(GetLobbyHandle());
+	EOS_ProductUserId User = static_cast<EOS_ProductUserId>(GetLocalUser());
+	if (Lobby && User)
+	{
+		const FTCHARToUTF8 LobbyUtf8(*JoinedLobbyId);
+		EOS_Lobby_LeaveLobbyOptions Opt = {};
+		Opt.ApiVersion = EOS_LOBBY_LEAVELOBBY_API_LATEST;
+		Opt.LocalUserId = User;
+		Opt.LobbyId = LobbyUtf8.Get();
+		EOS_Lobby_LeaveLobby(Lobby, &Opt, nullptr, &RixeCode::OnLeft);
+	}
+	JoinedLobbyId.Reset();
+}
+
+void URixePrivateCodeSubsystem::JoinWithCode(const FString& InCode, const FString& PlayerName)
+{
+	// Rejections that do not start an operation never touch the busy flags.
+	if (bJoinBusy || bCreateBusy)
+	{
+		LastMessage = TEXT("Operation deja en cours.");
+		OnJoinResult.Broadcast(false, LastMessage);
+		return;
+	}
+	const double Now = FPlatformTime::Seconds();
+	JoinAttempts.RemoveAll([Now](double T) { return Now - T > RixeCode::AttemptWindow; });
+	if (JoinAttempts.Num() >= RixeCode::MaxAttempts)
+	{
+		LastMessage = TEXT("Trop d'essais de code : attends une minute.");
+		OnJoinResult.Broadcast(false, LastMessage);
+		return;
+	}
+	JoinAttempts.Add(Now);
+	const FString Code = NormalizeCode(InCode);
+	if (Code.Len() != RixeCode::CodeLength)
+	{
+		LastMessage = TEXT("Code invalide : 8 caracteres attendus.");
+		OnJoinResult.Broadcast(false, LastMessage);
+		return;
+	}
+	if (!CurrentCode.IsEmpty() && Code == CurrentCode)
+	{
+		LastMessage = TEXT("C'est ton propre code : donne-le a tes amis.");
+		OnJoinResult.Broadcast(false, LastMessage);
+		return;
+	}
+	EOS_HLobby Lobby = static_cast<EOS_HLobby>(GetLobbyHandle());
+	EOS_ProductUserId User = static_cast<EOS_ProductUserId>(GetLocalUser());
+	if (!Lobby || !User)
+	{
+		LastMessage = TEXT("Rejoindre avec un code : connexion EOS necessaire.");
+		OnJoinResult.Broadcast(false, LastMessage);
+		return;
+	}
+	LeaveJoinedLobby();
+	bJoinBusy = true;
+	PendingName = PlayerName.Replace(TEXT(" "), TEXT("_")).Replace(TEXT("?"), TEXT("_")).Replace(TEXT("#"), TEXT("_")).Left(24);
+	const FTCHARToUTF8 LobbyIdUtf8(*LobbyIdForCode(Code));
+	EOS_Lobby_JoinLobbyByIdOptions JOpt = {};
+	JOpt.ApiVersion = EOS_LOBBY_JOINLOBBYBYID_API_LATEST;
+	JOpt.LobbyId = LobbyIdUtf8.Get();
+	JOpt.LocalUserId = User;
+	JOpt.bPresenceEnabled = EOS_FALSE;
+	EOS_Lobby_JoinLobbyById(Lobby, &JOpt, new RixeCode::FWeak(this), &RixeCode::OnJoined);
+}
+
+void URixePrivateCodeSubsystem::HandleJoined(int32 Result, const FString& LobbyId)
+{
+	const EOS_EResult R = static_cast<EOS_EResult>(Result);
+	if (R == EOS_EResult::EOS_Lobby_TooManyPlayers)
+	{
+		FinishJoin(false, TEXT("Partie complete pour ce code."));
+		return;
+	}
+	if (R == EOS_EResult::EOS_NotFound || R == EOS_EResult::EOS_InvalidParameters)
+	{
+		FinishJoin(false, TEXT("Code inconnu ou revoque."));
+		return;
+	}
+	if (R != EOS_EResult::EOS_Success)
+	{
+		FinishJoin(false, FString::Printf(TEXT("Impossible de rejoindre (%s)."), *RixeCode::ResultText(Result)));
+		return;
+	}
+	JoinedLobbyId = LobbyId;	// kept while in the match so the seat counts as one use; left on the next join or exit
+	EOS_HLobby Lobby = static_cast<EOS_HLobby>(GetLobbyHandle());
+	const FTCHARToUTF8 LobbyUtf8(*LobbyId);
+	EOS_Lobby_CopyLobbyDetailsHandleOptions COpt = {};
+	COpt.ApiVersion = EOS_LOBBY_COPYLOBBYDETAILSHANDLE_API_LATEST;
+	COpt.LobbyId = LobbyUtf8.Get();
+	COpt.LocalUserId = static_cast<EOS_ProductUserId>(GetLocalUser());
+	EOS_HLobbyDetails Details = nullptr;
+	FString Address, Version, Ignored;
+	int64 Expiry = 0, IgnoredInt = 0;
+	if (Lobby && COpt.LocalUserId && EOS_Lobby_CopyLobbyDetailsHandle(Lobby, &COpt, &Details) == EOS_EResult::EOS_Success && Details)
+	{
+		RixeCode::ReadAttribute(Details, RixeCode::KeyAddress, Address, IgnoredInt);
+		RixeCode::ReadAttribute(Details, RixeCode::KeyVersion, Version, IgnoredInt);
+		RixeCode::ReadAttribute(Details, RixeCode::KeyExpiry, Ignored, Expiry);
+		EOS_LobbyDetails_Release(Details);
+	}
+	FString Problem;
+	if (Expiry <= 0 || FDateTime::UtcNow().ToUnixTimestamp() > Expiry)
+	{
+		Problem = TEXT("Code expire.");
+	}
+	else if (Version != BuildVersion())
+	{
+		Problem = FString::Printf(TEXT("Version incompatible (hote %s, toi %s)."), *Version, *BuildVersion());
+	}
+	else if (Address.IsEmpty() || Address.Contains(TEXT("?")) || Address.Contains(TEXT("#")))
+	{
+		Problem = TEXT("Salon rejoint mais adresse de l'hote absente.");
+	}
+	if (!Problem.IsEmpty())
+	{
+		LeaveJoinedLobby();
+		FinishJoin(false, Problem);
+		return;
+	}
+	FinishJoin(true, TEXT("Code accepte : connexion a l'hote..."));
+	if (APlayerController* PC = GetGameInstance()->GetFirstLocalPlayerController())
+	{
+		PC->ClientTravel(PendingName.IsEmpty() ? Address : Address + TEXT("?Name=") + PendingName, TRAVEL_Absolute);
+	}
+}
+
+bool URixePrivateCodeSubsystem::HandleChatCommand(const FString& Msg, FString& OutNote)
+{
+	TArray<FString> Parts;
+	Msg.TrimStartAndEnd().ParseIntoArrayWS(Parts);
+	if (Parts.Num() == 0)
+	{
+		return false;
+	}
+	const FString Cmd = Parts[0].ToLower();
+	if (Cmd == TEXT("/code"))
+	{
+		if (Parts.Num() > 1 && Parts[1].ToLower() == TEXT("off"))
+		{
+			RevokeCode();
+			OutNote = LastMessage;
+		}
+		else
+		{
+			const int32 Minutes = Parts.Num() > 1 ? FCString::Atoi(*Parts[1]) : 60;
+			CreateCode(Minutes > 0 ? Minutes : 60, 8);
+			OutNote = bCreateBusy ? TEXT("Creation du code en cours...") : LastMessage;
+		}
+		return true;
+	}
+	if (Cmd == TEXT("/join"))
+	{
+		if (Parts.Num() < 2)
+		{
+			OutNote = TEXT("Usage : /join CODE");
+			return true;
+		}
+		const APlayerController* PC = GetGameInstance()->GetFirstLocalPlayerController();
+		JoinWithCode(FString::Join(TArrayView<const FString>(Parts).RightChop(1), TEXT("")), PC && PC->PlayerState ? PC->PlayerState->GetPlayerName() : FString());
+		OutNote = bJoinBusy ? TEXT("Recherche du code...") : LastMessage;
+		return true;
+	}
+	return false;
+}
