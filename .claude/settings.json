@@ -1,15 +1,41 @@
 {
   "model": "sonnet",
   "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git fetch:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)",
+      "Bash(python Tools/split_spec.py check)",
+      "Bash(python Tools/validate_project.py)"
+    ],
     "deny": [
       "Read(./CAHIER_DES_CHARGES_RIXE.md)",
+      "Read(./ASSET_PROVENANCE_MANIFEST.json)",
       "Read(./Config/DefaultEditor.ini)",
       "Read(./Intermediate/**)",
       "Read(./Saved/**)",
       "Read(./Binaries/**)",
       "Read(./DerivedDataCache/**)",
       "Read(./**/*.uasset)",
-      "Read(./**/*.umap)"
+      "Read(./**/*.umap)",
+      "Read(./**/*.uexp)",
+      "Read(./**/*.ubulk)",
+      "Read(./**/*.pak)",
+      "Read(./FabPrivate/**)",
+      "Read(./Content/FabPrivate/**)",
+      "Read(./PaidPrivate/**)",
+      "Read(./Content/PaidPrivate/**)",
+      "Read(./secrets.eos.json)",
+      "Read(./Config/User*.ini)",
+      "Read(./.env)",
+      "Read(./.env.*)"
     ]
   }
 }
