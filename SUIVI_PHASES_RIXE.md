@@ -1368,7 +1368,7 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 - The host address in the lobby is the host's local address and port: it works on the same LAN or with a forwarded port. Internet play without port forwarding needs EOS P2P/relay, a later step.
 - Expiry is enforced by the host watchdog and checked by the joining client; it is not enforced by EOS itself.
 - Block lists are not yet checked when a player joins by code (spec 79.2; done in section 47); the menu join shows the result in the chat box only when an in-game HUD exists.
-- The code is not shown in a dedicated UI yet (only the chat box and log).
+- The code is not shown in a dedicated UI yet (only the chat box and log). (Grouped display, `/code show` and `/code copy` added in section 52.)
 
 **Packaged regression of `2199370` (main `02f1cef`, includes the section 45 review fixes):** `RunUAT BuildCookRun` Development Win64 to `D:\RIXE_Builds\dev-2199370\Windows`: `BUILD SUCCESSFUL` (compile 10 actions, cook `0 error(s), 1 warning(s)`). The first compile attempt stalled while the editor was open (memory 17.5/21.2 GB committed); it completed once the editor was closed. `Tools/packaged_listen_restart_test.py --travels 2 --tag p46`: `travels=2 host_listens=3 client_welcomes=3 bad_lines=0`, PASSED (logs `fps/Saved/Logs/p46_host.log` and `p46_client.log` in the build folder, not committed). No fatal error, ensure or Blueprint runtime error in either log. This test does not exercise `/code` or `/join` (no EOS step in the packaged script), so the private code itself is verified only in PIE.
 
@@ -1519,3 +1519,32 @@ These defects are recorded as **not reproduced** on the current code. The earlie
   - 0 `Accessed None` or Blueprint runtime errors.
 - Environment note: after several automatic match restarts (victory, then travel), the editor copy of `Lvl_ArenaShooter` was left almost empty, and PIE spawned no pawn ("NO PLAYERSTART"). Reloading the map from disk fixed it; nothing was saved.
 - Limits: one PC; driven by the helper, not real mouse input.
+
+## 52. Phase 3 — private code easier to read, show again and copy (spec 79.1) (2 December 2026)
+
+**Scope:** spec 79.1, "the host generates a short code, easy to read and to copy". This addresses the section 46 limitation "the code is not shown in a dedicated UI yet". It does not add a new UI widget: the code is still shown in the chat box.
+
+**Change (`URixePrivateCodeSubsystem`, branch `phase3/code-show-copy`):**
+- The code is shown in two groups of four (`DZV3-TQT7`). The grouped form can be typed or pasted back into `/join` or the menu field, because the dash was already accepted.
+- `/code show` (host): shows the current code and the minutes left again. Without a live code: "Aucun code actif".
+- `/code copy` (host): copies the grouped code to this machine's clipboard. The code is still never sent to other players.
+- `fps.Build.cs`: `ApplicationCore` dependency (clipboard).
+
+**Build:** `Build.bat fpsEditor` Succeeded (editor closed). A first attempt with Live Coding failed to link, because Live Coding cannot add a module dependency. A second Live Coding patch linked, but the editor then crashed at PIE start (`Assertion failed: Ret->IsA(T::StaticClass())`) because a header had been changed. Nothing was saved; the full build replaced both attempts.
+
+**Tests (PIE listen server + 1 client, one PC, EOS anonymous login, helper `Saved/rixe_code_test.py`, not shipped):**
+- `/code 30`: published. The chat note reads `Code de partie : DZV3-TQT7 (valable 30 min, 8 joueurs). /code copy pour le copier.` PASS
+- `/code show` on the host: `DZV3-TQT7 (encore 30 min)`. On the client: "Aucun code actif". PASS
+- `/code copy` on the host: Windows clipboard = `DZV3-TQT7` (read with PowerShell `Get-Clipboard`). On the client: "Aucun code actif". PASS
+- Client `/join DZV3-TQT7` (grouped form): code accepted, `Welcomed by server`, `Join succeeded`. PASS
+- `/code off`, then client `/join DZV3-TQT7`: "Code inconnu ou revoque". Then `/code show`: "Aucun code actif". PASS
+- 0 `Accessed None` or Blueprint runtime errors.
+- Note: in a first run, the helper sent the join in the same frame as `/code off`. The client then got `EOS_Lobby_LobbyAlreadyExists`, because on one PC both instances share the EOS user that still owned the lobby. That is a test-timing artifact; the run above waited for the lobby to be destroyed.
+- Environment note: this worktree had no local `Config/UserEngine.ini` / `secrets.eos.json`, so EOS was not the active subsystem ("mode LAN sans code"). The Git-ignored local files were copied from the main checkout; nothing secret is committed.
+
+**Not verified / limitations:**
+- No dedicated widget yet: the code is shown in the chat box only. A button in the menu would need an owner-approved UI change.
+- One PC only; a second EOS user joining by code still needs the owner's two-PC test (section 46).
+- The packaged build was not rebuilt for this change.
+
+**Fresh-clone check (step 5 of `PRIORITY_LICENCE_RESOLUTION_2026-11-29.md`):** clone of `main` `557f4b7` in `D:\RIXE_Builds\clone-557f4b7`, after `Tools/bootstrap_template_content.py --apply`. `Build.bat fpsEditor` Succeeded. `UnrealEditor-Cmd -run=CompileAllBlueprints -NullRHI` loaded and compiled 366 Blueprints (72 under `/Game`) with 0 errors, 0 warnings and 0 load failures. `git status` in the clone stayed clean. Log: `D:\RIXE_Builds\clone-557f4b7-compileall.log` (not committed).

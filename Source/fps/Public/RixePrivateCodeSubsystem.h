@@ -47,7 +47,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "RIXE|PrivateCode")
 	FString GetCurrentCode() const { return CurrentCode; }
 
-	/** Chat commands: /code [minutes], /code off, /join CODE. Returns true when handled. */
+	/** Chat commands: /code [minutes], /code off, /code show, /code copy, /join CODE. Returns true when handled. */
 	UFUNCTION(BlueprintCallable, Category = "RIXE|PrivateCode")
 	bool HandleChatCommand(const FString& Msg, FString& OutNote);
 

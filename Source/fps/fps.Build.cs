@@ -19,6 +19,7 @@ public class fps : ModuleRules
 			"EOSSDK",
 			"Sockets",
 			"EngineSettings",
+			"ApplicationCore", // clipboard for /code copy
 		});
 	}
 }
