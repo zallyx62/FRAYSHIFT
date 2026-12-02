@@ -61,7 +61,7 @@ Autonomy applies only inside the approved scope.
 - English for communication, code, identifiers, comments, GitHub content, commits and new technical docs, unless the owner asks otherwise. Do not translate existing French documents wholesale.
 - Search before reading; read line ranges; never re-read a file already seen; targeted diffs, not rewrites; concise reports. Never reduce reasoning depth, validation or safety to save tokens.
 - Models: Opus for planning, architecture and hard debugging; Sonnet for executing a clear plan.
-- Sub-agents are off by default: only for isolated, voluminous tasks, with Sonnet/Haiku and a short self-contained brief. For read-only digests of big logs, CSV profiles or `SUIVI_PHASES_RIXE.md`, use the `log-scout` agent (Haiku, `.claude/agents/`).
+- Sub-agents are off by default: only for isolated, voluminous tasks, with Sonnet/Haiku and a short self-contained brief. For read-only digests of big logs, CSV profiles or `SUIVI_PHASES_RIXE.md`, use the `log-scout` agent (Haiku, `.claude/agents/`). Exception (owner request, 2 Dec 2026): the `rixe-director` skill runs the agent team (`rixe-spec-builder`, `rixe-security-auditor`, `rixe-cheat-hunter`, `rixe-release-manager`) when the owner asks for it.
 - PRs follow `.github/pull_request_template.md` (evidence checklist).
 - MCP and skills: unreal-mcp, computer-use, browser and GitHub MCP are off by default (use the `gh` CLI). Enable one only for a task that needs it, for that session.
 - Sessions: one task per session. At about 100K context, write the handoff in `SUIVI_PHASES_RIXE.md` and ask the owner to `/clear`. After two attempts without progress, stop and report.
