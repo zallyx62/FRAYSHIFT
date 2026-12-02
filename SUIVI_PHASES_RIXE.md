@@ -1847,3 +1847,39 @@ These targets are engineering starting points, not owner-approved product rules.
 **Not verified / limits:** same as section 59 (one PC, loopback, no EOS, idle clients, log-based checks). The build predates the crosshair change of section 60 (`main` `1a71d8a`). Doors are in the build but were not used by these idle clients.
 
 **Next verifiable action:** the owner's two-machine test (LAN, then Internet), with both scripts' scenarios played by hand.
+
+## 62. Phase 2 item 5 — network measurement, emulated bad network, hard drop, reconnect, host leaving (3 December 2026)
+
+**Scope:** spec 012 Phase 2 item 5 ("mesurer latence, gigue, pertes, déconnexions et reconnexions") and spec 15 ("Départ/reconnexion testés"). Branch `claude/phase-2-network-testing-41ad98`, code commit `1e1ebc1` (base `main` `c57b139`). Phase 2 stays **Non vérifiée**.
+
+**Change:**
+- New `URixeNetStatsSubsystem` (game instance subsystem): CVar `rixe.net.LogStats` (default 0 = off; N = every N s) logs one `LogRixeNet: NetStats` line per connection with the engine's own measurements (`UNetConnection` RTT `AvgLag`, average jitter, in/out loss, lost and total packets, bytes/s). Read-only, no address logged.
+- New `Tools/net_conditions_test.py` (packaged Development build, headless `-nullrhi -nosound`): client A with engine packet simulation (`-PktEmulationProfile=Bad`, +100..200 ms and 5 % loss each way), client B without; A is then frozen (process suspended: no packet and no socket close, like a pulled cable) right after a match start; the host must time it out; A is resumed and must report the loss without crashing; a fresh client A2 (same PC, same emulation) reconnects; then the host is killed and both clients must report it and stay alive. Host local, or remote (`--host-addr`, `--host-log`).
+- New `Tools/net_vm_start.ps1` / `Tools/net_vm_host.ps1`: headless listen host inside a Windows Sandbox VM (Hyper-V, this PC's own Windows image, no ISO), stopped by a flag file. **Not run yet** (see below).
+- Windows Sandbox (`Containers-DisposableClientVM`) enabled on this PC with the owner's admin consent (UAC accepted, 3 Dec 2026 00:17); `RestartNeeded=True`.
+
+**Build and checks (this worktree, no editor open):**
+- `Build.bat fpsEditor Win64 Development -NoHotReloadFromIDE`: `Result: Succeeded`, 0 warnings.
+- `UnrealEditor-Cmd -run=CompileAllBlueprints -unattended -nullrhi -nop4`: `Compiling Completed with 0 errors and 0 warnings and 0 blueprints that failed to load.`
+- `RunUAT BuildCookRun` Development Win64 to `D:\RIXE_Builds\dev-netstats` (local, not distributed): `BUILD SUCCESSFUL`.
+
+**Runs (one PC, loopback, OnlineSubsystem Null, UE bundled Python 3; logs `D:\RIXE_Builds\dev-netstats\Windows\fps\Saved\Logs\netcond*`, not committed):**
+- Run 1 (`netcond1`): FAILED on the time-out check, and the run showed why: matches against bots last about 60 s and the match restart closed the frozen client's connection (`ControlChannelClose`) before the engine's 60 s `ConnectionTimeout` could fire. So on a listen host a dropped player is currently removed at the next match restart or after 60 s, whichever comes first. The script was changed to freeze A right after a match start and to give the test host a 30 s time-out (`-ini:Engine:[/Script/OnlineSubsystemUtils.IpNetDriver]:ConnectionTimeout=30`, test only, game config unchanged).
+- Run 2 (`netcond2`): PASSED.
+
+| Client | Emulation | RTT median (min–max) ms | Jitter median ms | Loss in / out % |
+|---|---|---|---|---|
+| A | Bad | 363 (336–442) | 17.7 | 2.94 / 5.44 |
+| B | none | 25 (0–34) | 3.4 | 0 / 0 |
+| A2 (reconnect) | Bad | 370 (348–403) | 16.6 | 4.42 / 4.94 |
+
+- Frozen A: host logged `Connection TIMED OUT` after 30.0 s (`Elapsed: 30.00`) and kept running; A, once resumed, logged `ConnectionLost` ("Your connection to the host has been lost.") and stayed alive. A2 was welcomed (reconnect) and followed a match restart under emulation.
+- Host killed: B and A2 reported `ConnectionTimeout` after 60.0 s and stayed alive; 0 Blueprint runtime error, Accessed None, fatal error or crash on the 4 logs.
+
+**Not verified / limits:**
+- One PC, loopback: engine packet simulation is not a real network path; no NAT, firewall, Wi-Fi, separate machine or Internet; no EOS. The VM run (separate machine with its own network stack) is the next step, after the reboot the Sandbox feature needs.
+- When the host disappears, players wait **60 s** before being told (no clean shutdown message on a crash or pulled cable). Spec 61 asks for clear messages; whether to shorten this is an owner decision (not changed).
+- Clients were idle (no input, no gameplay under lag), checks are log based; what a client shows after the loss (menu, message) was not checked on screen.
+- The build includes the crosshair change of section 60 (base `c57b139`).
+
+**Next verifiable action:** reboot, then `Tools/net_vm_start.ps1` + `net_conditions_test.py --host-addr <VM IP>` with the host in the VM.
