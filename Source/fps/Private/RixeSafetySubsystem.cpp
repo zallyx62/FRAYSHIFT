@@ -3,8 +3,10 @@
 #include "RixeOnlineSubsystem.h"
 #include "RixePlayerState.h"
 #include "RixePrivateCodeSubsystem.h"
+#include "RixeCrosshair.h"
 
 #include "Engine/GameInstance.h"
+#include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
@@ -485,6 +487,20 @@ bool URixeSafetySubsystem::HandleChatCommand(const FString& Msg, FString& OutNot
 			if (Codes->HandleChatCommand(Line, OutNote))
 			{
 				return true;
+			}
+		}
+	}
+	// Crosshair settings (/xhair) belong to the local player's crosshair subsystem.
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (ULocalPlayer* LP = GI->GetFirstGamePlayer())
+		{
+			if (URixeCrosshairSubsystem* Crosshair = LP->GetSubsystem<URixeCrosshairSubsystem>())
+			{
+				if (Crosshair->HandleChatCommand(Line, OutNote))
+				{
+					return true;
+				}
 			}
 		}
 	}

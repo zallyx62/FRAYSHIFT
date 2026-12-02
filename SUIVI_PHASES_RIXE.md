@@ -1817,3 +1817,18 @@ These targets are engineering starting points, not owner-approved product rules.
 - A real time-out of a dropped client (cable pulled on another machine) was not produced; on loopback the host closes the connection at once.
 
 **Next verifiable action:** run the script on a packaged build of current `main`, then the owner's two-machine test.
+
+## 60. Spec 21 — customisable crosshair, C++ part (2 December 2026)
+
+**Scope:** spec section 21 (crosshair fully customisable): round and cross shapes, size, thickness, gap, arm length, circle diameter, colour, opacity, centre dot, outline, contrast halo, static or dynamic behaviour, reset, presets and profile slots, saved locally. Purely visual (section 21 "Équité"): it reads only the local pawn's own velocity, falling state and `RixeAdsAlpha`. Branch `claude/new-interfaces`, code commit `e35cd40`. Implementation notes: `UNREAL.md`, "Customisable crosshair".
+
+**Build and compile (this worktree, editor closed):**
+- `Build.bat fpsEditor Win64 Development -NoHotReloadFromIDE`: `Result: Succeeded`, 0 warnings, 0 errors (338 s).
+- `UnrealEditor-Cmd -run=CompileAllBlueprints -unattended -nullrhi -nop4`: `Compiling Completed with 0 errors and 0 warnings and 0 blueprints that failed to load.`
+
+**Not verified / limits:**
+- **Not run in game:** the crosshair drawing, the dynamic spread, the ADS fade, the `/xhair` command, saving and the return after `servertravel` were not checked on screen (the windowed game run was stopped before the map loaded). No packaged build.
+- Settings are changed only with the `/xhair` chat command; the settings-menu tab with a live preview (spec 21) needs editor work in `WBP_RixeMenu` and is not done. The range test only means using the crosshair on the range map.
+- No reaction to firing, no per-weapon settings, no cross-platform sync (no account system), no gamepad/touch UI.
+
+**Next verifiable action:** in game (PIE or packaged), check the default crosshair, `/xhair forme rond`, `/xhair couleur jaune`, `/xhair preset precis`, `/xhair profil save 1` then reload, ADS fade and a match restart; then add the menu tab with a live preview.
