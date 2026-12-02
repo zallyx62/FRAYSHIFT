@@ -2,7 +2,9 @@
 
 This is a reading aid, not a replacement. Nothing is removed from `spec/`, which stays the authoritative source for every approved idea, decision and acceptance criterion. Section 12 of the spec defines the mandatory phase order; `SUIVI_PHASES_RIXE.md` records which phases are actually validated and with what evidence. This page only summarises both. RIXE is the former code name (see `README.md`).
 
-**Gate for free noncommercial test builds:** cleared by the owner's licence decision of 1 Dec 2026 (`SUIVI_PHASES_RIXE.md` section 35); the public test build `v0.1.0-test.1` is published. **Gate before any commercial distribution or sale, including paid cosmetic skins:** a qualified legal review and the steps in `COMMERCIAL_COSMETICS_PLAN_2026-12-01.md`. Raw Fab Standard files stay out of the public tree.
+**Free game:** FRAYSHIFT is and stays free. There is no paid content of any kind: no paid skins, no paid cosmetics, no paid DLC, no premium currency (owner decision of 2 Dec 2026, `DECISIONS_SETTINGS_LICENSE_2026-11-28.md` section 7).
+
+**Gate for free noncommercial test builds:** cleared by the owner's licence decision of 1 Dec 2026 (`SUIVI_PHASES_RIXE.md` section 35); the public test build `v0.1.0-test.1` is published. Raw Fab Standard files stay out of the public tree.
 
 | Phase | What it delivers | Status (per `SUIVI_PHASES_RIXE.md`) |
 |---|---|---|
@@ -17,4 +19,4 @@ This is a reading aid, not a replacement. Nothing is removed from `spec/`, which
 | 8 | Steam Deck compatibility, only after phase 7 is formally validated | Not verified |
 | 9 | PlayStation ports, long term | Not verified |
 
-Community protection (mute, block, simple reporting, anti-spam) is prepared in phase 3 and reinforced in phase 4, before any public opening. Everything else in `spec/` (ranked play, replays, community creation, crosshair, graphics presets, localisation, destruction, cosmetics, and so on) stays planned and is scheduled by its own dependencies, after these foundations.
+Community protection (mute, block, simple reporting, anti-spam) is prepared in phase 3 and reinforced in phase 4, before any public opening. Everything else in `spec/` (ranked play, replays, community creation, crosshair, graphics presets, localisation, destruction, free cosmetics, and so on) stays planned and is scheduled by its own dependencies, after these foundations.
