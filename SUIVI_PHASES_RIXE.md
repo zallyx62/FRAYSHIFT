@@ -1396,4 +1396,6 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 - A player removed from the lobby has already been able to read the lobby attributes (including the host address) for a moment, and a modified client could ignore the removal and travel directly. A real guarantee needs the game server to refuse blocked players (or EOS P2P/relay instead of a published address); not done.
 - Players blocked by name only (no EOS id known) are not matched for codes.
 - Cross-play preferences (also in spec 79.2) are not implemented: there is only one platform (Windows) today.
-- No packaged build of this change yet.
+- The packaged test below does not exercise `/code`, `/join` or block lists (no EOS step in the packaged script): the change itself is verified only in PIE.
+
+**Packaged regression of `e82b3b4` (main, merge of PR #111):** `RunUAT BuildCookRun` Development Win64 to `D:\RIXE_Builds\dev-e82b3b4\Windows` (editor closed): `BUILD SUCCESSFUL` in 13 min 16 s. `Tools/packaged_listen_restart_test.py --travels 2 --tag p47`: `travels=2 host_listens=3 client_welcomes=3 bad_lines=0`, PASSED (logs `fps/Saved/Logs/p47_host.log` and `p47_client.log` in the build folder, not committed). No fatal error, ensure or Blueprint runtime error in either log.
