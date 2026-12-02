@@ -1652,3 +1652,32 @@ These targets are engineering starting points, not owner-approved product rules.
 - One PC, loopback only, bots only.
 - No Shipping build, dedicated server, two-machine or Internet test.
 - `RemoveOneBot` (bot director) also calls `DestroyActor` on a controller. That call is a no-op too. The controller is still destroyed, because the engine destroys a possessed pawn's controller when the pawn goes (`PawnPendingDestroy`, no player state). Not changed; noted in `UNREAL.md`.
+
+## 55. Phase 2 item 3 — slide (spec 43.3) (2 December 2026)
+
+**Goal:** crouch pressed while sprinting on the ground starts a short slide that is natural and controllable, with no invulnerability, no special hitbox and no network advantage (spec 43.3), under server authority.
+
+**Implementation (`URixeCharacterMovement`, C++ only, no Blueprint change):**
+- Start: crouch input (C toggle or Left Ctrl held, existing `bWantsToCrouch`) while on the ground, not already crouched, sprint active by the S7 rules (`RixeSprintActive`, so the server only allows it when its own copy allows sprint), horizontal speed ≥ `RixeSlideMinStartSpeed` and slide cooldown elapsed.
+- Entry speed = speed × `RixeSlideBoost`, capped by `RixeSlideMaxSpeed`. Then constant deceleration; input steers the direction at most `RixeSlideSteerRate` deg/s and never adds speed.
+- End: crouch released, leaving the ground, speed < `RixeSlideEndSpeed` or `RixeSlideMaxTime` reached; then `RixeSlideCooldown`.
+- Capsule: the normal crouch capsule; no damage or hit change. `RixeIsSliding()` is BlueprintPure for future animation/audio.
+- Prediction: runs inside `UpdateCharacterStateBeforeMovement`/`CalcVelocity` on the owning client and the server; saved moves carry the slide start state so replays after a correction restart from the same state; moves that start mid-slide are not combined.
+- **Provisional values (Claude defaults, no owner decision record yet):** min start 700 cm/s, boost 1.15, max 1050, decel 900 cm/s², steer 60°/s, end 350 cm/s, max 0.9 s, cooldown 0.8 s.
+
+**Environment:** branch `claude/phase2-slide` (base `459fcb5`), UE 5.8 editor, Windows 10, one PC, `Lvl_ArenaShooter`, PIE listen server + 1 client. Sprint/crouch driven by `Saved/rixe_slide_test.py` (ignored helper) through the same server action/RPC paths as the input bindings.
+
+**Results:**
+- Build `fpsEditor Win64 Development`: Succeeded. `compile_blueprint` with warnings as errors: OK for `BP_FirstPersonCharacter`, `BP_ShooterCharacter`, `BP_ShooterNPC`. CompileAllBlueprints (`-NullRHI -unattended`): 0 errors, 0 warnings, 0 failed to load.
+- Sprint + crouch, no lag: client sprint 855 → slide peak 948, decelerates (701, 434), ends after 0.67 s, then crouch walk 300. Server copy: same peak 948, ~50 ms later.
+- Walk + crouch: no slide (client and server). ADS + crouch: no slide.
+- Second crouch 2.8 s later at 556 cm/s: no slide (below the start speed; cooldown not isolated by this test).
+- 120 ms lag, 1 % loss (`p.NetShowCorrections 1`): two slides, client/server peaks 936/936 and 946/946, **0 corrections**; walk + crouch under lag: 0 corrections. Positive control (forced correction) produced the expected "Server: Error"/"Client: Error" lines.
+- 0 Accessed None, 0 Blueprint runtime errors.
+
+**Not verified / limitations:**
+- Real keyboard input not tested (driven through Python on the same code paths); slide feel not judged by a human.
+- No packaged build, no dedicated server, no two-machine or Internet test.
+- No slope/gravity handling during the slide (flat deceleration only); jump during a slide not tested (crouched characters cannot jump by default).
+- Server corrections do not carry the slide state; the client replays from its saved start state.
+- No slide animation, camera tilt or sound yet.

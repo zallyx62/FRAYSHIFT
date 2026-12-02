@@ -54,6 +54,49 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
 	float RixeSprintDirMinSpeed = 50.f;
 
+	// --- Slide (phase 2 item 3, spec 43.3). Provisional values, see SUIVI_PHASES_RIXE.md. ---
+	// Crouch pressed while sprinting on the ground starts a slide. It uses the normal crouch capsule
+	// (no special hitbox, no invulnerability) and runs inside the predicted move, so the server
+	// replays it from the same inputs; the server only allows it when its own sprint rules allow sprint.
+
+	/** True while sliding. */
+	UFUNCTION(BlueprintPure, Category = "RIXE|Movement")
+	bool RixeIsSliding() const { return bRixeSliding; }
+
+	/** Minimum horizontal speed to start a slide (cm/s). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeSlideMinStartSpeed = 700.f;
+
+	/** Entry speed = current speed x this factor, capped by RixeSlideMaxSpeed. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeSlideBoost = 1.15f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeSlideMaxSpeed = 1050.f;
+
+	/** Constant deceleration while sliding on flat ground (cm/s^2). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeSlideDecel = 900.f;
+
+	/** Maximum turn rate of the slide direction towards the input direction (degrees per second). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeSlideSteerRate = 60.f;
+
+	/** The slide ends below this speed or after RixeSlideMaxTime seconds. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeSlideEndSpeed = 350.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeSlideMaxTime = 0.9f;
+
+	/** Delay after a slide ends before the next one can start (prevents slide/jump chains). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeSlideCooldown = 0.8f;
+
+	bool bRixeSliding = false;
+	float RixeSlideElapsed = 0.f;
+	float RixeSlideCooldownLeft = 0.f;
+
 	// Intent carried by saved moves (client sets it, server reads it from the move flags).
 	bool bRixeWantsSprint = false;
 	bool bRixeWantsAds = false;
@@ -71,9 +114,12 @@ public:
 	virtual float GetMaxSpeed() const override;
 	virtual void UpdateFromCompressedFlags(uint8 Flags) override;
 	virtual void UpdateCharacterStateBeforeMovement(float DeltaSeconds) override;
+	virtual void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration) override;
 	virtual bool ClientUpdatePositionAfterServerUpdate() override;
 	virtual class FNetworkPredictionData_Client* GetPredictionData_Client() const override;
 
 	bool RixeEffectiveAds() const;
 	bool RixeSprintActive() const;
+	void RixeUpdateSlide(float DeltaSeconds, bool bCouldSlide);
+	void RixeEndSlide();
 };
