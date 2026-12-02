@@ -15,6 +15,24 @@ namespace
 		bool bSavedSprint = false;
 		bool bSavedAds = false;
 		float SavedStartAdsAlpha = 0.f;
+		// Slide state at the start of the move (restored for combined moves and replays).
+		bool bSavedStartSliding = false;
+		float SavedStartSlideElapsed = 0.f;
+		float SavedStartSlideCooldown = 0.f;
+
+		void SaveSlideStart(const URixeCharacterMovement& Move)
+		{
+			bSavedStartSliding = Move.bRixeSliding;
+			SavedStartSlideElapsed = Move.RixeSlideElapsed;
+			SavedStartSlideCooldown = Move.RixeSlideCooldownLeft;
+		}
+
+		void RestoreSlideStart(URixeCharacterMovement& Move) const
+		{
+			Move.bRixeSliding = bSavedStartSliding;
+			Move.RixeSlideElapsed = SavedStartSlideElapsed;
+			Move.RixeSlideCooldownLeft = SavedStartSlideCooldown;
+		}
 
 		virtual void Clear() override
 		{
@@ -22,6 +40,9 @@ namespace
 			bSavedSprint = false;
 			bSavedAds = false;
 			SavedStartAdsAlpha = 0.f;
+			bSavedStartSliding = false;
+			SavedStartSlideElapsed = 0.f;
+			SavedStartSlideCooldown = 0.f;
 		}
 
 		virtual uint8 GetCompressedFlags() const override
@@ -35,7 +56,8 @@ namespace
 		virtual bool CanCombineWith(const FSavedMovePtr& NewMove, ACharacter* InCharacter, float MaxDelta) const override
 		{
 			const FSavedMove_Rixe* Other = static_cast<const FSavedMove_Rixe*>(NewMove.Get());
-			if (bSavedSprint != Other->bSavedSprint || bSavedAds != Other->bSavedAds)
+			if (bSavedSprint != Other->bSavedSprint || bSavedAds != Other->bSavedAds
+				|| bSavedStartSliding || Other->bSavedStartSliding)
 			{
 				return false;
 			}
@@ -50,6 +72,7 @@ namespace
 				bSavedSprint = Move->bRixeWantsSprint;
 				bSavedAds = Move->bRixeWantsAds;
 				SavedStartAdsAlpha = Move->RixeAdsAlpha;
+				SaveSlideStart(*Move);
 			}
 		}
 
@@ -58,11 +81,15 @@ namespace
 			Super::CombineWith(OldMove, C, PC, OldStartLocation);
 			// The combined move is performed again from the pending move's start: rewind the ADS blend too,
 			// otherwise it advances twice and this move records the wrong start value.
-			const float StartAlpha = static_cast<const FSavedMove_Rixe*>(OldMove)->SavedStartAdsAlpha;
-			SavedStartAdsAlpha = StartAlpha;
+			const FSavedMove_Rixe* Old = static_cast<const FSavedMove_Rixe*>(OldMove);
+			SavedStartAdsAlpha = Old->SavedStartAdsAlpha;
+			bSavedStartSliding = Old->bSavedStartSliding;
+			SavedStartSlideElapsed = Old->SavedStartSlideElapsed;
+			SavedStartSlideCooldown = Old->SavedStartSlideCooldown;
 			if (URixeCharacterMovement* Move = Cast<URixeCharacterMovement>(C->GetCharacterMovement()))
 			{
-				Move->RixeAdsAlpha = StartAlpha;
+				Move->RixeAdsAlpha = SavedStartAdsAlpha;
+				RestoreSlideStart(*Move);
 			}
 		}
 
@@ -75,6 +102,7 @@ namespace
 				Move->bRixeWantsSprint = bSavedSprint;
 				Move->bRixeWantsAds = bSavedAds;
 				Move->RixeAdsAlpha = SavedStartAdsAlpha;
+				RestoreSlideStart(*Move);
 			}
 		}
 	};
@@ -144,6 +172,10 @@ bool URixeCharacterMovement::RixeSprintActive() const
 float URixeCharacterMovement::GetMaxSpeed() const
 {
 	const bool bGroundOrAir = MovementMode == MOVE_Walking || MovementMode == MOVE_NavWalking || MovementMode == MOVE_Falling;
+	if (bRixeSliding)
+	{
+		return RixeSlideMaxSpeed;
+	}
 	if (!bRixeSpeedControl || !bGroundOrAir || IsCrouching())
 	{
 		return Super::GetMaxSpeed();
@@ -172,12 +204,90 @@ void URixeCharacterMovement::UpdateFromCompressedFlags(uint8 Flags)
 
 void URixeCharacterMovement::UpdateCharacterStateBeforeMovement(float DeltaSeconds)
 {
+	// Simulated proxies get crouch and velocity by replication; only the owner and the server run the slide.
+	const bool bRunsSlide = CharacterOwner && CharacterOwner->GetLocalRole() != ROLE_SimulatedProxy;
+	// Evaluated before Super crouches: crouch pressed while still standing and sprinting.
+	const bool bCouldSlide = bRunsSlide && bRixeSpeedControl && !bRixeSliding && RixeSlideCooldownLeft <= 0.f
+		&& bWantsToCrouch && !IsCrouching() && IsMovingOnGround() && RixeSprintActive()
+		&& FVector(Velocity.X, Velocity.Y, 0.f).Size() >= RixeSlideMinStartSpeed;
+
 	Super::UpdateCharacterStateBeforeMovement(DeltaSeconds);
 	// The blend advances with the move's own delta time, so client and server replay the same values.
 	const float Step = RixeEffectiveAds()
 		? DeltaSeconds / RixeAdsTime
 		: -DeltaSeconds / (RixeAdsTime * RixeAdsOutFactor);
 	RixeAdsAlpha = FMath::Clamp(RixeAdsAlpha + Step, 0.f, 1.f);
+
+	if (bRunsSlide)
+	{
+		RixeUpdateSlide(DeltaSeconds, bCouldSlide);
+	}
+}
+
+void URixeCharacterMovement::RixeUpdateSlide(float DeltaSeconds, bool bCouldSlide)
+{
+	const float Speed2D = FVector(Velocity.X, Velocity.Y, 0.f).Size();
+	if (bRixeSliding)
+	{
+		RixeSlideElapsed += DeltaSeconds;
+		// Releasing crouch, leaving the ground, slowing down or the time limit ends the slide.
+		if (!IsCrouching() || !IsMovingOnGround() || Speed2D < RixeSlideEndSpeed || RixeSlideElapsed >= RixeSlideMaxTime)
+		{
+			RixeEndSlide();
+		}
+		return;
+	}
+
+	RixeSlideCooldownLeft = FMath::Max(RixeSlideCooldownLeft - DeltaSeconds, 0.f);
+	if (bCouldSlide && IsCrouching() && Speed2D > KINDA_SMALL_NUMBER)
+	{
+		bRixeSliding = true;
+		RixeSlideElapsed = 0.f;
+		const float EntrySpeed = FMath::Max(Speed2D, FMath::Min(Speed2D * RixeSlideBoost, RixeSlideMaxSpeed));
+		const float Scale = EntrySpeed / Speed2D;
+		Velocity.X *= Scale;
+		Velocity.Y *= Scale;
+	}
+}
+
+void URixeCharacterMovement::RixeEndSlide()
+{
+	bRixeSliding = false;
+	RixeSlideElapsed = 0.f;
+	RixeSlideCooldownLeft = RixeSlideCooldown;
+}
+
+void URixeCharacterMovement::CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration)
+{
+	if (!bRixeSliding || !IsMovingOnGround() || HasAnimRootMotion() || CurrentRootMotion.HasOverrideVelocity())
+	{
+		Super::CalcVelocity(DeltaTime, Friction, bFluid, BrakingDeceleration);
+		return;
+	}
+
+	// Slide: constant deceleration, limited steering towards the input direction, no speed gain from input.
+	FVector Vel2D(Velocity.X, Velocity.Y, 0.f);
+	float Speed = Vel2D.Size();
+	if (Speed <= KINDA_SMALL_NUMBER)
+	{
+		return;
+	}
+	FVector Dir = Vel2D / Speed;
+	const FVector Accel2D(Acceleration.X, Acceleration.Y, 0.f);
+	if (!Accel2D.IsNearlyZero())
+	{
+		const FVector Wanted = Accel2D.GetSafeNormal();
+		const float Angle = FMath::Acos(FMath::Clamp(FVector::DotProduct(Dir, Wanted), -1.f, 1.f));
+		const float MaxStep = FMath::DegreesToRadians(RixeSlideSteerRate) * DeltaTime;
+		if (Angle > KINDA_SMALL_NUMBER)
+		{
+			const float Sign = FVector::CrossProduct(Dir, Wanted).Z >= 0.f ? 1.f : -1.f;
+			Dir = Dir.RotateAngleAxisRad(Sign * FMath::Min(Angle, MaxStep), FVector::UpVector);
+		}
+	}
+	Speed = FMath::Max(Speed - RixeSlideDecel * DeltaTime, 0.f);
+	Velocity.X = Dir.X * Speed;
+	Velocity.Y = Dir.Y * Speed;
 }
 
 FNetworkPredictionData_Client* URixeCharacterMovement::GetPredictionData_Client() const
