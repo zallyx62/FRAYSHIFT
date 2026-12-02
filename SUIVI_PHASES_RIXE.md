@@ -1617,7 +1617,7 @@ These targets are engineering starting points, not owner-approved product rules.
 **Environment:** branch `claude/phase2-slide` (base `459fcb5`), UE 5.8 editor, Windows 10, one PC, `Lvl_ArenaShooter`, PIE listen server + 1 client. Sprint/crouch driven by `Saved/rixe_slide_test.py` (ignored helper) through the same server action/RPC paths as the input bindings.
 
 **Results:**
-- Build `fpsEditor Win64 Development`: Succeeded. `compile_blueprint` with warnings as errors: OK for `BP_FirstPersonCharacter`, `BP_ShooterCharacter`, `BP_ShooterNPC`. CompileAllBlueprints: see PR.
+- Build `fpsEditor Win64 Development`: Succeeded. `compile_blueprint` with warnings as errors: OK for `BP_FirstPersonCharacter`, `BP_ShooterCharacter`, `BP_ShooterNPC`. CompileAllBlueprints (`-NullRHI -unattended`): 0 errors, 0 warnings, 0 failed to load.
 - Sprint + crouch, no lag: client sprint 855 → slide peak 948, decelerates (701, 434), ends after 0.67 s, then crouch walk 300. Server copy: same peak 948, ~50 ms later.
 - Walk + crouch: no slide (client and server). ADS + crouch: no slide.
 - Second crouch 2.8 s later at 556 cm/s: no slide (below the start speed; cooldown not isolated by this test).
