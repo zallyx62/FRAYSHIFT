@@ -1709,3 +1709,29 @@ These targets are engineering starting points, not owner-approved product rules.
 - No packaged build, no dedicated server, no two-machine or Internet test.
 - Shooting and weapon handling during the mantle are unchanged (allowed); no mantle animation, camera motion or sound yet; first-person and third-person animation Blueprints see a custom movement mode they do not handle specifically.
 - Bots do not mantle.
+
+## 57. Phase 2 item 3 — interactive doors, C++ part (spec 43.3) (2 December 2026)
+
+**Goal:** doors that are fast, predictable and natural to use, never slow movement down artificially and never block anyone unfairly (spec 43.3), under server authority over competitive interactions (spec 43.3, spec 12 phase 2 items 2–3).
+
+**Implementation (C++ only, no Blueprint, asset or level change):**
+- `ARixeDoor` (new, `Source/fps/Public|Private/RixeDoor.*`): Root → Hinge (yaw) → Leaf (default Engine cube 100 × 10 × 210 cm) + `AIOpenTrigger` box. Replicated `FRixeDoorState` (open, swing side, server time of the change) with RepNotify; the rotation is not replicated. Each machine moves the hinge at `OpenAngle / SwingDuration` from its current angle towards the target, and catches up the time already elapsed since the server change (latency, late join: a late joiner snaps). Actor tick only while swinging.
+- Swing side: the server picks it from the user's side of the door plane, so the leaf always swings away from the user (never into them).
+- No unfair blocking: the leaf's Pawn response is Overlap only while it swings (no shove, no trap, no damage; it still blocks bullets, visibility and the world). At the end of every swing Block is restored on every machine. Before that, the server checks for pawns inside the leaf (box overlap query). If a closing door finished on a pawn, it reopens on the same side, so a closed door is never passable. If an opening door finished in a pawn, the server moves that pawn out to the side of the leaf its centre is on (`TeleportTo` with spot check, then normal movement replication).
+- Interaction: `ARixeCharacter::RixeInteract()` (BlueprintCallable, owning client) does a sphere sweep (radius 12 cm) on Visibility along the camera view for `RixeInteractReach`, then calls `ServerRixeInteract(ARixeDoor*)` (Reliable, WithValidation; validation never kicks). The client never sends a state. The server rejects the request without a controller, within `RixeInteractMinInterval` of the player's last accepted use, beyond reach + tolerance from its own eye point (`GetPawnViewLocation`) to the leaf collision, or without line of sight (Visibility, other pawns skipped, at most 4 re-traces). The door then rejects it if `bLocked` or within its own `MinToggleInterval`. The client has a matching local limit so a repeated key does not flood the RPC.
+- Bots: with `bOpenForAI` (default on), an AI-controlled pawn entering `AIOpenTrigger` opens a closed door on the server. A 0.25 s server timer also covers bots already standing in it when a player closes the door. Doors stay open after a bot passes (no auto-close). The leaf and trigger do not affect navigation, so the navmesh stays continuous through the doorway. `bStartOpen` lets the level leave doors open.
+- Blueprint helpers: `RixeIsOpen`, `RixeIsMoving`, `RixeGetOpenAlpha`, `RixeGetDoorState` (Pure), `RixeSetOpen(bOpen, AwayFrom)` (authority only), event `OnRixeDoorStateChanged` (all machines, for sound), `ARixeCharacter::RixeFindInteractDoor` (Pure, for a HUD prompt).
+- **Provisional values (Claude defaults, no owner decision record yet):** swing 0.25 s, open angle 100°, per-door interval 0.3 s, per-player interval 0.2 s, reach 200 cm, server tolerance +50 cm, sweep radius 12 cm, AI trigger ±150 cm each side of the leaf, AI check every 0.25 s.
+
+**Environment:** branch `claude/phase2-doors` (base `27165a9`), UE 5.8 (`D:/UE_5.8`), Windows 10, one PC, headless build in a worktree without `Content/FabPrivate/`.
+
+**Results:**
+- Build `fpsEditor Win64 Development`: Succeeded, 0 warnings, 0 errors (first attempt failed in UHT on a Blueprint-exposed `int8`; fixed).
+- CompileAllBlueprints (`-unattended -nullrhi -nop4`): 0 errors, 0 warnings, 0 blueprints failed to load.
+
+**Not verified / limitations:**
+- **Not run:** PIE, multi-client, latency/loss tests, bots with doors, packaged build, dedicated server, two machines. No door is placed in any level yet and no input is bound, so no door behaviour has been observed.
+- Remaining editor steps (director): create an `IA_Interact` input action and map a key in `IMC_Default`; on its Started event in the player character Blueprint call `RixeInteract`; place `ARixeDoor` instances (or a Blueprint child with a real mesh, materials and sound on `OnRixeDoorStateChanged`) in `Lvl_ArenaShooter`, with the hinge at the actor origin and the leaf along +X; rebuild the navmesh; optionally show a prompt from `RixeFindInteractDoor`.
+- To test then: 2+ clients opening from both sides, simultaneous use, spam, use through a wall or from beyond reach, a player standing in the leaf when it closes or opens, bots through closed doors, late join, latency 120 ms / 1 % loss.
+- A client may briefly depenetrate locally from a finished leaf before the server's push-out arrives (small correction possible). Reliable RPC: a client bypassing its local limit is refused by the server; flooding is bounded by the reliable buffer.
+- No door animation curve, sound, mesh or prompt widget yet.
