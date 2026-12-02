@@ -13,7 +13,11 @@
       "Bash(gh run list:*)",
       "Bash(gh run view:*)",
       "Bash(python Tools/split_spec.py check)",
-      "Bash(python Tools/validate_project.py)"
+      "Bash(python Tools/validate_project.py)",
+      "Bash(python Tools/split_spec.py join)",
+      "Bash(git branch:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git show:*)"
     ],
     "deny": [
       "Read(./CAHIER_DES_CHARGES_RIXE.md)",
@@ -35,7 +39,16 @@
       "Read(./secrets.eos.json)",
       "Read(./Config/User*.ini)",
       "Read(./.env)",
-      "Read(./.env.*)"
+      "Read(./.env.*)",
+      "Edit(./CAHIER_DES_CHARGES_RIXE.md)",
+      "Write(./CAHIER_DES_CHARGES_RIXE.md)",
+      "Edit(./ASSET_PROVENANCE_MANIFEST.json)",
+      "Write(./FabPrivate/**)",
+      "Write(./PaidPrivate/**)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean:*)"
     ]
   }
 }
