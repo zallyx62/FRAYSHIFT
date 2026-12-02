@@ -12,6 +12,14 @@ $logs = Join-Path $Build "fps\Saved\Logs"
 New-Item -ItemType Directory -Force $logs | Out-Null
 Remove-Item (Join-Path $logs "vm_ip.txt"), (Join-Path $logs "stop_host.flag"), (Join-Path $logs "host_exited.flag") -ErrorAction SilentlyContinue
 
+# A fresh sandbox has no VC++ runtime and the build has no prerequisite installer:
+# copy this PC's runtime next to the game (local test copy only, never distributed).
+$bin = Join-Path $Build "fps\Binaries\Win64"
+foreach ($dll in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
+    $src = Join-Path $env:WINDIR "System32\$dll"
+    if ((Test-Path $src) -and -not (Test-Path (Join-Path $bin $dll))) { Copy-Item $src $bin }
+}
+
 # Windows 10 maps folders to the sandbox user's desktop under their own name.
 $wsb = @"
 <Configuration>

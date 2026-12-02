@@ -45,6 +45,7 @@ LOST = re.compile(r"NetworkFailure|ConnectionLost|ConnectionTimeout|Connection T
 STATS = re.compile(r"NetStats role=(\w+) conn=(\d+) rtt_ms=([\d.]+) jitter_ms=([\d.]+) "
                    r"in_loss_pct=([\d.]+) out_loss_pct=([\d.]+) in_lost=(\d+) out_lost=(\d+) "
                    r"in_pkts=(\d+) out_pkts=(\d+)")
+TIMED_OUT = re.compile(r"Connection TIMED OUT")
 PROFILES = {
     # Engine presets (BaseEngine.ini [PacketSimulationProfile.*]), applied in and out.
     "average": "-PktEmulationProfile=Average",   # +30..60 ms each way, 1 % loss each way
@@ -52,6 +53,10 @@ PROFILES = {
     "none": "",
 }
 PROCESS_SUSPEND_RESUME = 0x0800
+# Matches against bots last about 60 s and a match restart closes every connection,
+# so the engine's 60 s time-out can never fire on loopback: the test host uses a
+# shorter one (command-line ini override, Development builds only).
+TIMEOUT_INI = "-ini:Engine:[/Script/OnlineSubsystemUtils.IpNetDriver]:ConnectionTimeout={}"
 
 
 def text(path: Path) -> str:
@@ -111,9 +116,9 @@ def stats(path: Path, role: str, start: int = 0, stop: int | None = None) -> dic
 
 
 class LocalHost:
-    def __init__(self, exe: Path, log: Path):
+    def __init__(self, exe: Path, log: Path, extra: str):
         self.log = log
-        self.proc = subprocess.Popen(f'"{exe}" {MAP}?listen {COMMON} -log={log.name}')
+        self.proc = subprocess.Popen(f'"{exe}" {MAP}?listen {COMMON} {extra} -log={log.name}')
 
     def alive(self) -> bool:
         return self.proc.poll() is None
@@ -143,7 +148,9 @@ def main() -> int:
     ap.add_argument("--host-log", type=Path, help="Remote host log readable from this PC (with --host-addr)")
     ap.add_argument("--profile", choices=sorted(PROFILES), default="bad", help="Emulation for client A")
     ap.add_argument("--play", type=int, default=45, help="Seconds both clients play before A is frozen")
-    ap.add_argument("--freeze", type=int, default=75, help="Seconds client A stays frozen (> 60 s time-out)")
+    ap.add_argument("--freeze", type=int, default=45, help="Seconds client A stays frozen (> --host-timeout)")
+    ap.add_argument("--host-timeout", type=int, default=30,
+                    help="Connection time-out of a local host in seconds (0 = engine default 60 s)")
     ap.add_argument("--play-after", type=int, default=30, help="Seconds A2 and B play before the host leaves")
     ap.add_argument("--after-host", type=int, default=75, help="Seconds clients are watched after the host left")
     ap.add_argument("--timeout", type=int, default=180, help="Seconds allowed for each start/join step")
@@ -172,7 +179,8 @@ def main() -> int:
 
     steps: list[str] = []
     marks: dict[str, int] = {}
-    host = RemoteHost(host_log) if remote else LocalHost(exe, host_log)
+    host_extra = TIMEOUT_INI.format(args.host_timeout) if args.host_timeout else ""
+    host = RemoteHost(host_log) if remote else LocalHost(exe, host_log, host_extra)
     a = b = a2 = None
     a_alive_after_resume = b_alive_after_host = a2_alive_after_host = False
     try:
@@ -185,6 +193,15 @@ def main() -> int:
         if not wait_for(lambda: count(b_log, "Welcomed by server") >= 1, args.timeout, b):
             raise RuntimeError("client B was not welcomed")
         time.sleep(args.play)
+        # Freeze right after a match start, once A is back in, so no match restart
+        # closes A's connection before the time-out can fire.
+        listens = count(host_log, r"listening on port 7777")
+        welcomes = count(a_log, "Welcomed by server")
+        if not wait_for(lambda: count(host_log, r"listening on port 7777") > listens, args.timeout, a):
+            raise RuntimeError("no match restart seen before the freeze")
+        if not wait_for(lambda: count(a_log, "Welcomed by server") > welcomes, 60, a):
+            raise RuntimeError("client A did not rejoin after the match restart")
+        time.sleep(3)
 
         # Hard drop without the OS closing anything: freeze A.
         marks["host_before_freeze"] = len(text(host_log).splitlines())
@@ -192,7 +209,7 @@ def main() -> int:
         if not suspend(a.pid):
             raise RuntimeError("could not suspend client A")
         t0 = time.time()
-        timed_out = wait_for(lambda: len(lines(host_log, LOST, marks["host_before_freeze"])) > 0, args.freeze + 30)
+        timed_out = wait_for(lambda: len(lines(host_log, TIMED_OUT, marks["host_before_freeze"])) > 0, args.freeze)
         marks["host_timeout_s"] = round(time.time() - t0, 1)
         if not timed_out:
             steps.append("host did not time out the frozen client A")
