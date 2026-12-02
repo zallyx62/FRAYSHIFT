@@ -772,7 +772,7 @@ Scope: audit section 6 item 14b (finding M6, weapon-actor part). Branch `phase2/
 
 ### Not verified / limits
 
-- **Owner HUD ammo is one round trip late.** The owning client shows the server value. Local prediction is used only to gate the auto-reload.
+- **Owner HUD ammo is one round trip late.** The owning client shows the server value. Local prediction is used only to gate the auto-reload. (Fixed in section 48: the owner's HUD now shows the predicted value.)
 - **Pre-existing behaviour, not changed:**
   - After a server auto-reload, holding the trigger does not resume fire until it is pressed again (`bFiringRep` is level-triggered; review finding).
   - The touch/swap toggle path does not guard a None `CurrentWeapon` during the weapon resolve window.
@@ -1399,3 +1399,29 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 - The packaged test below does not exercise `/code`, `/join` or block lists (no EOS step in the packaged script): the change itself is verified only in PIE.
 
 **Packaged regression of `e82b3b4` (main, merge of PR #111):** `RunUAT BuildCookRun` Development Win64 to `D:\RIXE_Builds\dev-e82b3b4\Windows` (editor closed): `BUILD SUCCESSFUL` in 13 min 16 s. `Tools/packaged_listen_restart_test.py --travels 2 --tag p47`: `travels=2 host_listens=3 client_welcomes=3 bad_lines=0`, PASSED (logs `fps/Saved/Logs/p47_host.log` and `p47_client.log` in the build folder, not committed). No fatal error, ensure or Blueprint runtime error in either log.
+
+## 48. Phase 2 — owner HUD ammo shows the predicted value (2 December 2026)
+
+**Scope:** the section 24 limitation "Owner HUD ammo is one round trip late". The server stays the only authority on ammo (`CurrentBullets` is still written only on authority); only what the owning client displays changes.
+
+**Change (`BP_ShooterWeaponBase`):**
+- `RixeFire`: after `RixeConsumeAmmo`, the HUD now receives `RixeAmmoLocal` (server value on authority, `RixePredBullets` on clients) instead of the replicated `CurrentBullets`.
+- `OnRep_Current Bullets`: the owner's HUD receives `RixePredBullets` after the existing resync (refill raises it, otherwise min), so a late server value no longer pushes the display back up during a burst.
+- `RixeReloadDone`: the HUD receives the magazine size, which both branches have just set, instead of the possibly stale replicated value.
+- New `RixePredArm` / `RixePredResync`: each client-side shot (re)starts a 0.6 s timer. When it fires and no reload is running, `RixePredBullets` is reset to the server value and the owner's HUD is refreshed. This bounds the error when the server refused shots the client predicted (dead pawn, server gates); without it the HUD stayed too low until the next reload (seen in the first test run below).
+
+**Build:** `BP_ShooterWeaponBase` compiles with warnings treated as errors; only this asset changed.
+
+**Tests (PIE listen server + 1 client + bots, one PC, `NetEmulation.PktLag 150`, helper `Saved/rixe_hud_test.py`, not shipped; the HUD value is read from the client's `Bullet Counter UI` widget):**
+- First run, before the resync timer: client-only shots (server did not fire) left the HUD at 9 and 18 while the server had 30. This exposed the drift handled by `RixePredResync`.
+- Client burst, 24 ticks (server fire started through `ServerRixeAction 1` on the server copy, as the 14b helper does): at every sample the HUD equalled `RixePredBullets` and the server value and was one shot ahead of the replicated value (e.g. HUD 28, replicated 29). End 18/18/18. PASS
+- Client shots refused by the server (16 ticks, no server fire): HUD 16 → 10, then back to the server value 18 about 0.6 s after release. PASS
+- Host burst, 16 ticks: HUD, server and replicated values equal at every sample (30 → 22). PASS
+- Client burst until empty, 60 ticks: HUD equalled the server value at every sample and led the replicated value by two shots (one round trip); at 0 the auto-reload started and the HUD refilled to 30 with the server. PASS
+- 0 Blueprint runtime errors.
+
+**Not verified / limitations:**
+- One PC with emulated lag only; not tested between two machines or over the Internet.
+- The helper starts server fire directly on the server copy, so the server does not start a round trip late as with a real client RPC; in real play the HUD leads the replicated value by more, and the 0.6 s resync assumes a round trip shorter than that (a longer one only causes a short visual correction, then the min rule applies).
+- During the 0.6 s window after a refused shot the HUD may still show too few rounds; the auto-reload gate uses the same predicted value, as before.
+- No packaged build of this change yet.
