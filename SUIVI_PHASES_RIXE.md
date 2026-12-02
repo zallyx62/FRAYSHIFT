@@ -93,7 +93,7 @@ Le cahier des charges consolidé contient désormais **89 sections principales n
 |---|---|---|---|
 | 0 — Sécurisation et état des lieux | Sauvegardes vérifiées, audit de l'environnement, état reproductible et blocages identifiés | **Validée** (owner acceptance, 24 Nov 2026) | Evidence recorded in section 8 (verified backup, environment audit, secret scan) |
 | 1 — Première boucle FPS Windows jouable | Build Windows empaquetée et partie complète reproductible sur une carte pilote | **Validée** (owner acceptance, 24 Nov 2026) | Packaged Development build `aeaf808` tested locally with bots (section 8); not distributed, no network test (network tests belong to Phase 2) |
-| 2 — Fondations FPS, combat, réseau et carte pilote | Combat stable, autorité serveur testée, bots, tests réseau progressifs et régressions critiques corrigées | **Non vérifiée** | Corrections H1/S2, M4 + L6, M1, M2, M5 + L8, S1, M3, S6, M9 + L15, S4, S3 et item 14 (L1 + M7 + M6) documentées en sections 10–24, avec essais PIE et builds Development empaquetées. M8 réfuté (section 13). La partie M6 « armes répliquées » est traitée en section 24. Le défaut de travel du serveur d'écoute est corrigé et testé en build empaquetée sur boucle locale pour les deux modes d'hébergement (section 26). La phase reste bloquée : HUD propriétaire encore décalé d'un aller-retour, ramassage réservé au serveur depuis le 1er décembre (section 30), arrivée tardive testée seulement en boucle locale (section 28), et aucun test sur machines/réseaux distincts ni sur Internet. Les décisions ADS, sprint, scoring et délai de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` ; les règles de sprint (L13) sont implémentées et testées en PIE et en build empaquetée sur boucle locale (section 31) ; le temps de visée serveur (L2) est implémenté et testé en PIE (section 36) ; le délai de réapparition (3 s, +1 s après suicide), le crédit au départ d'un joueur touché et la protection contre le double comptage sont implémentés et testés en PIE (section 37). Update 1 Dec 2026: movement speed follows ADS progress (section 38) and flinch while aiming (section 39), both tested in PIE only. Update 2 Dec 2026: the owner's HUD now shows the predicted ammo value (section 48, PIE with emulated lag) and the local weapon swap is guarded against a missing current weapon (section 49, PIE); the "owner HUD one round trip late" blocker above is fixed in PIE; the packaged build of `5df9d3e` passes the listen/travel regression (section 50), but the HUD prediction itself was only measured in PIE. |
+| 2 — Fondations FPS, combat, réseau et carte pilote | Combat stable, autorité serveur testée, bots, tests réseau progressifs et régressions critiques corrigées | **Non vérifiée** | Corrections H1/S2, M4 + L6, M1, M2, M5 + L8, S1, M3, S6, M9 + L15, S4, S3 et item 14 (L1 + M7 + M6) documentées en sections 10–24, avec essais PIE et builds Development empaquetées. M8 réfuté (section 13). La partie M6 « armes répliquées » est traitée en section 24. Le défaut de travel du serveur d'écoute est corrigé et testé en build empaquetée sur boucle locale pour les deux modes d'hébergement (section 26). La phase reste bloquée : HUD propriétaire encore décalé d'un aller-retour, ramassage réservé au serveur depuis le 1er décembre (section 30), arrivée tardive testée seulement en boucle locale (section 28), et aucun test sur machines/réseaux distincts ni sur Internet. Les décisions ADS, sprint, scoring et délai de réapparition sont consignées dans `DECISIONS_GAMEPLAY_2026-11-25.md` ; les règles de sprint (L13) sont implémentées et testées en PIE et en build empaquetée sur boucle locale (section 31) ; le temps de visée serveur (L2) est implémenté et testé en PIE (section 36) ; le délai de réapparition (3 s, +1 s après suicide), le crédit au départ d'un joueur touché et la protection contre le double comptage sont implémentés et testés en PIE (section 37). Update 1 Dec 2026: movement speed follows ADS progress (section 38) and flinch while aiming (section 39), both tested in PIE only. Update 2 Dec 2026: the owner's HUD now shows the predicted ammo value (section 48, PIE with emulated lag) and the local weapon swap is guarded against a missing current weapon (section 49, PIE); the "owner HUD one round trip late" blocker above is fixed in PIE; the packaged build of `5df9d3e` passes the listen/travel regression (section 50), but the HUD prediction itself was only measured in PIE. A held trigger now resumes automatic fire after a reload (owner decision, section 51, PIE). |
 | 3 — EOS et parties privées | Identité, invitations, lobby privé, lancement, retour et reconnexion testés de bout en bout | **Non vérifiée** | Prototype documenté avec OnlineSubsystem Null et connexion IP directe ; aucun parcours EOS validé. Démarrée le 1er décembre 2026 à la demande du propriétaire (section 32) : plugins EOS activés, identifiants EOS tenus hors du dépôt, anti-spam du chat et sourdine locale du chat textuel testés en PIE et en build empaquetée. Update 1 Dec 2026: the EOS product exists (section 33) and anonymous EOS Connect login works in PIE and in a local packaged build (section 34). Update 2 Dec 2026: block, report and privacy rules (section 45), a shareable private-match code backed by an unlisted EOS lobby (section 46) and block lists respected when joining by code (section 47). Still missing: invitations, P2P/relay, voice on EOS, and tests on separate machines and networks (the code path has been tested on one PC only). |
 | 4 — Matchmaking public et contenu de lancement | File publique, lobby, groupes, départs/reconnexion, cartes et modes validés | **Non vérifiée** | Aucun rapport de validation du matchmaking public ou de l'ensemble du contenu de lancement |
 | 5 — Données durables et services communautaires | Progression/statistiques cohérentes, protégées et restaurables | **Non vérifiée** | Aucune preuve de phase enregistrée |
@@ -774,7 +774,7 @@ Scope: audit section 6 item 14b (finding M6, weapon-actor part). Branch `phase2/
 
 - **Owner HUD ammo is one round trip late.** The owning client shows the server value. Local prediction is used only to gate the auto-reload. (Fixed in section 48: the owner's HUD now shows the predicted value.)
 - **Pre-existing behaviour, not changed:**
-  - After a server auto-reload, holding the trigger does not resume fire until it is pressed again (`bFiringRep` is level-triggered; review finding). (Re-measured in section 49: server and client agree, no desync; resuming would be a gameplay choice.)
+  - After a server auto-reload, holding the trigger does not resume fire until it is pressed again (`bFiringRep` is level-triggered; review finding). (Re-measured in section 49: server and client agree, no desync; resuming would be a gameplay choice. Changed by owner decision in section 51: a held trigger now resumes fire.)
   - The touch/swap toggle path does not guard a None `CurrentWeapon` during the weapon resolve window. (Fixed in section 49.)
   - The pickup path `EventAddWeaponClass` is not authority-gated. No pickup is placed in the RIXE maps, so this is not exercised.
 - **The Action 9 loadout change was not observed:** the M1 rules defer it in the Arena map. The server-side rebuild path was exercised by every spawn, respawn and travel instead.
@@ -1440,7 +1440,7 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 - Normal swap through the guarded chain (client's own pawn, `Touch Switch Weapon` event): AR → Revolver. PASS
 - `CurrentWeapon` forced to None on the client's own pawn, then `Touch Switch Weapon`: the swap is skipped, `CurrentWeapon` stays None, and no `Accessed None` or Blueprint runtime error is logged. PASS
   - To force the value from Python, `Current Weapon` was made instance-editable for a test-only compile; the flag was reverted and the Blueprint recompiled before the asset was saved.
-- Held trigger through a server auto-reload (`fire 160`, 150 ms emulated lag, re-measuring the section 24 note): server, client prediction and HUD go 30 → 0, reload, refill to 30, then stop firing while the trigger is still held, on both sides (`hud!=pred` 0 of 62 samples). Behaviour is consistent; whether a held trigger should resume after a reload is a gameplay choice not covered by the spec or `DECISIONS_GAMEPLAY_2026-11-25.md`, so it is left unchanged.
+- Held trigger through a server auto-reload (`fire 160`, 150 ms emulated lag, re-measuring the section 24 note): server, client prediction and HUD go 30 → 0, reload, refill to 30, then stop firing while the trigger is still held, on both sides (`hud!=pred` 0 of 62 samples). Behaviour is consistent; whether a held trigger should resume after a reload is a gameplay choice not covered by the spec or `DECISIONS_GAMEPLAY_2026-11-25.md`, so it is left unchanged. (The owner then chose to resume fire; see section 51.)
 
 **Not verified / limitations:**
 - No negative control: the old graph was not re-run with a None weapon to show the original error.
@@ -1460,3 +1460,37 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 **Not verified / limitations:**
 - No input was driven in the packaged run: no shot, swap or reload, so the predicted HUD value (section 48) and the guarded swap (section 49) are not exercised in the packaged build, only shown not to break startup, listen, join and travel.
 - One PC, loopback only; not tested between two machines or over the Internet.
+
+## 51. Phase 2 — held trigger resumes automatic fire after a reload (2 December 2026)
+
+**Decision:** owner's answer on 2 December 2026, "Oui, reprendre" (yes, resume). Recorded in `DECISIONS_GAMEPLAY_2026-11-25.md` ("Owner decision, 2 December 2026: held trigger after a reload").
+
+**Change (code commit `f101b01`):**
+- `BP_ShooterWeaponBase`:
+  - `RixeReload` stores, in the new `RixeResumeFire` flag, whether the trigger was held on an automatic weapon when the reload started.
+  - `StopFiring` (trigger release, swap, death) clears the flag.
+  - At the end of `RixeReloadDone`, the new `RixeResumeAfterReload` restarts fire:
+    - on the owning client, the listen host and bots, from the flag;
+    - on the server for a remote client's pawn, from the controller's `RixeTriggerHeld`. The weapon flag cannot be used there, because the client's reload action (action 6) sets `bFiringRep` false, which stops the server copy and clears it. The resume goes through `ServerRixeAction 1`, so the usual server gates and `bFiringRep` replication apply.
+- `BP_ShooterPlayerController`:
+  - new `RixeTriggerHeld`, set by the new `RixeNoteTrigger` at the top of `ServerRixeAction`: action 1 sets it true, action 0 sets it false, and other actions leave it unchanged.
+- A semi-automatic weapon never resumes.
+
+**Build:** `BP_ShooterWeaponBase` and `BP_ShooterPlayerController` compile with warnings treated as errors; only these two assets changed.
+
+**Tests (PIE listen server + 1 client + bots, one PC, 150 ms emulated lag, helper `Saved/rixe_hud_test.py`, not shipped):**
+- Client, trigger held for 160 ticks (`fire 160`):
+  - Server, client prediction and HUD go 30 → 0, reload, then resume together on both sides (server 28 and client 29 at the first sample after the reload).
+  - They empty the second magazine, and the trigger is released during the second reload.
+  - After that reload, both sides refill to 30 and do not fire again. PASS
+  - Over 62 samples, the HUD equals the prediction in all 62 and equals the server value in 59; in the other 3 the HUD shows one more round than the server.
+- Host's own pawn, same procedure (`hostfire 160`): resume after the first reload; no resume after a release during the second reload. PASS
+- 0 `Accessed None` or Blueprint runtime errors in the editor log.
+- First attempt (not kept): with only the weapon flag, the client resumed but the server did not, because action 6 clears the server copy. The client then showed 0 rounds while the server still had 30. This led to the controller-side trigger state above.
+
+**Not verified / limitations:**
+- One PC with emulated lag only; no packaged build of this change yet; not tested between two machines or over the Internet.
+- The helper drives the server action directly instead of real mouse input. Real input follows the same path (`IA_Shoot` → `ServerRixeAction 1/0` and local `StartFiring` / `StopFiring`).
+- If a release (action 0) is refused by the server gate, for example when the action rate limit is reached, the server can resume while the client does not. The next release or press corrects it.
+- Swap, death and respawn during a reload were not re-tested with this change; those paths call `RixeCancelReload` / `StopFiring`, which clear the weapon flag.
+- The editor crashed once while making this change: a Blueprint was compiled while PIE was running. The weapon asset had already been saved; the controller edits were redone after a restart.
