@@ -1,0 +1,40 @@
+# Starts a Windows Sandbox VM (Hyper-V, uses this PC's own Windows image, no ISO)
+# that runs a headless RIXE listen host from a packaged build (net_vm_host.ps1),
+# then waits for the VM's address. Phase 2 item 5 test tooling.
+# Requires the optional feature Containers-DisposableClientVM (admin + reboot once).
+# Usage: powershell -File Tools\net_vm_start.ps1 -Build D:\RIXE_Builds\dev-<sha>\Windows
+param([Parameter(Mandatory = $true)][string]$Build, [int]$MemoryMB = 4096, [int]$TimeoutS = 300)
+
+$ErrorActionPreference = "Stop"
+$Build = (Resolve-Path $Build).Path
+$tools = $PSScriptRoot
+$logs = Join-Path $Build "fps\Saved\Logs"
+New-Item -ItemType Directory -Force $logs | Out-Null
+Remove-Item (Join-Path $logs "vm_ip.txt"), (Join-Path $logs "stop_host.flag"), (Join-Path $logs "host_exited.flag") -ErrorAction SilentlyContinue
+
+# Windows 10 maps folders to the sandbox user's desktop under their own name.
+$wsb = @"
+<Configuration>
+  <VGpu>Disable</VGpu>
+  <Networking>Enable</Networking>
+  <MemoryInMB>$MemoryMB</MemoryInMB>
+  <MappedFolders>
+    <MappedFolder><HostFolder>$Build</HostFolder><ReadOnly>false</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>$tools</HostFolder><ReadOnly>true</ReadOnly></MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\WDAGUtilityAccount\Desktop\$(Split-Path $tools -Leaf)\net_vm_host.ps1</Command>
+  </LogonCommand>
+</Configuration>
+"@
+$wsbPath = Join-Path $env:TEMP "rixe_net_vm.wsb"
+$wsb | Out-File $wsbPath -Encoding utf8
+Start-Process (Join-Path $env:WINDIR "System32\WindowsSandbox.exe") -ArgumentList "`"$wsbPath`""
+
+$deadline = (Get-Date).AddSeconds($TimeoutS)
+while (-not (Test-Path (Join-Path $logs "vm_ip.txt"))) {
+    if ((Get-Date) -gt $deadline) { Write-Output "FAILED: no VM address after $TimeoutS s"; exit 1 }
+    Start-Sleep 2
+}
+Write-Output ("VM_IP=" + (Get-Content (Join-Path $logs "vm_ip.txt") -Raw).Trim())
+Write-Output ("HOST_LOG=" + (Join-Path $logs "vm_host.log"))
