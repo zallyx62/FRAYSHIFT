@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generated_from_ref": "main",
   "generated_from_commit": "602259c89b8e846a689071608b50ada5458ac05d",
-  "asset_count": 539,
+  "asset_count": 547,
   "policy": "Inventory only. A path or filename is not proof of provenance, authorship, licence or redistribution rights. All 539 assets remain unverified and blocked from redistribution until evidence is recorded.",
   "assets": [
     {
@@ -2044,6 +2044,18 @@
       "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): authored only by the owner account and Claude Code sessions for the owner; references only /Engine/, Epic template and /Game/Rixe/ packages, which keep their own terms. Software (Blueprint/input logic): PolyForm Noncommercial 1.0.0."
     },
     {
+      "path": "Content/Rixe/Input/IA_Interact.uasset",
+      "git_blob_sha": "f17d1a38baae0425eba704df8f704c88a3e75fba",
+      "bytes": 1188,
+      "source_classification": "RIXE_ORIGINAL_OWNER_APPROVED",
+      "source_evidence": "Created 2 Dec 2026 by a Claude Code session for the owner (duplicate of the original RIXE IA_Reload, SUIVI 57.1). No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference. Import scan: /Script/EnhancedInput and /Game/Rixe/ only; no third-party path.",
+      "rights_holder": "RIXE rights holder (project owner)",
+      "license": "POLYFORM_NONCOMMERCIAL_1_0_0",
+      "redistribution": "RIXE_LICENCE",
+      "notes": "Original RIXE asset, licence assigned by the owner on 1 Dec 2026 (see clearance). Engine and Epic Example content it references keeps Epic's terms.",
+      "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): authored only by the owner account and Claude Code sessions for the owner; references only /Engine/, Epic template and /Game/Rixe/ packages, which keep their own terms. Software (Blueprint/input logic): PolyForm Noncommercial 1.0.0."
+    },
+    {
       "path": "Content/Rixe/Input/IA_Reload.uasset",
       "git_blob_sha": "070f11efc46e8dccab3088acc5d0cf64130a1fc6",
       "bytes": 1178,
@@ -2105,10 +2117,10 @@
     },
     {
       "path": "Content/Rixe/Input/IMC_Rixe.uasset",
-      "git_blob_sha": "f1f79b3094627fbb08cbfe97669cd427ad7fe384",
-      "bytes": 12093,
+      "git_blob_sha": "dbee97e950bde66dcaf1a38a5b716a460a100f37",
+      "bytes": 16338,
       "source_classification": "RIXE_ORIGINAL_OWNER_APPROVED",
-      "source_evidence": "No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference (2026-12-01). Git history: added only by the repository owner account and Claude Code sessions. Import-table scan (2026-12-01): references only /Engine/ content, /Game/Rixe/ and Epic template paths (FirstPerson, LevelPrototyping, Variant_Shooter, Weapons); no third-party paths.",
+      "source_evidence": "No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference (2026-12-01). Git history: added only by the repository owner account and Claude Code sessions. Import-table scan (2026-12-01): references only /Engine/ content, /Game/Rixe/ and Epic template paths (FirstPerson, LevelPrototyping, Variant_Shooter, Weapons); no third-party paths. Interactive doors wiring (SUIVI 57.1, 2 Dec 2026) by a Claude Code session; import scan still clean (/Engine/, Epic template paths, /Game/Rixe/, /Script/fps only). IA_Interact mapped to E.",
       "rights_holder": "RIXE rights holder (project owner)",
       "license": "POLYFORM_NONCOMMERCIAL_1_0_0",
       "redistribution": "RIXE_LICENCE",
@@ -2285,10 +2297,10 @@
     },
     {
       "path": "Content/Rixe/UI/WBP_RixeMenu.uasset",
-      "git_blob_sha": "708ee42d5bbbe592a7feb1b83baa45fa97f8c12b",
-      "bytes": 2027935,
+      "git_blob_sha": "a5d14c3df32cc67dc5152ed373efc0689ff1ef23",
+      "bytes": 2046850,
       "source_classification": "RIXE_ORIGINAL_OWNER_APPROVED",
-      "source_evidence": "No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference (2026-12-01). Git history: added only by the repository owner account and Claude Code sessions. Import-table scan (2026-12-01): references only /Engine/ content, /Game/Rixe/ and Epic template paths (FirstPerson, LevelPrototyping, Variant_Shooter, Weapons); no third-party paths. Private match code join branch in BtnJoin, 2 Dec 2026.",
+      "source_evidence": "No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference (2026-12-01). Git history: added only by the repository owner account and Claude Code sessions. Import-table scan (2026-12-01): references only /Engine/ content, /Game/Rixe/ and Epic template paths (FirstPerson, LevelPrototyping, Variant_Shooter, Weapons); no third-party paths. Private match code join branch in BtnJoin, 2 Dec 2026. Interactive doors wiring (SUIVI 57.1, 2 Dec 2026) by a Claude Code session; import scan still clean (/Engine/, Epic template paths, /Game/Rixe/, /Script/fps only). Interact key row added.",
       "rights_holder": "RIXE rights holder (project owner)",
       "license": "POLYFORM_NONCOMMERCIAL_1_0_0",
       "redistribution": "RIXE_LICENCE",
@@ -3086,10 +3098,10 @@
     },
     {
       "path": "Content/Variant_Shooter/Blueprints/BP_ShooterCharacter.uasset",
-      "git_blob_sha": "244d75a5e06a50f519022e8ae5daa0566faed6f0",
-      "bytes": 2212315,
+      "git_blob_sha": "5ab0bc9c0f07d9bc2ec83370859debb325b8c99b",
+      "bytes": 2219431,
       "source_classification": "EPIC_EXAMPLE_DERIVATIVE_MODIFIED",
-      "source_evidence": "Same path as Variant_Shooter/Blueprints/BP_ShooterCharacter.uasset in the UE 5.8 First Person Blueprint template (Templates/TP_FirstPersonBP) with Arena Shooter variant packs (TemplateResources High/Characters, High/LevelPrototyping, High/Input, Standard/Weapons, Standard/Variant_Shooter), reassembled from the local install D:/UE_5.8 on 2026-12-01; bytes differ (modified or resaved in this project). Tools/audit_template_provenance.py, 2026-12-01. Updated 2026-12-01: server-only gate added to EventAddWeaponClass by a Claude Code session (SUIVI section 30); import scan still clean. Updated 2026-12-01: sprint-rule variables/functions (audit L13, SUIVI section 31) added by a Claude Code session; no new imports outside /Engine/, Epic template paths and /Game/Rixe/. Updated for flinch (SUIVI 39). Updated for audit L3/L5/L7/L9/L10 (SUIVI 40). Updated for audit S7 (SUIVI 44). Local swap guarded by IsValid(CurrentWeapon) (SUIVI 49). Server swap clears bFiringRep (SUIVI 51)",
+      "source_evidence": "Same path as Variant_Shooter/Blueprints/BP_ShooterCharacter.uasset in the UE 5.8 First Person Blueprint template (Templates/TP_FirstPersonBP) with Arena Shooter variant packs (TemplateResources High/Characters, High/LevelPrototyping, High/Input, Standard/Weapons, Standard/Variant_Shooter), reassembled from the local install D:/UE_5.8 on 2026-12-01; bytes differ (modified or resaved in this project). Tools/audit_template_provenance.py, 2026-12-01. Updated 2026-12-01: server-only gate added to EventAddWeaponClass by a Claude Code session (SUIVI section 30); import scan still clean. Updated 2026-12-01: sprint-rule variables/functions (audit L13, SUIVI section 31) added by a Claude Code session; no new imports outside /Engine/, Epic template paths and /Game/Rixe/. Updated for flinch (SUIVI 39). Updated for audit L3/L5/L7/L9/L10 (SUIVI 40). Updated for audit S7 (SUIVI 44). Local swap guarded by IsValid(CurrentWeapon) (SUIVI 49). Server swap clears bFiringRep (SUIVI 51). Interactive doors wiring (SUIVI 57.1, 2 Dec 2026) by a Claude Code session; import scan still clean (/Engine/, Epic template paths, /Game/Rixe/, /Script/fps only). IA_Interact calls RixeInteract.",
       "rights_holder": "Epic Games, Inc. (base Example); project modifications",
       "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
       "redistribution": "EPIC_EULA_TERMS_ONLY",
@@ -3349,14 +3361,15 @@
     },
     {
       "path": "Content/Variant_Shooter/Lvl_ArenaShooter.umap",
-      "git_blob_sha": "2768eb670e609594cdf8df6cca226802657406d3",
-      "bytes": 12277,
-      "source_classification": "EPIC_EXAMPLE_VERIFIED_EXACT",
-      "source_evidence": "Git blob SHA-1 identical to Variant_Shooter/Lvl_ArenaShooter.umap in the UE 5.8 First Person Blueprint template (Templates/TP_FirstPersonBP) with Arena Shooter variant packs (TemplateResources High/Characters, High/LevelPrototyping, High/Input, Standard/Weapons, Standard/Variant_Shooter), reassembled from the local install D:/UE_5.8 on 2026-12-01. Tools/audit_template_provenance.py, 2026-12-01.",
-      "rights_holder": "Epic Games, Inc.",
-      "license": "EPIC_UNREAL_EULA_EXAMPLE",
+      "git_blob_sha": "d87e9f18c205c7f050fdc1543c0d59258120eef5",
+      "bytes": 12209,
+      "source_classification": "EPIC_EXAMPLE_DERIVATIVE_MODIFIED",
+      "source_evidence": "Byte-identical to Variant_Shooter/Lvl_ArenaShooter.umap in the UE 5.8 First Person BP + Arena Shooter reference until 2 Dec 2026 (Tools/audit_template_provenance.py, 2026-12-01); then map resaved after replacing the template BP_DoorFrame with ARixeDoor actors. Interactive doors wiring (SUIVI 57.1, 2 Dec 2026) by a Claude Code session; import scan still clean (/Engine/, Epic template paths, /Game/Rixe/, /Script/fps only).",
+      "rights_holder": "Epic Games, Inc. (base Example); project modifications",
+      "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
       "redistribution": "EPIC_EULA_TERMS_ONLY",
-      "notes": "Unmodified Epic template Example. Governed only by the Unreal Engine EULA; never by PolyForm or CC BY-NC. Any change to the bytes invalidates this record."
+      "notes": "Epic Example modified in this project. Stays under the Unreal Engine EULA; never PolyForm or CC BY-NC. Import-table scan (2026-12-01): references only /Engine/, Epic template paths and /Game/Rixe/; no third-party path. Redistributable as a modified Example (EULA 5(b)) since the owner decision of 1 Dec 2026.",
+      "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): modified Epic Example redistributed under Unreal EULA section 5(b) only; never under a RIXE licence. Not legal advice."
     },
     {
       "path": "Content/Variant_Shooter/UI/M_BulletCounter.uasset",
@@ -4383,6 +4396,18 @@
       "notes": "Unmodified Epic template Example. Governed only by the Unreal Engine EULA; never by PolyForm or CC BY-NC. Any change to the bytes invalidates this record."
     },
     {
+      "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/0/01/XTOCNT9XUMCDJFJ8RA6DMG.uasset",
+      "git_blob_sha": "a85e37e4970eecab78ffeb136edeb0723fb8be07",
+      "bytes": 3945,
+      "source_classification": "EPIC_EXAMPLE_MAP_DATA_ADDED",
+      "source_evidence": "Added 2 Dec 2026 by a Claude Code session (interactive doors, SUIVI 57.1): ARixeDoor or static door-frame actor (template meshes) or its level data. No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference. Import scan: /Engine/, Epic template paths, /Game/Rixe/ and /Script/fps only.",
+      "rights_holder": "Epic Games, Inc. (base Example map); project modifications",
+      "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
+      "redistribution": "EPIC_EULA_TERMS_ONLY",
+      "notes": "Project-added actor/object data of the Epic Example map. Stays under the Unreal Engine EULA as part of a modified Example; never PolyForm or CC BY-NC.",
+      "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): map data added to the Epic Example map Lvl_ArenaShooter, referencing only /Engine/, Epic template and /Game/Rixe/ packages; part of a modified Example under Unreal EULA section 5(b). Not legal advice."
+    },
+    {
       "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/0/3V/OL4ZN1YHXCGPU83HYC2PAJ.uasset",
       "git_blob_sha": "ad3ed564e0b71cb8d2b18d66fb69f01e8db898f1",
       "bytes": 4393,
@@ -4405,6 +4430,18 @@
       "redistribution": "EPIC_EULA_TERMS_ONLY",
       "notes": "Epic Example modified in this project. Stays under the Unreal Engine EULA; never PolyForm or CC BY-NC. Import-table scan (2026-12-01): references only /Engine/, Epic template paths and /Game/Rixe/; no third-party path. Redistributable as a modified Example (EULA 5(b)) since the owner decision of 1 Dec 2026.",
       "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): modified Epic Example redistributed under Unreal EULA section 5(b) only; never under a RIXE licence. Not legal advice."
+    },
+    {
+      "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/0/9L/93M56UDPK8Y09PATJ820CT.uasset",
+      "git_blob_sha": "39d918abd60bab421026a4ef9aea3754cf3112ec",
+      "bytes": 3835,
+      "source_classification": "EPIC_EXAMPLE_MAP_DATA_ADDED",
+      "source_evidence": "Added 2 Dec 2026 by a Claude Code session (interactive doors, SUIVI 57.1): ARixeDoor or static door-frame actor (template meshes) or its level data. No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference. Import scan: /Engine/, Epic template paths, /Game/Rixe/ and /Script/fps only.",
+      "rights_holder": "Epic Games, Inc. (base Example map); project modifications",
+      "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
+      "redistribution": "EPIC_EULA_TERMS_ONLY",
+      "notes": "Project-added actor/object data of the Epic Example map. Stays under the Unreal Engine EULA as part of a modified Example; never PolyForm or CC BY-NC.",
+      "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): map data added to the Epic Example map Lvl_ArenaShooter, referencing only /Engine/, Epic template and /Game/Rixe/ packages; part of a modified Example under Unreal EULA section 5(b). Not legal advice."
     },
     {
       "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/0/AQ/PD9G3EOREMOM40DNFF2V89.uasset",
@@ -4545,6 +4582,18 @@
       "license": "EPIC_UNREAL_EULA_EXAMPLE",
       "redistribution": "EPIC_EULA_TERMS_ONLY",
       "notes": "Unmodified Epic template Example. Governed only by the Unreal Engine EULA; never by PolyForm or CC BY-NC. Any change to the bytes invalidates this record."
+    },
+    {
+      "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/1/6H/3WTO6YVRI863SAF2EYBYSJ.uasset",
+      "git_blob_sha": "b0bf3ecfc49b91754b23a409fd6cd863594dafbe",
+      "bytes": 4905,
+      "source_classification": "EPIC_EXAMPLE_MAP_DATA_ADDED",
+      "source_evidence": "Added 2 Dec 2026 by a Claude Code session (interactive doors, SUIVI 57.1): ARixeDoor or static door-frame actor (template meshes) or its level data. No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference. Import scan: /Engine/, Epic template paths, /Game/Rixe/ and /Script/fps only.",
+      "rights_holder": "Epic Games, Inc. (base Example map); project modifications",
+      "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
+      "redistribution": "EPIC_EULA_TERMS_ONLY",
+      "notes": "Project-added actor/object data of the Epic Example map. Stays under the Unreal Engine EULA as part of a modified Example; never PolyForm or CC BY-NC.",
+      "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): map data added to the Epic Example map Lvl_ArenaShooter, referencing only /Engine/, Epic template and /Game/Rixe/ packages; part of a modified Example under Unreal EULA section 5(b). Not legal advice."
     },
     {
       "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/1/B5/4LIGS8YKY5VLJ66OROZMJC.uasset",
@@ -4733,6 +4782,18 @@
       "redistribution": "EPIC_EULA_TERMS_ONLY",
       "notes": "Epic Example modified in this project. Stays under the Unreal Engine EULA; never PolyForm or CC BY-NC. Import-table scan (2026-12-01): references only /Engine/, Epic template paths and /Game/Rixe/; no third-party path. Redistributable as a modified Example (EULA 5(b)) since the owner decision of 1 Dec 2026.",
       "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): modified Epic Example redistributed under Unreal EULA section 5(b) only; never under a RIXE licence. Not legal advice."
+    },
+    {
+      "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/2/S9/TYHO1I5AADUHNIEH13X844.uasset",
+      "git_blob_sha": "bdcb1ea647073212dfce31a0f7effb812f90d51d",
+      "bytes": 3831,
+      "source_classification": "EPIC_EXAMPLE_MAP_DATA_ADDED",
+      "source_evidence": "Added 2 Dec 2026 by a Claude Code session (interactive doors, SUIVI 57.1): ARixeDoor or static door-frame actor (template meshes) or its level data. No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference. Import scan: /Engine/, Epic template paths, /Game/Rixe/ and /Script/fps only.",
+      "rights_holder": "Epic Games, Inc. (base Example map); project modifications",
+      "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
+      "redistribution": "EPIC_EULA_TERMS_ONLY",
+      "notes": "Project-added actor/object data of the Epic Example map. Stays under the Unreal Engine EULA as part of a modified Example; never PolyForm or CC BY-NC.",
+      "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): map data added to the Epic Example map Lvl_ArenaShooter, referencing only /Engine/, Epic template and /Game/Rixe/ packages; part of a modified Example under Unreal EULA section 5(b). Not legal advice."
     },
     {
       "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/2/SS/Q3LZSLH2QL689GZTWB75ZJ.uasset",
@@ -5137,6 +5198,18 @@
       "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): modified Epic Example redistributed under Unreal EULA section 5(b) only; never under a RIXE licence. Not legal advice."
     },
     {
+      "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/5/ZS/BXG41VMSFY62WDZBHE09RO.uasset",
+      "git_blob_sha": "7764795306198271fb10db2f3e0c148dd2e1884e",
+      "bytes": 5019,
+      "source_classification": "EPIC_EXAMPLE_MAP_DATA_ADDED",
+      "source_evidence": "Added 2 Dec 2026 by a Claude Code session (interactive doors, SUIVI 57.1): ARixeDoor or static door-frame actor (template meshes) or its level data. No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference. Import scan: /Engine/, Epic template paths, /Game/Rixe/ and /Script/fps only.",
+      "rights_holder": "Epic Games, Inc. (base Example map); project modifications",
+      "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
+      "redistribution": "EPIC_EULA_TERMS_ONLY",
+      "notes": "Project-added actor/object data of the Epic Example map. Stays under the Unreal Engine EULA as part of a modified Example; never PolyForm or CC BY-NC.",
+      "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): map data added to the Epic Example map Lvl_ArenaShooter, referencing only /Engine/, Epic template and /Game/Rixe/ packages; part of a modified Example under Unreal EULA section 5(b). Not legal advice."
+    },
+    {
       "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/6/U7/SLUO9D3OQ8XTG638HAX9IC.uasset",
       "git_blob_sha": "6278dece3cc9e9902764b2e15563ca881a9ca23f",
       "bytes": 4509,
@@ -5170,6 +5243,18 @@
       "redistribution": "EPIC_EULA_TERMS_ONLY",
       "notes": "Epic Example modified in this project. Stays under the Unreal Engine EULA; never PolyForm or CC BY-NC. Import-table scan (2026-12-01): references only /Engine/, Epic template paths and /Game/Rixe/; no third-party path. Redistributable as a modified Example (EULA 5(b)) since the owner decision of 1 Dec 2026.",
       "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): modified Epic Example redistributed under Unreal EULA section 5(b) only; never under a RIXE licence. Not legal advice."
+    },
+    {
+      "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/7/44/4EYYKJ5EJ6Y3X9NPI3ARJW.uasset",
+      "git_blob_sha": "9a8d4ece9162523ebe7edc3f845e976ecf735f8f",
+      "bytes": 3945,
+      "source_classification": "EPIC_EXAMPLE_MAP_DATA_ADDED",
+      "source_evidence": "Added 2 Dec 2026 by a Claude Code session (interactive doors, SUIVI 57.1): ARixeDoor or static door-frame actor (template meshes) or its level data. No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference. Import scan: /Engine/, Epic template paths, /Game/Rixe/ and /Script/fps only.",
+      "rights_holder": "Epic Games, Inc. (base Example map); project modifications",
+      "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
+      "redistribution": "EPIC_EULA_TERMS_ONLY",
+      "notes": "Project-added actor/object data of the Epic Example map. Stays under the Unreal Engine EULA as part of a modified Example; never PolyForm or CC BY-NC.",
+      "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): map data added to the Epic Example map Lvl_ArenaShooter, referencing only /Engine/, Epic template and /Game/Rixe/ packages; part of a modified Example under Unreal EULA section 5(b). Not legal advice."
     },
     {
       "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/7/6E/A5GQSRU3Z0PTOMRZ3D0ORA.uasset",
@@ -5397,14 +5482,15 @@
     },
     {
       "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/9/4D/7JH5795OQ5C7U8ORAKRBVL.uasset",
-      "git_blob_sha": "77a98d6397c8f37aa4fc39a7e6f943206cf16c2d",
-      "bytes": 35918,
-      "source_classification": "EPIC_EXAMPLE_VERIFIED_EXACT",
-      "source_evidence": "Git blob SHA-1 identical to __ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/9/4D/7JH5795OQ5C7U8ORAKRBVL.uasset in the UE 5.8 First Person Blueprint template (Templates/TP_FirstPersonBP) with Arena Shooter variant packs (TemplateResources High/Characters, High/LevelPrototyping, High/Input, Standard/Weapons, Standard/Variant_Shooter), reassembled from the local install D:/UE_5.8 on 2026-12-01. Tools/audit_template_provenance.py, 2026-12-01.",
-      "rights_holder": "Epic Games, Inc.",
-      "license": "EPIC_UNREAL_EULA_EXAMPLE",
+      "git_blob_sha": "cf1c55fd3eb559b0a8b2738dc5d9c4220d585a7e",
+      "bytes": 24738,
+      "source_classification": "EPIC_EXAMPLE_DERIVATIVE_MODIFIED",
+      "source_evidence": "Byte-identical to __ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/9/4D/7JH5795OQ5C7U8ORAKRBVL.uasset in the UE 5.8 First Person BP + Arena Shooter reference until 2 Dec 2026 (Tools/audit_template_provenance.py, 2026-12-01); then external actor resaved by the same level edit. Interactive doors wiring (SUIVI 57.1, 2 Dec 2026) by a Claude Code session; import scan still clean (/Engine/, Epic template paths, /Game/Rixe/, /Script/fps only).",
+      "rights_holder": "Epic Games, Inc. (base Example); project modifications",
+      "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
       "redistribution": "EPIC_EULA_TERMS_ONLY",
-      "notes": "Unmodified Epic template Example. Governed only by the Unreal Engine EULA; never by PolyForm or CC BY-NC. Any change to the bytes invalidates this record."
+      "notes": "Epic Example modified in this project. Stays under the Unreal Engine EULA; never PolyForm or CC BY-NC. Import-table scan (2026-12-01): references only /Engine/, Epic template paths and /Game/Rixe/; no third-party path. Redistributable as a modified Example (EULA 5(b)) since the owner decision of 1 Dec 2026.",
+      "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): modified Epic Example redistributed under Unreal EULA section 5(b) only; never under a RIXE licence. Not legal advice."
     },
     {
       "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/9/C7/K8Y1HU91W2SLSFTI6UDC3H.uasset",
@@ -5459,18 +5545,6 @@
       "bytes": 4391,
       "source_classification": "EPIC_EXAMPLE_DERIVATIVE_MODIFIED",
       "source_evidence": "Same path as __ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/9/JS/RJ3J2T1OH2FWG75BRZ6IYX.uasset in the UE 5.8 First Person Blueprint template (Templates/TP_FirstPersonBP) with Arena Shooter variant packs (TemplateResources High/Characters, High/LevelPrototyping, High/Input, Standard/Weapons, Standard/Variant_Shooter), reassembled from the local install D:/UE_5.8 on 2026-12-01; bytes differ (modified or resaved in this project). Tools/audit_template_provenance.py, 2026-12-01.",
-      "rights_holder": "Epic Games, Inc. (base Example); project modifications",
-      "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
-      "redistribution": "EPIC_EULA_TERMS_ONLY",
-      "notes": "Epic Example modified in this project. Stays under the Unreal Engine EULA; never PolyForm or CC BY-NC. Import-table scan (2026-12-01): references only /Engine/, Epic template paths and /Game/Rixe/; no third-party path. Redistributable as a modified Example (EULA 5(b)) since the owner decision of 1 Dec 2026.",
-      "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): modified Epic Example redistributed under Unreal EULA section 5(b) only; never under a RIXE licence. Not legal advice."
-    },
-    {
-      "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/9/NJ/PHZO5SC7UIW31JMH3GGC87.uasset",
-      "git_blob_sha": "ff87019f2d0e714477d81574aadef7a0e6fe5ab0",
-      "bytes": 12285,
-      "source_classification": "EPIC_EXAMPLE_DERIVATIVE_MODIFIED",
-      "source_evidence": "Same path as __ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/9/NJ/PHZO5SC7UIW31JMH3GGC87.uasset in the UE 5.8 First Person Blueprint template (Templates/TP_FirstPersonBP) with Arena Shooter variant packs (TemplateResources High/Characters, High/LevelPrototyping, High/Input, Standard/Weapons, Standard/Variant_Shooter), reassembled from the local install D:/UE_5.8 on 2026-12-01; bytes differ (modified or resaved in this project). Tools/audit_template_provenance.py, 2026-12-01.",
       "rights_holder": "Epic Games, Inc. (base Example); project modifications",
       "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
       "redistribution": "EPIC_EULA_TERMS_ONLY",
@@ -5615,6 +5689,18 @@
       "license": "EPIC_UNREAL_EULA_EXAMPLE",
       "redistribution": "EPIC_EULA_TERMS_ONLY",
       "notes": "Unmodified Epic template Example. Governed only by the Unreal Engine EULA; never by PolyForm or CC BY-NC. Any change to the bytes invalidates this record."
+    },
+    {
+      "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/B/7M/J903ENW9W4ZWMLBN9RWMR6.uasset",
+      "git_blob_sha": "8673f19c55f7f9d16b03e7265094c39c36c88dd8",
+      "bytes": 3949,
+      "source_classification": "EPIC_EXAMPLE_MAP_DATA_ADDED",
+      "source_evidence": "Added 2 Dec 2026 by a Claude Code session (interactive doors, SUIVI 57.1): ARixeDoor or static door-frame actor (template meshes) or its level data. No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference. Import scan: /Engine/, Epic template paths, /Game/Rixe/ and /Script/fps only.",
+      "rights_holder": "Epic Games, Inc. (base Example map); project modifications",
+      "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
+      "redistribution": "EPIC_EULA_TERMS_ONLY",
+      "notes": "Project-added actor/object data of the Epic Example map. Stays under the Unreal Engine EULA as part of a modified Example; never PolyForm or CC BY-NC.",
+      "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): map data added to the Epic Example map Lvl_ArenaShooter, referencing only /Engine/, Epic template and /Game/Rixe/ packages; part of a modified Example under Unreal EULA section 5(b). Not legal advice."
     },
     {
       "path": "Content/__ExternalActors__/Variant_Shooter/Lvl_ArenaShooter/B/9V/RB4Z65P6ZXTUNWTFN9LBS2.uasset",
@@ -6061,6 +6147,18 @@
       "license": "EPIC_UNREAL_EULA_EXAMPLE",
       "redistribution": "EPIC_EULA_TERMS_ONLY",
       "notes": "Unmodified Epic template Example. Governed only by the Unreal Engine EULA; never by PolyForm or CC BY-NC. Any change to the bytes invalidates this record."
+    },
+    {
+      "path": "Content/__ExternalObjects__/Variant_Shooter/Lvl_ArenaShooter/3/AP/GZWHQC9XI6NRDV1IUBVTMU.uasset",
+      "git_blob_sha": "13501f00c1e06c909173fcb7f742c7446cc21dc9",
+      "bytes": 1895,
+      "source_classification": "EPIC_EXAMPLE_MAP_DATA_ADDED",
+      "source_evidence": "Added 2 Dec 2026 by a Claude Code session (interactive doors, SUIVI 57.1): ARixeDoor or static door-frame actor (template meshes) or its level data. No binary or path match in the UE 5.8 First Person BP + Arena Shooter reference. Import scan: /Engine/, Epic template paths, /Game/Rixe/ and /Script/fps only.",
+      "rights_holder": "Epic Games, Inc. (base Example map); project modifications",
+      "license": "EPIC_UNREAL_EULA_EXAMPLE_DERIVATIVE",
+      "redistribution": "EPIC_EULA_TERMS_ONLY",
+      "notes": "Project-added actor/object data of the Epic Example map. Stays under the Unreal Engine EULA as part of a modified Example; never PolyForm or CC BY-NC.",
+      "clearance": "Owner decision of 1 December 2026 (licence resolution, PRIORITY_LICENCE_RESOLUTION_2026-11-29.md): map data added to the Epic Example map Lvl_ArenaShooter, referencing only /Engine/, Epic template and /Game/Rixe/ packages; part of a modified Example under Unreal EULA section 5(b). Not legal advice."
     },
     {
       "path": "Content/__ExternalObjects__/Variant_Shooter/Lvl_ArenaShooter/4/WR/7CEH4H65LV3H3J89K9F2WF.uasset",
