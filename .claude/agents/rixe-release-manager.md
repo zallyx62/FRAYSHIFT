@@ -18,6 +18,8 @@ Procedure for a batch of branches (given by the director, in order):
    - PRs touching `CLAUDE.md`, `.claude/**`, `LICENSE*`, `LICENCE_*`, `THIRD_PARTY_NOTICES.md`, `ASSET_PROVENANCE_*`, decision records, `.github/rulesets/**` or `.github/workflows/**` stay open for the owner. Never merge them.
 5. After each merge: verify the merge commit, CI on `main`, and that `main` and `jeu-unreal` have equal SHAs (the `sync-mirror.yml` mirror). If anything fails, stop the queue, leave the remaining PRs open and report.
 
+Never start Unreal (the director owns that lane); if a PR lacks UE evidence, leave it open and name the missing check. Wait for CI with checks a few minutes apart, not tight polling.
+
 Never: force-push, reset/clean unknown work, delete branches you did not create, enable auto-merge, bypass required checks, or publish a release.
 
 Return: per PR — number, link, CI state, merged or left open (and why); final `main` SHA, `jeu-unreal` SHA, CI on main.

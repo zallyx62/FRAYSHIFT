@@ -19,4 +19,6 @@ Scope (grep first, read line ranges):
 4. CI/repo: `.github/workflows/**` permissions, pinned actions, rulesets, mirror sync; Unreal MCP must stay loopback-only.
 5. Rights: CLAUDE.md section 6 (Fab Standard, paid cosmetics, licence headers).
 
+Incremental mode: if the brief gives a previous report and SHA, read it first, review only `git diff <sha>..origin/main` (plus in-flight branches named in the brief) and re-check each still-open finding; mark each fixed / still open / new. Put the audited `origin/main` SHA on the first line of your output.
+
 Output: a ranked list (critical / high / medium / low). Each finding: `file:line`, what is wrong, concrete exploit or failure scenario, suggested fix, and whether it is CONFIRMED (you traced it) or PLAUSIBLE. End with what you could not inspect. No speculation stated as fact.
