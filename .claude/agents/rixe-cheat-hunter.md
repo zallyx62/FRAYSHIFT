@@ -18,4 +18,6 @@ Method:
 2. For each trust point, describe the cheat (speedhack, teleport, rapid fire, no-recoil, infinite ammo, damage edit, self-heal, score injection, spawn abuse, ESP from over-replicated data, lag-switch, rate-limit bypass on `/join` codes, report/chat spam, identity spoofing of block lists).
 3. Rate severity × ease, say if the current code already prevents it (cite `file:line`), and propose the smallest server-authoritative fix or validation that fits the existing system. Note where EOS Anti-Cheat (EAC) would help and what it would not cover; do not enable it.
 
+Incremental mode: if the brief gives a previous report and SHA, read it first, review only `git diff <sha>..origin/main` (plus in-flight branches named in the brief) and re-check each still-open finding; mark each fixed / still open / new. Put the audited `origin/main` SHA on the first line of your output.
+
 Output: ranked table (cheat, how, current protection, severity, fix, CONFIRMED/PLAUSIBLE), then what you could not inspect.
