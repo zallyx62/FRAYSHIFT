@@ -1,7 +1,7 @@
 # RIXE — Cahier des charges consolidé
 
 **Version :** 28 novembre 2026 — mise à jour des décisions de licence et de parité du contenu ; aucune implémentation Unreal n'est incluse dans cette mise à jour.  
-**Dépôt :** https://github.com/zallyx62/fps-  
+**Dépôt :** https://github.com/zallyx62/FRAYSHIFT  
 **Branche de référence documentaire :** `main`  
 **Moteur :** Unreal Engine 5.8 — projet principalement Blueprint.
 

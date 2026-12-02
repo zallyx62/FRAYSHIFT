@@ -135,7 +135,7 @@ def build_report(
     return {
         "schema_version": 1,
         "purpose": "evidence-only comparison; no licence clearance or manifest changes",
-        "repository": "zallyx62/fps-",
+        "repository": "zallyx62/FRAYSHIFT",
         "manifest_path": "ASSET_PROVENANCE_MANIFEST.json",
         "reference_engine_version": reference_engine_version,
         "reference_template": reference_template,
