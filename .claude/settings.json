@@ -1,0 +1,15 @@
+{
+  "model": "sonnet",
+  "permissions": {
+    "deny": [
+      "Read(./CAHIER_DES_CHARGES_RIXE.md)",
+      "Read(./Config/DefaultEditor.ini)",
+      "Read(./Intermediate/**)",
+      "Read(./Saved/**)",
+      "Read(./Binaries/**)",
+      "Read(./DerivedDataCache/**)",
+      "Read(./**/*.uasset)",
+      "Read(./**/*.umap)"
+    ]
+  }
+}
