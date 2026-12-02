@@ -1,6 +1,7 @@
 // RIXE phase 3 (private path): shareable private-match code through EOS Lobbies.
 #include "RixePrivateCodeSubsystem.h"
 #include "RixeOnlineSubsystem.h"
+#include "RixeSafetySubsystem.h"
 
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -116,6 +117,30 @@ namespace RixeCode
 		delete W;
 	}
 
+	static FString UserIdString(EOS_ProductUserId Id)
+	{
+		char Buffer[EOS_PRODUCTUSERID_MAX_LENGTH + 1] = {};
+		int32_t Len = sizeof(Buffer);
+		return Id && EOS_ProductUserId_ToString(Id, Buffer, &Len) == EOS_EResult::EOS_Success ? FString(UTF8_TO_TCHAR(Buffer)) : FString();
+	}
+
+	static void EOS_CALL OnMemberStatus(const EOS_Lobby_LobbyMemberStatusReceivedCallbackInfo* D)
+	{
+		FWeak* W = static_cast<FWeak*>(D->ClientData);
+		if (URixePrivateCodeSubsystem* S = W ? W->Get() : nullptr)
+		{
+			S->HandleMemberStatus(LobbyIdString(D->LobbyId), UserIdString(D->TargetUserId), (int32)D->CurrentStatus);
+		}
+	}
+
+	static void EOS_CALL OnKicked(const EOS_Lobby_KickMemberCallbackInfo* D)
+	{
+		if (EOS_EResult_IsOperationComplete(D->ResultCode))
+		{
+			UE_LOG(LogRixeCode, Log, TEXT("Removed a blocked player from the private lobby: %s"), UTF8_TO_TCHAR(EOS_EResult_ToString(D->ResultCode)));
+		}
+	}
+
 	/** Shows an asynchronous result in this game instance's chat box (WBP_RixeHUD.RixeLocalNote, shown as "> note"). */
 	static void ShowNote(const UGameInstance* GI, const FString& Note)
 	{
@@ -206,7 +231,9 @@ void URixePrivateCodeSubsystem::Deinitialize()
 	if (UGameInstance* GI = GetGameInstance())
 	{
 		GI->GetTimerManager().ClearTimer(WatchdogHandle);
+		GI->GetTimerManager().ClearTimer(ConfirmHandle);
 	}
+	UnregisterMemberNotify();
 	if (bCreateBusy)
 	{
 		bRevokeRequested = true;	// OnCreated destroys the lobby once it exists (weak pointer is null by then)
@@ -218,7 +245,7 @@ void URixePrivateCodeSubsystem::Deinitialize()
 
 void URixePrivateCodeSubsystem::Watchdog()
 {
-	if (CurrentLobbyId.IsEmpty())
+	if (CurrentLobbyId.IsEmpty() || bCreateBusy)	// expiry is set only once the creation finishes
 	{
 		return;
 	}
@@ -460,6 +487,7 @@ void URixePrivateCodeSubsystem::HandleUpdated(int32 Result)
 	}
 	CurrentCode = PendingCode;
 	CurrentExpiry = PendingExpiry;
+	RegisterMemberNotify();
 	FinishCreate(true, FString::Printf(TEXT("Code de partie : %s (valable %d min, %d joueurs)."), *CurrentCode,
 		(int32)((CurrentExpiry - FDateTime::UtcNow().ToUnixTimestamp() + 30) / 60), PendingUses));
 }
@@ -587,17 +615,24 @@ void URixePrivateCodeSubsystem::HandleJoined(int32 Result, const FString& LobbyI
 	COpt.LobbyId = LobbyUtf8.Get();
 	COpt.LocalUserId = static_cast<EOS_ProductUserId>(GetLocalUser());
 	EOS_HLobbyDetails Details = nullptr;
-	FString Address, Version, Ignored;
+	FString Address, Version, Ignored, Owner;
 	int64 Expiry = 0, IgnoredInt = 0;
 	if (Lobby && COpt.LocalUserId && EOS_Lobby_CopyLobbyDetailsHandle(Lobby, &COpt, &Details) == EOS_EResult::EOS_Success && Details)
 	{
 		RixeCode::ReadAttribute(Details, RixeCode::KeyAddress, Address, IgnoredInt);
 		RixeCode::ReadAttribute(Details, RixeCode::KeyVersion, Version, IgnoredInt);
 		RixeCode::ReadAttribute(Details, RixeCode::KeyExpiry, Ignored, Expiry);
+		EOS_LobbyDetails_GetLobbyOwnerOptions OOpt = {};
+		OOpt.ApiVersion = EOS_LOBBYDETAILS_GETLOBBYOWNER_API_LATEST;
+		Owner = RixeCode::UserIdString(EOS_LobbyDetails_GetLobbyOwner(Details, &OOpt));
 		EOS_LobbyDetails_Release(Details);
 	}
 	FString Problem;
-	if (Expiry <= 0 || FDateTime::UtcNow().ToUnixTimestamp() > Expiry)
+	if (IsBlockedId(GetGameInstance(), Owner))
+	{
+		Problem = TEXT("Tu as bloque l'hote de cette partie (/unblock pour le debloquer).");
+	}
+	else if (Expiry <= 0 || FDateTime::UtcNow().ToUnixTimestamp() > Expiry)
 	{
 		Problem = TEXT("Code expire.");
 	}
@@ -615,10 +650,112 @@ void URixePrivateCodeSubsystem::HandleJoined(int32 Result, const FString& LobbyI
 		FinishJoin(false, Problem);
 		return;
 	}
+	// The host removes members on its block list as soon as EOS reports them; wait briefly, then check the seat.
+	PendingAddress = Address;
+	LastMessage = TEXT("Code accepte : verification aupres de l'hote...");
+	RixeCode::ShowNote(GetGameInstance(), LastMessage);
+	GetGameInstance()->GetTimerManager().SetTimer(ConfirmHandle, FTimerDelegate::CreateUObject(this, &URixePrivateCodeSubsystem::ConfirmJoin), 2.0f, false);
+}
+
+void URixePrivateCodeSubsystem::ConfirmJoin()
+{
+	bool bStillMember = false;
+	EOS_HLobby Lobby = static_cast<EOS_HLobby>(GetLobbyHandle());
+	EOS_ProductUserId User = static_cast<EOS_ProductUserId>(GetLocalUser());
+	const FTCHARToUTF8 LobbyUtf8(*JoinedLobbyId);
+	EOS_Lobby_CopyLobbyDetailsHandleOptions COpt = {};
+	COpt.ApiVersion = EOS_LOBBY_COPYLOBBYDETAILSHANDLE_API_LATEST;
+	COpt.LobbyId = LobbyUtf8.Get();
+	COpt.LocalUserId = User;
+	EOS_HLobbyDetails Details = nullptr;
+	if (Lobby && User && !JoinedLobbyId.IsEmpty() && EOS_Lobby_CopyLobbyDetailsHandle(Lobby, &COpt, &Details) == EOS_EResult::EOS_Success && Details)
+	{
+		EOS_LobbyDetails_GetMemberCountOptions MOpt = {};
+		MOpt.ApiVersion = EOS_LOBBYDETAILS_GETMEMBERCOUNT_API_LATEST;
+		const uint32_t Count = EOS_LobbyDetails_GetMemberCount(Details, &MOpt);
+		const FString Self = RixeCode::UserIdString(User);
+		for (uint32_t i = 0; i < Count && !bStillMember; ++i)
+		{
+			EOS_LobbyDetails_GetMemberByIndexOptions IOpt = {};
+			IOpt.ApiVersion = EOS_LOBBYDETAILS_GETMEMBERBYINDEX_API_LATEST;
+			IOpt.MemberIndex = i;
+			bStillMember = RixeCode::UserIdString(EOS_LobbyDetails_GetMemberByIndex(Details, &IOpt)) == Self;
+		}
+		EOS_LobbyDetails_Release(Details);
+	}
+	if (!bStillMember)
+	{
+		LeaveJoinedLobby();
+		FinishJoin(false, TEXT("Acces refuse par l'hote."));
+		return;
+	}
 	FinishJoin(true, TEXT("Code accepte : connexion a l'hote..."));
 	if (APlayerController* PC = GetGameInstance()->GetFirstLocalPlayerController())
 	{
-		PC->ClientTravel(PendingName.IsEmpty() ? Address : Address + TEXT("?Name=") + PendingName, TRAVEL_Absolute);
+		PC->ClientTravel(PendingName.IsEmpty() ? PendingAddress : PendingAddress + TEXT("?Name=") + PendingName, TRAVEL_Absolute);
+	}
+}
+
+bool URixePrivateCodeSubsystem::IsBlockedId(const UGameInstance* GI, const FString& ProductUserId)
+{
+	const URixeSafetySubsystem* Safety = GI ? GI->GetSubsystem<URixeSafetySubsystem>() : nullptr;
+	return Safety && Safety->IsProductUserIdBlocked(ProductUserId);
+}
+
+void URixePrivateCodeSubsystem::RegisterMemberNotify()
+{
+	EOS_HLobby Lobby = static_cast<EOS_HLobby>(GetLobbyHandle());
+	if (MemberNotifyId != 0 || !Lobby)
+	{
+		return;
+	}
+	RixeCode::FWeak* Ctx = new RixeCode::FWeak(this);
+	EOS_Lobby_AddNotifyLobbyMemberStatusReceivedOptions Opt = {};
+	Opt.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYMEMBERSTATUSRECEIVED_API_LATEST;
+	const EOS_NotificationId Id = EOS_Lobby_AddNotifyLobbyMemberStatusReceived(Lobby, &Opt, Ctx, &RixeCode::OnMemberStatus);
+	if (Id == EOS_INVALID_NOTIFICATIONID)
+	{
+		delete Ctx;
+		UE_LOG(LogRixeCode, Warning, TEXT("Could not watch private lobby members: blocked players are not removed."));
+		return;
+	}
+	MemberNotifyId = (uint64)Id;
+	MemberNotifyCtx = Ctx;
+}
+
+void URixePrivateCodeSubsystem::UnregisterMemberNotify()
+{
+	if (MemberNotifyId != 0)
+	{
+		if (EOS_HLobby Lobby = static_cast<EOS_HLobby>(GetLobbyHandle()))
+		{
+			EOS_Lobby_RemoveNotifyLobbyMemberStatusReceived(Lobby, (EOS_NotificationId)MemberNotifyId);
+		}
+		MemberNotifyId = 0;
+	}
+	delete static_cast<RixeCode::FWeak*>(MemberNotifyCtx);
+	MemberNotifyCtx = nullptr;
+}
+
+void URixePrivateCodeSubsystem::HandleMemberStatus(const FString& LobbyId, const FString& MemberId, int32 Status)
+{
+	if (LobbyId.IsEmpty() || LobbyId != CurrentLobbyId || static_cast<EOS_ELobbyMemberStatus>(Status) != EOS_ELobbyMemberStatus::EOS_LMS_JOINED
+		|| !IsBlockedId(GetGameInstance(), MemberId))
+	{
+		return;
+	}
+	EOS_HLobby Lobby = static_cast<EOS_HLobby>(GetLobbyHandle());
+	const FTCHARToUTF8 LobbyUtf8(*LobbyId);
+	const FTCHARToUTF8 MemberUtf8(*MemberId);
+	EOS_Lobby_KickMemberOptions Opt = {};
+	Opt.ApiVersion = EOS_LOBBY_KICKMEMBER_API_LATEST;
+	Opt.LobbyId = LobbyUtf8.Get();
+	Opt.LocalUserId = static_cast<EOS_ProductUserId>(GetLocalUser());
+	Opt.TargetUserId = EOS_ProductUserId_FromString(MemberUtf8.Get());
+	if (Lobby && Opt.LocalUserId && Opt.TargetUserId)
+	{
+		UE_LOG(LogRixeCode, Log, TEXT("A player on the local block list joined the private lobby: removing them."));
+		EOS_Lobby_KickMember(Lobby, &Opt, nullptr, &RixeCode::OnKicked);
 	}
 }
 

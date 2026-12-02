@@ -199,6 +199,14 @@ bool URixeSafetySubsystem::IsPlayerStateBlocked(const APlayerState* PS) const
 	return PS && PS != LocalPlayerState() && Blocked.ContainsByPredicate([PS](const FBlockEntry& E) { return EntryMatches(E, PS); });
 }
 
+bool URixeSafetySubsystem::IsProductUserIdBlocked(const FString& ProductUserId) const
+{
+	return !ProductUserId.IsEmpty() && Blocked.ContainsByPredicate([&ProductUserId](const FBlockEntry& E)
+	{
+		return !E.ProductUserId.IsEmpty() && E.ProductUserId.Equals(ProductUserId, ESearchCase::IgnoreCase);
+	});
+}
+
 bool URixeSafetySubsystem::IsBlocked(const FString& Name) const
 {
 	const FString N = CleanName(Name);
