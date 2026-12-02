@@ -53,6 +53,19 @@ namespace
 			}
 		}
 
+		virtual void CombineWith(const FSavedMove_Character* OldMove, ACharacter* C, APlayerController* PC, const FVector& OldStartLocation) override
+		{
+			Super::CombineWith(OldMove, C, PC, OldStartLocation);
+			// The combined move is performed again from the pending move's start: rewind the ADS blend too,
+			// otherwise it advances twice and this move records the wrong start value.
+			const float StartAlpha = static_cast<const FSavedMove_Rixe*>(OldMove)->SavedStartAdsAlpha;
+			SavedStartAdsAlpha = StartAlpha;
+			if (URixeCharacterMovement* Move = Cast<URixeCharacterMovement>(C->GetCharacterMovement()))
+			{
+				Move->RixeAdsAlpha = StartAlpha;
+			}
+		}
+
 		virtual void PrepMoveFor(ACharacter* C) override
 		{
 			Super::PrepMoveFor(C);
@@ -137,6 +150,17 @@ float URixeCharacterMovement::GetMaxSpeed() const
 	}
 	const float Base = RixeSprintActive() ? RixeSprintSpeed : RixeWalkSpeed;
 	return FMath::Lerp(Base, RixeAdsSpeed, FMath::Clamp(RixeAdsAlpha, 0.f, 1.f)) * RixeMoveMul;
+}
+
+bool URixeCharacterMovement::ClientUpdatePositionAfterServerUpdate()
+{
+	// Replaying saved moves writes their old sprint/ADS intent; the player's current intent must survive.
+	const bool bSprint = bRixeWantsSprint;
+	const bool bAds = bRixeWantsAds;
+	const bool bResult = Super::ClientUpdatePositionAfterServerUpdate();
+	bRixeWantsSprint = bSprint;
+	bRixeWantsAds = bAds;
+	return bResult;
 }
 
 void URixeCharacterMovement::UpdateFromCompressedFlags(uint8 Flags)

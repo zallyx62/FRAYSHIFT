@@ -2,6 +2,7 @@
 #include "RixeSafetySubsystem.h"
 #include "RixeOnlineSubsystem.h"
 #include "RixePlayerState.h"
+#include "RixePrivateCodeSubsystem.h"
 
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -34,6 +35,10 @@ namespace RixeSafety
 
 	static void EOS_CALL OnReportSent(const EOS_Reports_SendPlayerBehaviorReportCompleteCallbackInfo* Data)
 	{
+		if (!EOS_EResult_IsOperationComplete(Data->ResultCode))
+		{
+			return;	// EOS calls again with the final result and the same ClientData
+		}
 		FWeakSub* Weak = static_cast<FWeakSub*>(Data->ClientData);
 		if (URixeSafetySubsystem* Sub = Weak->Get())
 		{
@@ -127,31 +132,71 @@ void URixeSafetySubsystem::Save() const
 	FFileHelper::SaveStringArrayToFile(Lines, *FilePath());
 }
 
-APlayerState* URixeSafetySubsystem::FindPlayer(const FString& Name) const
+APlayerState* URixeSafetySubsystem::FindPlayer(const FString& Name, bool* bOutAmbiguous) const
 {
+	if (bOutAmbiguous)
+	{
+		*bOutAmbiguous = false;
+	}
 	const UWorld* World = GetGameInstance() ? GetGameInstance()->GetWorld() : nullptr;
 	const AGameStateBase* GS = World ? World->GetGameState() : nullptr;
 	if (!GS)
 	{
 		return nullptr;
 	}
-	// Several players can share a display name (for example two instances on one PC): prefer someone else.
+	// Display names are chosen by players and need not be unique: never pick the local player, and report
+	// ambiguity when several other players match so the caller can refuse instead of targeting the wrong one.
 	const FString Wanted = CleanName(Name);
-	const APlayerController* LocalPC = GetGameInstance()->GetFirstLocalPlayerController();
-	const APlayerState* LocalPS = LocalPC ? LocalPC->PlayerState : nullptr;
-	APlayerState* Fallback = nullptr;
+	const APlayerState* LocalPS = LocalPlayerState();
+	APlayerState* Found = nullptr;
 	for (APlayerState* PS : GS->PlayerArray)
 	{
-		if (PS && !PS->IsABot() && CleanName(PS->GetPlayerName()) == Wanted)
+		if (PS && PS != LocalPS && !PS->IsABot() && CleanName(PS->GetPlayerName()) == Wanted)
 		{
-			if (PS != LocalPS)
+			if (Found)
 			{
-				return PS;
+				if (bOutAmbiguous)
+				{
+					*bOutAmbiguous = true;
+				}
+				return nullptr;
 			}
-			Fallback = PS;
+			Found = PS;
 		}
 	}
-	return Fallback;
+	return Found;
+}
+
+APlayerState* URixeSafetySubsystem::LocalPlayerState() const
+{
+	const APlayerController* PC = GetGameInstance() ? GetGameInstance()->GetFirstLocalPlayerController() : nullptr;
+	return PC ? PC->PlayerState : nullptr;
+}
+
+bool URixeSafetySubsystem::IsLocalIdentity(const FString& Id) const
+{
+	const URixeOnlineSubsystem* EOS = GetGameInstance() ? GetGameInstance()->GetSubsystem<URixeOnlineSubsystem>() : nullptr;
+	return EOS && !Id.IsEmpty() && Id.Equals(EOS->GetProductUserId(), ESearchCase::IgnoreCase);
+}
+
+bool URixeSafetySubsystem::EntryMatches(const FBlockEntry& E, const APlayerState* PS)
+{
+	if (!PS || PS->IsABot())
+	{
+		return false;
+	}
+	// The verified EOS id wins over the display name when both sides have one.
+	const ARixePlayerState* R = Cast<ARixePlayerState>(PS);
+	if (!E.ProductUserId.IsEmpty() && R && !R->RixeProductUserId.IsEmpty())
+	{
+		return E.ProductUserId.Equals(R->RixeProductUserId, ESearchCase::IgnoreCase);
+	}
+	return E.Name == CleanName(PS->GetPlayerName());
+}
+
+bool URixeSafetySubsystem::IsPlayerStateBlocked(const APlayerState* PS) const
+{
+	return PS && PS != LocalPlayerState() && Blocked.ContainsByPredicate([PS](const FBlockEntry& E) { return EntryMatches(E, PS); });
 }
 
 bool URixeSafetySubsystem::IsBlocked(const FString& Name) const
@@ -177,10 +222,20 @@ FString URixeSafetySubsystem::BlockPlayer(const FString& Name)
 	{
 		return TEXT("Blocage : indique un nom (/block nom).");
 	}
+	const APlayerState* LocalPS = LocalPlayerState();
+	if (LocalPS && CleanName(LocalPS->GetPlayerName()) == N && !FindPlayer(N))
+	{
+		return TEXT("Blocage : impossible de se bloquer soi-meme.");
+	}
+	bool bAmbiguous = false;
 	FString Id;
-	if (const ARixePlayerState* PS = Cast<ARixePlayerState>(FindPlayer(N)))
+	if (const ARixePlayerState* PS = Cast<ARixePlayerState>(FindPlayer(N, &bAmbiguous)))
 	{
 		Id = PS->RixeProductUserId;
+	}
+	if (IsLocalIdentity(Id))
+	{
+		return TEXT("Blocage : impossible de se bloquer soi-meme.");
 	}
 	if (FBlockEntry* E = Blocked.FindByPredicate([&N](const FBlockEntry& X) { return X.Name == N; }))
 	{
@@ -193,7 +248,9 @@ FString URixeSafetySubsystem::BlockPlayer(const FString& Name)
 	Save();
 	SyncMutedNames();
 	ApplyVoiceMutes();
-	return FString::Printf(TEXT("Joueur bloque : %s (chat masque et voix coupee sur ce PC)."), *N);
+	return bAmbiguous
+		? FString::Printf(TEXT("Joueur bloque : %s (plusieurs joueurs portent ce nom : tous sont masques sur ce PC)."), *N)
+		: FString::Printf(TEXT("Joueur bloque : %s (chat masque et voix coupee sur ce PC)."), *N);
 }
 
 FString URixeSafetySubsystem::UnblockPlayer(const FString& Name)
@@ -205,7 +262,7 @@ FString URixeSafetySubsystem::UnblockPlayer(const FString& Name)
 	{
 		return FString::Printf(TEXT("%s n'est pas bloque."), *N);
 	}
-	// Remove from the Blueprint mute list too, and restore voice.
+	// Remove from the Blueprint mute list too; ApplyVoiceMutes restores voice for players no longer blocked.
 	if (UGameInstance* GI = GetGameInstance())
 	{
 		if (FArrayProperty* Prop = FindFProperty<FArrayProperty>(GI->GetClass(), TEXT("RixeMutedNames")))
@@ -214,20 +271,20 @@ FString URixeSafetySubsystem::UnblockPlayer(const FString& Name)
 			{
 				TArray<FString>* Arr = Prop->ContainerPtrToValuePtr<TArray<FString>>(GI);
 				Arr->Remove(N);
-			}
-		}
-		if (APlayerController* PC = GI->GetFirstLocalPlayerController())
-		{
-			if (APlayerState* PS = FindPlayer(N))
-			{
-				PC->GameplayUnmutePlayer(PS->GetUniqueId());
+				for (const FString& Extra : NamesAddedById)
+				{
+					Arr->Remove(Extra);
+				}
 			}
 		}
 	}
+	NamesAddedById.Reset();
+	SyncMutedNames();
+	ApplyVoiceMutes();
 	return FString::Printf(TEXT("Joueur debloque : %s."), *N);
 }
 
-void URixeSafetySubsystem::SyncMutedNames() const
+void URixeSafetySubsystem::SyncMutedNames()
 {
 	// BP_RixeGameInstance.RixeMutedNames already hides chat lines; blocked players are added to it.
 	UGameInstance* GI = GetGameInstance();
@@ -241,22 +298,58 @@ void URixeSafetySubsystem::SyncMutedNames() const
 	{
 		Arr->AddUnique(E.Name);
 	}
+	// A blocked player who changed display name is still matched by EOS id: hide the new name too.
+	const UWorld* World = GI->GetWorld();
+	const AGameStateBase* GS = World ? World->GetGameState() : nullptr;
+	if (GS)
+	{
+		for (const APlayerState* PS : GS->PlayerArray)
+		{
+			if (IsPlayerStateBlocked(PS))
+			{
+				const FString Current = CleanName(PS->GetPlayerName());
+				if (!Current.IsEmpty() && !Arr->Contains(Current))
+				{
+					Arr->Add(Current);
+					NamesAddedById.AddUnique(Current);
+				}
+			}
+		}
+	}
 }
 
-void URixeSafetySubsystem::ApplyVoiceMutes() const
+void URixeSafetySubsystem::ApplyVoiceMutes()
 {
 	UGameInstance* GI = GetGameInstance();
 	APlayerController* PC = GI ? GI->GetFirstLocalPlayerController() : nullptr;
-	if (!PC)
+	const UWorld* World = GI ? GI->GetWorld() : nullptr;
+	const AGameStateBase* GS = World ? World->GetGameState() : nullptr;
+	if (!PC || !GS)
 	{
 		return;
 	}
-	for (const FBlockEntry& E : Blocked)
+	// Purely local mute: ClientMutePlayer/ClientUnmutePlayer run on this machine and are symmetric
+	// (GameplayMutePlayer leaves a "Muted" reason that GameplayUnmutePlayer never clears).
+	TSet<FString> Wanted;
+	for (const APlayerState* PS : GS->PlayerArray)
 	{
-		APlayerState* PS = FindPlayer(E.Name);
-		if (PS && PS->GetUniqueId().IsValid())
+		if (IsPlayerStateBlocked(PS) && PS->GetUniqueId().IsValid())
 		{
-			PC->GameplayMutePlayer(PS->GetUniqueId());
+			const FString Key = PS->GetUniqueId().ToString();
+			Wanted.Add(Key);
+			if (!VoiceMuted.Contains(Key))
+			{
+				PC->ClientMutePlayer(PS->GetUniqueId());
+				VoiceMuted.Add(Key, PS->GetUniqueId());
+			}
+		}
+	}
+	for (auto It = VoiceMuted.CreateIterator(); It; ++It)
+	{
+		if (!Wanted.Contains(It.Key()))
+		{
+			PC->ClientUnmutePlayer(It.Value());
+			It.RemoveCurrent();
 		}
 	}
 }
@@ -272,9 +365,10 @@ void URixeSafetySubsystem::Tick()
 	APlayerController* PC = GI ? GI->GetFirstLocalPlayerController() : nullptr;
 	if (EOS && EOS->IsLoggedIn() && PC)
 	{
-		if (ARixePlayerState* PS = PC->GetPlayerState<ARixePlayerState>())
+		ARixePlayerState* PS = PC->GetPlayerState<ARixePlayerState>();
+		if (PS && PS->RixeProductUserId != EOS->GetProductUserId())
 		{
-			PS->PushProductUserId(EOS->GetProductUserId());
+			PS->PushProductUserId(EOS->GetProductUserId(), EOS->CopyIdToken());
 		}
 	}
 }
@@ -289,14 +383,23 @@ FString URixeSafetySubsystem::ReportPlayer(const FString& Name, const FString& C
 	}
 	UGameInstance* GI = GetGameInstance();
 	APlayerController* PC = GI ? GI->GetFirstLocalPlayerController() : nullptr;
-	const ARixePlayerState* Target = Cast<ARixePlayerState>(FindPlayer(Name));
+	bool bAmbiguous = false;
+	const ARixePlayerState* Target = Cast<ARixePlayerState>(FindPlayer(Name, &bAmbiguous));
+	if (bAmbiguous)
+	{
+		return TEXT("Signalement : plusieurs joueurs portent ce nom ; signalement non envoye pour eviter une erreur de cible.");
+	}
 	if (!Target)
 	{
+		const APlayerState* LocalPS = LocalPlayerState();
+		if (LocalPS && CleanName(LocalPS->GetPlayerName()) == CleanName(Name))
+		{
+			return TEXT("Signalement : impossible de se signaler soi-meme.");
+		}
 		return FString::Printf(TEXT("Signalement : aucun joueur nomme %s dans cette partie."), *CleanName(Name));
 	}
 	URixeOnlineSubsystem* EOS = GI ? GI->GetSubsystem<URixeOnlineSubsystem>() : nullptr;
-	const bool bSameIdentity = EOS && !Target->RixeProductUserId.IsEmpty() && Target->RixeProductUserId == EOS->GetProductUserId();
-	if ((PC && Target == PC->PlayerState) || bSameIdentity)
+	if ((PC && Target == PC->PlayerState) || IsLocalIdentity(Target->RixeProductUserId))
 	{
 		return TEXT("Signalement : impossible de se signaler soi-meme.");
 	}
@@ -365,6 +468,17 @@ bool URixeSafetySubsystem::HandleChatCommand(const FString& Msg, FString& OutNot
 	if (!Line.StartsWith(TEXT("/")))
 	{
 		return false;
+	}
+	// Private match codes (/code, /join) live in their own subsystem; the HUD only calls this one.
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (URixePrivateCodeSubsystem* Codes = GI->GetSubsystem<URixePrivateCodeSubsystem>())
+		{
+			if (Codes->HandleChatCommand(Line, OutNote))
+			{
+				return true;
+			}
+		}
 	}
 	TArray<FString> Parts;
 	Line.ParseIntoArrayWS(Parts);

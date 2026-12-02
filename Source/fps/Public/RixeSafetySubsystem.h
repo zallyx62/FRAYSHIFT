@@ -3,6 +3,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
+#include "GameFramework/OnlineReplStructs.h"
 #include "RixeSafetySubsystem.generated.h"
 
 class APlayerState;
@@ -40,6 +41,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "RIXE|Safety")
 	TArray<FString> GetBlockedNames() const;
 
+	/** True when PS matches a block entry: by verified EOS id when both sides have one, otherwise by display name. */
+	UFUNCTION(BlueprintPure, Category = "RIXE|Safety")
+	bool IsPlayerStateBlocked(const APlayerState* PS) const;
+
 	/** Category: harcelement, triche, spam, inapproprie, sabotage (English names accepted too). */
 	UFUNCTION(BlueprintCallable, Category = "RIXE|Safety")
 	FString ReportPlayer(const FString& Name, const FString& Category, const FString& Context);
@@ -57,9 +62,13 @@ private:
 	void Load();
 	void Save() const;
 	void Tick();
-	void SyncMutedNames() const;
-	void ApplyVoiceMutes() const;
-	APlayerState* FindPlayer(const FString& Name) const;
+	void SyncMutedNames();
+	void ApplyVoiceMutes();
+	/** Another (non-local, non-bot) player with this display name; null and bOutAmbiguous when several match. */
+	APlayerState* FindPlayer(const FString& Name, bool* bOutAmbiguous = nullptr) const;
+	APlayerState* LocalPlayerState() const;
+	bool IsLocalIdentity(const FString& Id) const;
+	static bool EntryMatches(const FBlockEntry& E, const APlayerState* PS);
 	static FString CleanName(const FString& Name);
 	FString FilePath() const;
 
@@ -67,4 +76,8 @@ private:
 	TMap<FString, double> LastReportByTarget;
 	TArray<double> ReportTimes;
 	FTimerHandle TickHandle;
+	/** Unique net ids muted locally by this subsystem (string key -> id), so unblocking unmutes exactly them. */
+	TMap<FString, FUniqueNetIdRepl> VoiceMuted;
+	/** Current display names added to RixeMutedNames because their EOS id is blocked. */
+	TArray<FString> NamesAddedById;
 };

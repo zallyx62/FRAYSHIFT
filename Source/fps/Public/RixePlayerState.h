@@ -7,8 +7,9 @@
 
 /**
  * Replicates each player's EOS product user id so other players can report or block a stable identity
- * instead of a display name. The owning client sends its own id once it is logged in; the server only
- * accepts a 32-character hexadecimal value. The id is not secret but must never be shown in the UI.
+ * instead of a display name. The owning client sends its id together with its EOS Connect ID token; the
+ * host accepts the id only after EOS verifies the token, and never for an id another player already holds.
+ * The id is not secret but must never be shown in the UI; the token is never replicated or logged.
  */
 UCLASS()
 class FPS_API ARixePlayerState : public APlayerState
@@ -21,12 +22,22 @@ public:
 	FString RixeProductUserId;
 
 	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerSetProductUserId(const FString& Id);
+	void ServerSetProductUserId(const FString& Id, const FString& IdToken);
 
 	static bool IsValidProductUserId(const FString& Id);
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	/** Called on the owning client (by URixeSafetySubsystem's periodic check): sends the local id if it changed. */
-	void PushProductUserId(const FString& LocalId);
+	void PushProductUserId(const FString& LocalId, const FString& IdToken);
+
+private:
+	bool IsIdHeldByOtherPlayer(const FString& Id) const;
+
+	/** Owning client: last id sent and how many times, so a rejected id is not resent every tick. */
+	FString LastSentId;
+	int32 SendCount = 0;
+	/** Server: a verification is in flight; further requests are ignored until it completes. */
+	bool bVerifyPending = false;
+	int32 VerifyRequests = 0;
 };

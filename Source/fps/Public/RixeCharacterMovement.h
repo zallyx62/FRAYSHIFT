@@ -71,6 +71,7 @@ public:
 	virtual float GetMaxSpeed() const override;
 	virtual void UpdateFromCompressedFlags(uint8 Flags) override;
 	virtual void UpdateCharacterStateBeforeMovement(float DeltaSeconds) override;
+	virtual bool ClientUpdatePositionAfterServerUpdate() override;
 	virtual class FNetworkPredictionData_Client* GetPredictionData_Client() const override;
 
 	bool RixeEffectiveAds() const;

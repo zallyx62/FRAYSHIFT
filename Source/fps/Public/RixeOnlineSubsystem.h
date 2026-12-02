@@ -57,6 +57,15 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "RIXE|EOS")
 	FRixeEOSLoginComplete OnLoginComplete;
 
+	/** EOS Connect ID token (JWT) of the local user, empty when not logged in. Sent to the host to prove the product user id. */
+	FString CopyIdToken() const;
+
+	/**
+	 * Host side: asks EOS to verify that Jwt is a valid ID token for ExpectedId. Done(true) runs on the game thread
+	 * once EOS confirms. Returns false (Done never called) when EOS is unavailable or the input is malformed.
+	 */
+	bool VerifyIdToken(const FString& ExpectedId, const FString& Jwt, TFunction<void(bool)> Done) const;
+
 	/** Internal: EOS callbacks (static C trampolines) forward here. */
 	void HandleCreateDeviceId(int32 ResultCode);
 	void HandleConnectLogin(int32 ResultCode, void* LocalUserId, void* ContinuanceToken);
