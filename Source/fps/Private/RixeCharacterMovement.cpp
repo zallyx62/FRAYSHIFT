@@ -1,5 +1,6 @@
 #include "RixeCharacterMovement.h"
 #include "GameFramework/Character.h"
+#include "Components/CapsuleComponent.h"
 
 namespace
 {
@@ -19,12 +20,25 @@ namespace
 		bool bSavedStartSliding = false;
 		float SavedStartSlideElapsed = 0.f;
 		float SavedStartSlideCooldown = 0.f;
+		// Mantle state at the start of the move.
+		bool bSavedStartMantling = false;
+		float SavedStartMantleElapsed = 0.f;
+		float SavedStartMantleWindow = 0.f;
+		FVector SavedMantleStart = FVector::ZeroVector;
+		FVector SavedMantleRise = FVector::ZeroVector;
+		FVector SavedMantleTarget = FVector::ZeroVector;
 
 		void SaveSlideStart(const URixeCharacterMovement& Move)
 		{
 			bSavedStartSliding = Move.bRixeSliding;
 			SavedStartSlideElapsed = Move.RixeSlideElapsed;
 			SavedStartSlideCooldown = Move.RixeSlideCooldownLeft;
+			bSavedStartMantling = Move.bRixeMantling;
+			SavedStartMantleElapsed = Move.RixeMantleElapsed;
+			SavedStartMantleWindow = Move.RixeMantleWindowLeft;
+			SavedMantleStart = Move.RixeMantleStart;
+			SavedMantleRise = Move.RixeMantleRise;
+			SavedMantleTarget = Move.RixeMantleTarget;
 		}
 
 		void RestoreSlideStart(URixeCharacterMovement& Move) const
@@ -32,6 +46,25 @@ namespace
 			Move.bRixeSliding = bSavedStartSliding;
 			Move.RixeSlideElapsed = SavedStartSlideElapsed;
 			Move.RixeSlideCooldownLeft = SavedStartSlideCooldown;
+			Move.bRixeMantling = bSavedStartMantling;
+			Move.RixeMantleElapsed = SavedStartMantleElapsed;
+			Move.RixeMantleWindowLeft = SavedStartMantleWindow;
+			Move.RixeMantleStart = SavedMantleStart;
+			Move.RixeMantleRise = SavedMantleRise;
+			Move.RixeMantleTarget = SavedMantleTarget;
+		}
+
+		void CopyStartState(const FSavedMove_Rixe& Old)
+		{
+			bSavedStartSliding = Old.bSavedStartSliding;
+			SavedStartSlideElapsed = Old.SavedStartSlideElapsed;
+			SavedStartSlideCooldown = Old.SavedStartSlideCooldown;
+			bSavedStartMantling = Old.bSavedStartMantling;
+			SavedStartMantleElapsed = Old.SavedStartMantleElapsed;
+			SavedStartMantleWindow = Old.SavedStartMantleWindow;
+			SavedMantleStart = Old.SavedMantleStart;
+			SavedMantleRise = Old.SavedMantleRise;
+			SavedMantleTarget = Old.SavedMantleTarget;
 		}
 
 		virtual void Clear() override
@@ -43,6 +76,10 @@ namespace
 			bSavedStartSliding = false;
 			SavedStartSlideElapsed = 0.f;
 			SavedStartSlideCooldown = 0.f;
+			bSavedStartMantling = false;
+			SavedStartMantleElapsed = 0.f;
+			SavedStartMantleWindow = 0.f;
+			SavedMantleStart = SavedMantleRise = SavedMantleTarget = FVector::ZeroVector;
 		}
 
 		virtual uint8 GetCompressedFlags() const override
@@ -57,7 +94,9 @@ namespace
 		{
 			const FSavedMove_Rixe* Other = static_cast<const FSavedMove_Rixe*>(NewMove.Get());
 			if (bSavedSprint != Other->bSavedSprint || bSavedAds != Other->bSavedAds
-				|| bSavedStartSliding || Other->bSavedStartSliding)
+				|| bSavedStartSliding || Other->bSavedStartSliding
+				|| bSavedStartMantling || Other->bSavedStartMantling
+				|| SavedStartMantleWindow > 0.f || Other->SavedStartMantleWindow > 0.f)
 			{
 				return false;
 			}
@@ -83,9 +122,7 @@ namespace
 			// otherwise it advances twice and this move records the wrong start value.
 			const FSavedMove_Rixe* Old = static_cast<const FSavedMove_Rixe*>(OldMove);
 			SavedStartAdsAlpha = Old->SavedStartAdsAlpha;
-			bSavedStartSliding = Old->bSavedStartSliding;
-			SavedStartSlideElapsed = Old->SavedStartSlideElapsed;
-			SavedStartSlideCooldown = Old->SavedStartSlideCooldown;
+			CopyStartState(*Old);
 			if (URixeCharacterMovement* Move = Cast<URixeCharacterMovement>(C->GetCharacterMovement()))
 			{
 				Move->RixeAdsAlpha = SavedStartAdsAlpha;
@@ -221,6 +258,181 @@ void URixeCharacterMovement::UpdateCharacterStateBeforeMovement(float DeltaSecon
 	if (bRunsSlide)
 	{
 		RixeUpdateSlide(DeltaSeconds, bCouldSlide);
+
+		// Mantle: a jump press arms the check for a short window (the jump itself may already have
+		// started this frame); the move's own jump flag drives it on both machines.
+		if (!bRixeMantling && bRixeSpeedControl)
+		{
+			if (CharacterOwner->bPressedJump)
+			{
+				RixeMantleWindowLeft = RixeMantleWindow;
+			}
+			if (RixeMantleWindowLeft > 0.f)
+			{
+				if (RixeTryStartMantle())
+				{
+					RixeMantleWindowLeft = 0.f;
+				}
+				else
+				{
+					RixeMantleWindowLeft = FMath::Max(RixeMantleWindowLeft - DeltaSeconds, 0.f);
+				}
+			}
+		}
+	}
+}
+
+bool URixeCharacterMovement::RixeTryStartMantle()
+{
+	if (!UpdatedComponent || !CharacterOwner || bRixeSliding || IsCrouching()
+		|| (MovementMode != MOVE_Walking && MovementMode != MOVE_Falling)
+		|| HasAnimRootMotion() || CurrentRootMotion.HasActiveRootMotionSources())
+	{
+		return false;
+	}
+	const UCapsuleComponent* Capsule = CharacterOwner->GetCapsuleComponent();
+	UWorld* World = GetWorld();
+	if (!Capsule || !World)
+	{
+		return false;
+	}
+
+	// The player must push forward (within 45 degrees of facing).
+	FVector Fwd = UpdatedComponent->GetForwardVector();
+	Fwd.Z = 0.f;
+	Fwd = Fwd.GetSafeNormal();
+	const FVector Accel2D(Acceleration.X, Acceleration.Y, 0.f);
+	if (Fwd.IsNearlyZero() || Accel2D.IsNearlyZero() || FVector::DotProduct(Accel2D.GetSafeNormal(), Fwd) < 0.7071f)
+	{
+		return false;
+	}
+
+	const float Radius = Capsule->GetScaledCapsuleRadius();
+	const float HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
+	const FVector Loc = UpdatedComponent->GetComponentLocation();
+	const float FeetZ = Loc.Z - HalfHeight;
+	const FCollisionShape Shape = FCollisionShape::MakeCapsule(Radius, HalfHeight);
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(RixeMantle), false, CharacterOwner);
+	FCollisionResponseParams ResponseParams;
+	InitCollisionParams(Params, ResponseParams);
+	const ECollisionChannel Channel = UpdatedComponent->GetCollisionObjectType();
+
+	// 1. A near-vertical wall straight ahead, within reach.
+	FHitResult WallHit;
+	if (!World->SweepSingleByChannel(WallHit, Loc, Loc + Fwd * RixeMantleReach, FQuat::Identity, Channel, Shape, Params, ResponseParams)
+		|| !WallHit.bBlockingHit || WallHit.bStartPenetrating
+		|| FMath::Abs(WallHit.ImpactNormal.Z) > 0.3f
+		|| FVector::DotProduct(-FVector(WallHit.ImpactNormal.X, WallHit.ImpactNormal.Y, 0.f).GetSafeNormal(), Fwd) < 0.7071f)
+	{
+		return false;
+	}
+
+	// 2. A walkable top surface just behind the wall face, between the min and max heights.
+	const FVector LedgeXY = FVector(WallHit.ImpactPoint.X, WallHit.ImpactPoint.Y, 0.f) + Fwd * (Radius + 5.f);
+	const FVector DownStart(LedgeXY.X, LedgeXY.Y, FeetZ + RixeMantleMaxHeight + 5.f);
+	const FVector DownEnd(LedgeXY.X, LedgeXY.Y, FeetZ + RixeMantleMinHeight);
+	FHitResult LedgeHit;
+	if (!World->LineTraceSingleByChannel(LedgeHit, DownStart, DownEnd, Channel, Params, ResponseParams)
+		|| !LedgeHit.bBlockingHit || LedgeHit.bStartPenetrating || !IsWalkable(LedgeHit))
+	{
+		return false;
+	}
+	const float LedgeZ = LedgeHit.ImpactPoint.Z;
+
+	// 3. The capsule fits on the ledge, and both legs of the path (up, then forward) are clear.
+	const float CenterZ = LedgeZ + HalfHeight + 2.f;
+	const FVector Rise(Loc.X, Loc.Y, FMath::Max(CenterZ, Loc.Z));
+	const FVector Target(LedgeXY.X, LedgeXY.Y, CenterZ);
+	FHitResult PathHit;
+	if (World->SweepSingleByChannel(PathHit, Loc, Rise, FQuat::Identity, Channel, Shape, Params, ResponseParams)
+		|| World->SweepSingleByChannel(PathHit, Rise, Target, FQuat::Identity, Channel, Shape, Params, ResponseParams)
+		|| World->OverlapBlockingTestByChannel(Target, FQuat::Identity, Channel, Shape, Params, ResponseParams))
+	{
+		return false;
+	}
+
+	bRixeMantling = true;
+	RixeMantleElapsed = 0.f;
+	RixeMantleStart = Loc;
+	RixeMantleRise = Rise;
+	RixeMantleTarget = Target;
+	Velocity = FVector::ZeroVector;
+	SetMovementMode(MOVE_Custom, RixeCustomModeMantle);
+	return true;
+}
+
+void URixeCharacterMovement::RixeEndMantle(bool bOnLedge)
+{
+	bRixeMantling = false;
+	RixeMantleElapsed = 0.f;
+	if (bOnLedge)
+	{
+		FVector Dir = RixeMantleTarget - RixeMantleRise;
+		Dir.Z = 0.f;
+		Velocity = Dir.GetSafeNormal() * RixeMantleExitSpeed;
+		SetMovementMode(MOVE_Walking);
+	}
+	else
+	{
+		SetMovementMode(MOVE_Falling);
+	}
+}
+
+void URixeCharacterMovement::OnMovementModeChanged(EMovementMode PreviousMovementMode, uint8 PreviousCustomMode)
+{
+	Super::OnMovementModeChanged(PreviousMovementMode, PreviousCustomMode);
+	// Leaving the mantle mode by any other path (death, teleport, correction) clears the mantle.
+	if (bRixeMantling && !(MovementMode == MOVE_Custom && CustomMovementMode == RixeCustomModeMantle))
+	{
+		bRixeMantling = false;
+		RixeMantleElapsed = 0.f;
+	}
+}
+
+void URixeCharacterMovement::PhysCustom(float DeltaTime, int32 Iterations)
+{
+	if (CustomMovementMode != RixeCustomModeMantle)
+	{
+		Super::PhysCustom(DeltaTime, Iterations);
+		return;
+	}
+	if (!bRixeMantling || !UpdatedComponent || DeltaTime < MIN_TICK_TIME)
+	{
+		// Mantle state lost (for example a replay that started before the mantle): fall normally.
+		if (!bRixeMantling)
+		{
+			SetMovementMode(MOVE_Falling);
+		}
+		return;
+	}
+
+	// Fixed path: straight up to the ledge height, then forward onto the ledge.
+	const float UpDist = FVector::Dist(RixeMantleStart, RixeMantleRise);
+	const float FwdDist = FVector::Dist(RixeMantleRise, RixeMantleTarget);
+	const float UpTime = UpDist / FMath::Max(RixeMantleUpSpeed, 1.f);
+	const float FwdTime = FwdDist / FMath::Max(RixeMantleForwardSpeed, 1.f);
+	const float Total = FMath::Max(UpTime + FwdTime, MIN_TICK_TIME);
+
+	RixeMantleElapsed = FMath::Min(RixeMantleElapsed + DeltaTime, Total);
+	const FVector Desired = RixeMantleElapsed <= UpTime
+		? FMath::Lerp(RixeMantleStart, RixeMantleRise, UpTime > 0.f ? RixeMantleElapsed / UpTime : 1.f)
+		: FMath::Lerp(RixeMantleRise, RixeMantleTarget, FwdTime > 0.f ? (RixeMantleElapsed - UpTime) / FwdTime : 1.f);
+
+	const FVector OldLoc = UpdatedComponent->GetComponentLocation();
+	const FVector Delta = Desired - OldLoc;
+	FHitResult Hit(1.f);
+	SafeMoveUpdatedComponent(Delta, UpdatedComponent->GetComponentQuat(), true, Hit);
+	Velocity = (UpdatedComponent->GetComponentLocation() - OldLoc) / DeltaTime;
+
+	if (Hit.bBlockingHit && Hit.Time < 1.f && (Delta * (1.f - Hit.Time)).Size() > 1.f)
+	{
+		// Something moved into the path (another player, a door): stop and fall, never pass through.
+		RixeEndMantle(false);
+		return;
+	}
+	if (RixeMantleElapsed >= Total)
+	{
+		RixeEndMantle(true);
 	}
 }
 

@@ -97,6 +97,51 @@ public:
 	float RixeSlideElapsed = 0.f;
 	float RixeSlideCooldownLeft = 0.f;
 
+	// --- Mantle (phase 2 item 3, spec 43.3). Provisional values, see SUIVI_PHASES_RIXE.md. ---
+	// Jump pressed while moving forward into a wall whose top is a walkable ledge within reach
+	// climbs onto it. The server runs the same traces against its own geometry and replays the
+	// same predicted move; the capsule stays the normal standing capsule (no invulnerability).
+
+	/** Custom movement mode used while mantling. */
+	static constexpr uint8 RixeCustomModeMantle = 1;
+
+	/** True while mantling. */
+	UFUNCTION(BlueprintPure, Category = "RIXE|Movement")
+	bool RixeIsMantling() const { return bRixeMantling; }
+
+	/** Ledge height above the feet: below the minimum the normal step-up or jump is enough (cm). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeMantleMinHeight = 50.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeMantleMaxHeight = 140.f;
+
+	/** Maximum gap between the capsule and the wall (cm). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeMantleReach = 45.f;
+
+	/** A jump press keeps the mantle check armed this long (covers a jump towards a ledge). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeMantleWindow = 0.35f;
+
+	/** Rise and forward speeds of the mantle path (cm/s): duration follows the ledge height. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeMantleUpSpeed = 450.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeMantleForwardSpeed = 500.f;
+
+	/** Horizontal speed kept when the mantle ends on the ledge (cm/s). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Movement")
+	float RixeMantleExitSpeed = 300.f;
+
+	bool bRixeMantling = false;
+	float RixeMantleElapsed = 0.f;
+	float RixeMantleWindowLeft = 0.f;
+	FVector RixeMantleStart = FVector::ZeroVector;
+	FVector RixeMantleRise = FVector::ZeroVector;
+	FVector RixeMantleTarget = FVector::ZeroVector;
+
 	// Intent carried by saved moves (client sets it, server reads it from the move flags).
 	bool bRixeWantsSprint = false;
 	bool bRixeWantsAds = false;
@@ -117,9 +162,13 @@ public:
 	virtual void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration) override;
 	virtual bool ClientUpdatePositionAfterServerUpdate() override;
 	virtual class FNetworkPredictionData_Client* GetPredictionData_Client() const override;
+	virtual void PhysCustom(float DeltaTime, int32 Iterations) override;
+	virtual void OnMovementModeChanged(EMovementMode PreviousMovementMode, uint8 PreviousCustomMode) override;
 
 	bool RixeEffectiveAds() const;
 	bool RixeSprintActive() const;
 	void RixeUpdateSlide(float DeltaSeconds, bool bCouldSlide);
 	void RixeEndSlide();
+	bool RixeTryStartMantle();
+	void RixeEndMantle(bool bOnLedge);
 };
