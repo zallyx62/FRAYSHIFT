@@ -1582,6 +1582,7 @@ These defects are recorded as **not reproduced** on the current code. The earlie
   - Only 20 characters move at any time, so dead bots' characters and controllers (and other short-lived actors) are not destroyed before the match ends.
   - The counts fall back at each server travel. Longer matches will therefore cost more game-thread time and memory.
   - Not fixed here; recorded as a follow-up.
+  - **Corrected in section 54:** only the AI controllers really leaked. The CSV actor counts drop only at garbage collection, so the character and generic-actor growth was destroyed actors waiting for GC.
 
 **Provisional budgets** (reference PC above, 1920×1080, default preset, 20 pawns; to be revised when graphics presets (spec 30) and the dedicated/host model are settled):
 
@@ -1601,3 +1602,53 @@ These targets are engineering starting points, not owner-approved product rules.
 - One PC, one map and one scene (idle player, bots only). There is no human combat, no measurement on other GPUs or CPUs, no dedicated server and no Internet or multi-PC network test.
 - 1 % low is computed from the worst 1 % of frame times in the window and includes match-restart hitches.
 - `RenderThreadTime` follows the frame time closely, probably because the render thread waits on the GPU. It is reported as measured.
+
+## 54. Phase 2 item 6 follow-up — dead bots' AI controllers destroyed (2 December 2026)
+
+**Scope:** the actor-growth finding of section 53 (spec section 30: no growth within a match). Phase 2 stays **Non vérifiée**.
+
+**Root cause:**
+- `BP_ShooterAIController.OnDeath` (template code) ran `UnPossess` and then `DestroyActor` on itself.
+- In Unreal, `AController::K2_DestroyActor` is deliberately empty: the engine comment reads "disallow destroying controller from Blueprints". The call did nothing.
+- Every dead bot therefore left a ticking controller with no pawn until the next server travel.
+- The character and generic-actor growth in section 53 was not a leak. The CSV `ActorCount/*` stats are decremented in `AActor::BeginDestroy`, which runs at garbage collection. Destroyed actors keep counting until the next GC.
+- In the `f2a57c5` 20-pawn capture, right after the GC that precedes the second match's restart:
+  - characters: 17;
+  - generic actors: 40;
+  - AI controllers: still 57.
+
+**Change (code commit `0e8dc77`):** `OnDeath` now calls `SetLifeSpan(0.1)` after `UnPossess`, in place of the no-op `DestroyActor`. Lifespan expiry destroys the controller in C++. No other asset changed.
+
+**PIE (editor on `459fcb5` + the change, standalone, `TeamSize 10` = 20 pawns, helper `Saved/rixe_census.py`, counts of live actors in the server world every 10 s):**
+
+| | t ≈ 18–59 s, AI controllers | bots (live + dead) |
+|---|---|---|
+| Before | 25 → 35 → 41 → 48 → 56 (about +0.7 per second) | 18–19 |
+| After (two matches) | 16–19 at every sample | 18–19 |
+
+- **Before the change:** after 1 minute, 40 controllers had no pawn. Helper `Saved/rixe_kill_bot.py` (`Die` on one bot) showed the pawn and weapon destroyed after the 3 s delay, but the controller still alive with no pawn. A direct `K2_DestroyActor` on a controller from Python also did nothing.
+- **After the change:** the same helper showed the controller destroyed within 1 s, and the pawn and weapon destroyed by 6 s.
+- No `Blueprint Runtime Error` or `Accessed None` lines in either run.
+
+**Checks:**
+- `compile_blueprint` with warnings as errors: OK.
+- `UnrealEditor-Cmd -run=CompileAllBlueprints -NullRHI` (editor closed): 0 errors, 0 warnings, 0 load failures.
+- `RunUAT BuildCookRun` Development Win64 to `D:\RIXE_Builds\dev-0e8dc77\Windows` (local, not distributed): `BUILD SUCCESSFUL`, exit code 0.
+- `Tools/packaged_listen_restart_test.py --travels 2 --tag p54` (one PC, loopback): `travels=2 host_listens=3 client_welcomes=3 bad_lines=0`, PASSED.
+
+**Packaged measurement (`Tools/perf_baseline.py --teams 1 5 10 --seconds 128`, same PC and settings as section 53):**
+
+| Pawns | Avg FPS | 1 % low | Frame p95 (ms) | Game thread avg (ms) | GPU avg (ms) | Physical max (MB) | AI controllers after the pre-restart GC |
+|---|---|---|---|---|---|---|---|
+| 2 | 61.8 | 45.7 | 17.7 | 3.2 | 15.5 | 1279 | – |
+| 10 | 53.1 | 26.1 | 21.4 | 10.1 | 17.9 | 1416 | – |
+| 20 | 53.6 | 33.5 | 20.5 | 11.8 | 17.9 | 1390 | 7, 12, 10 (three matches) |
+
+- **Leak:** in the `f2a57c5` capture, 57 and 50 AI controllers were still counted just before the restarts. In this capture, 7–12 remain, fewer than the bots alive.
+- **Frame rate:** within run-to-run noise of section 53 (20 pawns: 53.8 → 53.6 FPS, game thread 11.9 → 11.8 ms). This fix removes the controllers' growth within a match; it brings no measurable frame-rate gain at current match lengths (about 70 s). The frame-time, game-thread and GPU budgets of section 53 stay over target.
+- **Cold run:** a first 20-pawn run, straight after the build, gave 48.3 FPS, a 1 % low of 12.0 and 67 frames over 50 ms. This is attributed to first-run shader/PSO compilation on a fresh build, not measured separately; the warm runs above have 0–5 such frames.
+
+**Not verified / limitations:**
+- One PC, loopback only, bots only.
+- No Shipping build, dedicated server, two-machine or Internet test.
+- `RemoveOneBot` (bot director) also calls `DestroyActor` on a controller. That call is a no-op too. The controller is still destroyed, because the engine destroys a possessed pawn's controller when the pawn goes (`PawnPendingDestroy`, no player state). Not changed; noted in `UNREAL.md`.
