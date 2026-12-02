@@ -1332,7 +1332,7 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 - EOS off (`rixe.eos.AutoLogin 0`): 10/10 (block, unblock, LAN report refusal, refusals).
 - S7 with 120 ms lag and 1 % loss, 16 sprint/ADS toggles while moving 856 cm: speeds 399-570, 0 `ClientAdjustPosition` / `Error` correction lines. Positive control (`Saved/rixe_force_correction.py`, forced server-side teleport): 10 correction lines logged, so the check does detect corrections.
 
-**Still not verified:** EOS identity verification and reports between two different EOS users (two PCs); voice mute with live voice; a packaged build of these fixes.
+**Still not verified:** EOS identity verification and reports between two different EOS users (two PCs); voice mute with live voice. (These fixes are packaged and regression-tested with the private-code change, see section 46.)
 
 ## 46. Phase 3 — shareable private-match code (spec section 79) (2 December 2026)
 
@@ -1368,4 +1368,6 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 - The host address in the lobby is the host's local address and port: it works on the same LAN or with a forwarded port. Internet play without port forwarding needs EOS P2P/relay, a later step.
 - Expiry is enforced by the host watchdog and checked by the joining client; it is not enforced by EOS itself.
 - Block lists are not yet checked when a player joins by code (spec 79.2); the menu join shows the result in the chat box only when an in-game HUD exists.
-- The code is not shown in a dedicated UI yet (only the chat box and log); no packaged build of this change yet.
+- The code is not shown in a dedicated UI yet (only the chat box and log).
+
+**Packaged regression of `2199370` (main `02f1cef`, includes the section 45 review fixes):** `RunUAT BuildCookRun` Development Win64 to `D:\RIXE_Builds\dev-2199370\Windows`: `BUILD SUCCESSFUL` (compile 10 actions, cook `0 error(s), 1 warning(s)`). The first compile attempt stalled while the editor was open (memory 17.5/21.2 GB committed); it completed once the editor was closed. `Tools/packaged_listen_restart_test.py --travels 2 --tag p46`: `travels=2 host_listens=3 client_welcomes=3 bad_lines=0`, PASSED (logs `fps/Saved/Logs/p46_host.log` and `p46_client.log` in the build folder, not committed). No fatal error, ensure or Blueprint runtime error in either log. This test does not exercise `/code` or `/join` (no EOS step in the packaged script), so the private code itself is verified only in PIE.
