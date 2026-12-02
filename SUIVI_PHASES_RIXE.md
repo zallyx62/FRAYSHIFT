@@ -1312,4 +1312,24 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 - A successful EOS report between two different EOS users: it needs two PCs or two OS users. Planned for the owner's two-PC test.
 - Voice mute, because no voice chat was active in PIE.
 - The result of a report is only written to the log; the player sees "envoye" when the request is sent, not when EOS accepts it.
-- Blocking works by display name plus EOS id, but chat hiding still matches by name.
+- Blocking works by display name plus EOS id, but chat hiding still matches by name (players blocked by EOS id are now added by their current name, see the review fixes below).
+
+**Packaged regression of `f12b106`:** `RunUAT BuildCookRun` Development Win64 to `D:\RIXE_Builds\dev-f12b106\Windows` (`BUILD SUCCESSFUL`, cook 0 errors). `Tools/packaged_listen_restart_test.py --travels 2 --tag p3b`: listen host + client, 2 host restarts with client reconnect: PASS (client welcomed again after each travel; logs `fps/Saved/Logs/p3b_host.log` and `p3b_client.log` in the build folder, not committed). A first run (`p3`) stopped because the host window was closed from outside (`ViewportClosed`), not because of a game defect.
+
+**Review fixes (after an independent code review of `f12b106`):**
+- EOS identity is now proven, not just claimed: the client sends its EOS Connect ID token (`EOS_Connect_CopyIdToken`) with `ServerSetProductUserId`; the server checks it with `EOS_Connect_VerifyIdToken` and stores the id only if the token's product user id matches and no other player already holds it. Token limited to 8192 characters, at most 5 verification requests per player state, one at a time; the client resends at most 3 times per id.
+- Every EOS Connect callback now ignores non-final results (`EOS_EResult_IsOperationComplete`).
+- Ambiguous names (several players match) are refused for `/block` and `/report`; the local player is never a match.
+- Blocking by EOS id now also hides chat: the current names of players blocked by id are added to the chat mute list and removed on `/unblock`.
+- Voice muting uses `ClientMutePlayer` / `ClientUnmutePlayer` with the player's unique net id and is undone on unblock.
+- S7 prediction: `FSavedMove_Rixe::CombineWith` keeps the start ADS alpha of the older move, and `ClientUpdatePositionAfterServerUpdate` restores the sprint/ADS wish flags after replay.
+- `fps.Build.cs`: `CoreOnline` dependency (needed for `FUniqueNetIdWrapper`).
+
+**Build:** `Build.bat fpsEditor`: the first link failed (LNK2019 `FUniqueNetIdWrapper::ToString`); fixed with `CoreOnline`, then Succeeded.
+
+**Tests of the fixes (PIE listen server + 1 client, one PC):**
+- EOS on: 8/10 checks. `identity_unique` PASS: the host's token was verified by EOS, and the client's claim of the same id (same EOS user on one PC) was rejected (`rejected an EOS product user id claim`). The 2 failures (`block`, first report) are the expected self-identity refusals caused by the shared EOS user on one PC.
+- EOS off (`rixe.eos.AutoLogin 0`): 10/10 (block, unblock, LAN report refusal, refusals).
+- S7 with 120 ms lag and 1 % loss, 16 sprint/ADS toggles while moving 856 cm: speeds 399-570, 0 `ClientAdjustPosition` / `Error` correction lines. Positive control (`Saved/rixe_force_correction.py`, forced server-side teleport): 10 correction lines logged, so the check does detect corrections.
+
+**Still not verified:** EOS identity verification and reports between two different EOS users (two PCs); voice mute with live voice; a packaged build of these fixes.

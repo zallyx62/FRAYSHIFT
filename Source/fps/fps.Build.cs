@@ -11,6 +11,7 @@ public class fps : ModuleRules
 		// EOS: the platform handle comes from OnlineSubsystemEOS; the SDK headers from EOSSDK/EOSShared.
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
+			"CoreOnline",
 			"OnlineSubsystem",
 			"OnlineSubsystemUtils",
 			"OnlineSubsystemEOS",
