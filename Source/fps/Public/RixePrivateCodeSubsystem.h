@@ -16,8 +16,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FRixeCodeResult, bool, bSuccess, co
  *
  * Needs EOS (anonymous login). Codes contain no personal data: 8 characters from a 32-symbol alphabet
  * (40 random bits). Join attempts are limited to 5 per minute per player. The host revokes the code at expiry,
- * when it stops hosting and on shutdown. Internet play still needs a reachable host address (same LAN, or a
- * forwarded port); EOS P2P/relay is a later step.
+ * when it stops hosting and on shutdown. With rixe.net.EOSP2P=0 (default) the published address is the host's
+ * local IP and port (same LAN, or a forwarded port). With rixe.net.EOSP2P=1 on both sides, a host listening
+ * through EOS P2P publishes "[EOS:<its product user id>]" and players connect through EOS NAT traversal/relays.
  */
 UCLASS()
 class FPS_API URixePrivateCodeSubsystem : public UGameInstanceSubsystem

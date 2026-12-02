@@ -9,6 +9,13 @@
 #include "OnlineSubsystemUtils.h"
 #include "IOnlineSubsystemEOS.h"
 #include "IEOSSDKManager.h"
+#include "Containers/Ticker.h"
+#include "Engine/Engine.h"
+#include "Modules/ModuleManager.h"
+#include "SocketSubsystem.h"
+#include "SocketSubsystemModule.h"
+#include "SocketSubsystemEOS.h"
+#include "SocketSubsystemEOSUtils.h"
 
 #include "eos_connect.h"
 #include "eos_sdk.h"
@@ -18,6 +25,88 @@ DEFINE_LOG_CATEGORY_STATIC(LogRixeEOS, Log, All);
 static TAutoConsoleVariable<int32> CVarRixeEOSAutoLogin(
 	TEXT("rixe.eos.AutoLogin"), 1,
 	TEXT("1: log the local player into EOS anonymously when the game instance starts and EOS is the active online subsystem."));
+
+static TAutoConsoleVariable<int32> CVarRixeEOSP2P(
+	TEXT("rixe.net.EOSP2P"), 0,
+	TEXT("1: after the anonymous EOS login, route the game net driver through EOS P2P (NAT traversal, Epic relays as ")
+	TEXT("fallback) so a private-code match is reachable without port forwarding. A P2P listen server does not accept ")
+	TEXT("direct IP joins. 0 (default): direct IP/LAN only. Read when the login completes; restart the game to change it."));
+
+/**
+ * EOS P2P transport (phase 3 item 2). The engine's NetDriverEOS gets its local EOS user from the socket subsystem
+ * that OnlineSubsystemEOS creates, and that one only knows users logged in through OnlineSubsystemEOS. RIXE logs in
+ * through its own EOS Connect device-id login (see section 34 of SUIVI_PHASES_RIXE.md), so it installs an
+ * FSocketSubsystemEOS of its own whose utils return the RIXE product user id, and points GameNetDriver at
+ * NetDriverEOS. NetDriverEOS falls back to the IP net driver for every non-"EOS:" address, so direct joins still work.
+ */
+namespace RixeP2P
+{
+	static const TCHAR* EOSDriverClass = TEXT("/Script/SocketSubsystemEOS.NetDriverEOS");
+	static const TCHAR* IpDriverClass = TEXT("/Script/OnlineSubsystemUtils.IpNetDriver");
+	static const TCHAR* EOSSocketApi = TEXT("p2pSocketsEOS");	// FSocketSubsystemEOS::GetSocketAPIName()
+
+	/** Game instances with P2P active, and the GameNetDriver definition to restore when the last one stops. */
+	static int32 ActiveUsers = 0;
+	static FName SavedDriverClass;
+	static FName SavedDriverFallback;
+	/** Socket subsystems installed by RIXE (to tell them apart from the engine's). */
+	static TSet<FSocketSubsystemEOS*> Installed;
+
+	class FUtils : public ISocketSubsystemEOSUtils
+	{
+	public:
+		FUtils(URixeOnlineSubsystem* InOwner, FName InInstance) : Owner(InOwner), Instance(InInstance) {}
+
+		virtual EOS_ProductUserId GetLocalUserId() override
+		{
+			const URixeOnlineSubsystem* Sub = Owner.Get();
+			if (!Sub || !Sub->IsLoggedIn())
+			{
+				return nullptr;
+			}
+			const FTCHARToUTF8 Id(*Sub->GetProductUserId());
+			return EOS_ProductUserId_FromString(Id.Get());
+		}
+		virtual FString GetSessionId() override { return FString(); }
+		virtual FName GetSubsystemInstanceName() override { return Instance; }
+		virtual bool IsLoggedIn() override
+		{
+			const URixeOnlineSubsystem* Sub = Owner.Get();
+			return Sub && Sub->IsLoggedIn();
+		}
+		bool IsOwnedBy(const URixeOnlineSubsystem* Sub) const { return Owner.Get() == Sub; }
+
+	private:
+		TWeakObjectPtr<URixeOnlineSubsystem> Owner;
+		FName Instance;
+	};
+
+	static FNetDriverDefinition* FindGameDriverDefinition()
+	{
+		if (!GEngine)
+		{
+			return nullptr;
+		}
+		for (FNetDriverDefinition& Def : GEngine->NetDriverDefinitions)
+		{
+			if (Def.DefName == NAME_GameNetDriver)
+			{
+				return &Def;
+			}
+		}
+		return nullptr;
+	}
+
+	/** Shuts a socket subsystem down (unregisters it and drops it from the engine's per-world lists). */
+	static void Release(FSocketSubsystemEOS* Sockets, bool bDelete)
+	{
+		Sockets->Shutdown();
+		if (bDelete && Installed.Remove(Sockets) > 0)
+		{
+			delete Sockets;
+		}
+	}
+}
 
 namespace RixeEOS
 {
@@ -119,8 +208,114 @@ void URixeOnlineSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 void URixeOnlineSubsystem::Deinitialize()
 {
-	// Pending EOS callbacks hold weak pointers only; nothing else to release.
+	// Pending EOS callbacks hold weak pointers only.
+	DisableP2P();
 	Super::Deinitialize();
+}
+
+void URixeOnlineSubsystem::EnableP2P()
+{
+	if (bP2PActive)
+	{
+		return;
+	}
+	if (CVarRixeEOSP2P.GetValueOnGameThread() == 0)
+	{
+		UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P transport off (rixe.net.EOSP2P=0): private codes publish the direct address."));
+		return;
+	}
+	if (IsRunningDedicatedServer() || !IsLoggedIn())
+	{
+		return;
+	}
+	UGameInstance* GI = GetGameInstance();
+	UWorld* World = GI ? GI->GetWorld() : nullptr;
+	IOnlineSubsystem* OSS = World ? Online::GetSubsystem(World, FName(TEXT("EOS"))) : nullptr;
+	IEOSPlatformHandlePtr Platform = OSS ? static_cast<IOnlineSubsystemEOS*>(OSS)->GetEOSPlatformHandle() : nullptr;
+	FNetDriverDefinition* Def = RixeP2P::FindGameDriverDefinition();
+	if (!Platform.IsValid() || !Def)
+	{
+		UE_LOG(LogRixeEOS, Warning, TEXT("EOS P2P transport not enabled: EOS platform or GameNetDriver definition missing."));
+		return;
+	}
+	const FName Instance = OSS->GetInstanceName();
+
+	// The engine registers one EOS socket subsystem by name; NetDriverEOS looks it up per world. Replace the one
+	// created by OnlineSubsystemEOS for this world (it has no logged-in user) with one bound to the RIXE login.
+	ISocketSubsystem* Current = ISocketSubsystem::Get(EOS_SOCKETSUBSYSTEM);
+	if (Current && FCString::Strcmp(Current->GetSocketAPIName(), RixeP2P::EOSSocketApi) == 0)
+	{
+		FSocketSubsystemEOS* CurrentEOS = static_cast<FSocketSubsystemEOS*>(Current);
+		ISocketSubsystemEOSUtilsPtr Utils = CurrentEOS->GetSocketSubsystemEOSUtils();
+		const bool bOurs = RixeP2P::Installed.Contains(CurrentEOS);
+		const bool bStale = bOurs && (!Utils.IsValid() || !Utils->IsLoggedIn());
+		if (bStale || (!bOurs && Utils.IsValid() && Utils->GetSubsystemInstanceName() == Instance))
+		{
+			RixeP2P::Release(CurrentEOS, bOurs);
+		}
+		else
+		{
+			// Another game instance (multi-client PIE on one PC) owns it: keep the direct path for this one.
+			UE_LOG(LogRixeEOS, Warning, TEXT("EOS P2P transport not enabled: the EOS socket subsystem belongs to another game instance."));
+			return;
+		}
+	}
+	FSocketSubsystemEOS* Sockets = new FSocketSubsystemEOS(Platform, MakeShared<RixeP2P::FUtils, ESPMode::ThreadSafe>(this, Instance));
+	RixeP2P::Installed.Add(Sockets);
+	FString Error;
+	if (!Sockets->Init(Error) || ISocketSubsystem::Get(EOS_SOCKETSUBSYSTEM) != Sockets)
+	{
+		UE_LOG(LogRixeEOS, Warning, TEXT("EOS P2P transport not enabled: socket subsystem init failed (%s)."), *Error);
+		RixeP2P::Release(Sockets, true);
+		return;
+	}
+	P2PSockets = Sockets;
+
+	if (RixeP2P::ActiveUsers++ == 0)
+	{
+		RixeP2P::SavedDriverClass = Def->DriverClassName;
+		RixeP2P::SavedDriverFallback = Def->DriverClassNameFallback;
+		Def->DriverClassName = FName(RixeP2P::EOSDriverClass);
+		Def->DriverClassNameFallback = FName(RixeP2P::IpDriverClass);
+	}
+	bP2PActive = true;
+	FString Relay;
+	GConfig->GetString(TEXT("SocketSubsystemEOS"), TEXT("RelayControl"), Relay, GEngineIni);
+	UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P transport on: the next listen server is reachable through EOS P2P (relay control: %s)."),
+		Relay.IsEmpty() ? TEXT("SDK default, AllowRelays") : *Relay);
+}
+
+void URixeOnlineSubsystem::DisableP2P()
+{
+	if (!bP2PActive)
+	{
+		return;
+	}
+	bP2PActive = false;
+	if (--RixeP2P::ActiveUsers == 0)
+	{
+		if (FNetDriverDefinition* Def = RixeP2P::FindGameDriverDefinition())
+		{
+			Def->DriverClassName = RixeP2P::SavedDriverClass;
+			Def->DriverClassNameFallback = RixeP2P::SavedDriverFallback;
+		}
+	}
+	// PIE shuts the game instance down before the world's net driver, which still uses these sockets:
+	// release the socket subsystem on the next frame. At exit the ticker never runs and the process frees it.
+	FSocketSubsystemEOS* Sockets = static_cast<FSocketSubsystemEOS*>(P2PSockets);
+	P2PSockets = nullptr;
+	if (Sockets)
+	{
+		FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Sockets](float)
+		{
+			if (RixeP2P::Installed.Contains(Sockets))
+			{
+				RixeP2P::Release(Sockets, true);
+			}
+			return false;
+		}));
+	}
+	UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P transport off for this game instance; GameNetDriver restored when unused."));
 }
 
 void* URixeOnlineSubsystem::GetConnectHandle() const
@@ -262,6 +457,7 @@ void URixeOnlineSubsystem::Finish(bool bSuccess, const FString& Message)
 	if (bSuccess)
 	{
 		UE_LOG(LogRixeEOS, Log, TEXT("Anonymous login OK, product user %s."), *Redact(ProductUserId));
+		EnableP2P();
 	}
 	else
 	{
