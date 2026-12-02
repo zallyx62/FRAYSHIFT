@@ -1548,3 +1548,56 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 - The packaged build was not rebuilt for this change.
 
 **Fresh-clone check (step 5 of `PRIORITY_LICENCE_RESOLUTION_2026-11-29.md`):** clone of `main` `557f4b7` in `D:\RIXE_Builds\clone-557f4b7`, after `Tools/bootstrap_template_content.py --apply`. `Build.bat fpsEditor` Succeeded. `UnrealEditor-Cmd -run=CompileAllBlueprints -NullRHI` loaded and compiled 366 Blueprints (72 under `/Game`) with 0 errors, 0 warnings and 0 load failures. `git status` in the clone stayed clean. Log: `D:\RIXE_Builds\clone-557f4b7-compileall.log` (not committed).
+
+## 53. Phase 2 item 6 — first performance baseline and provisional budgets (2 December 2026)
+
+**Scope:** spec section 12, phase 2 item 6 (a performance baseline and provisional CPU/GPU, memory, frame-time and network budgets), spec section 8 (measure at 2, 10 and up to 20 players/bots, and not in PIE only) and spec section 30 (average FPS, 1 % low, frame time and spikes, with the scene, resolution and limits stated). Advanced presets and final optimisation stay out of scope. Phase 2 stays **Non vérifiée**.
+
+**Tool:** `Tools/perf_baseline.py` (new). It launches the packaged game as a listen host on `Lvl_ArenaShooter` with the Unreal CSV profiler (`-csvCaptureFrames`). The frame rate is uncapped (`t.MaxFPS 0`, `r.VSync 0`). The pawn count comes from `set BP_RixeBotDirector_C TeamSize N` (development console command): the director fills or trims each team to N, so N = 1, 5 and 10 give 2, 10 and 20 pawns, the local player included. The tool discards the first 45 s of each capture (loading and bot spawning) and then summarises the CSV. `--client` adds a loopback client; `--exec "stat net"` makes the host write its network rates. The tool does not change any game file or setting.
+
+**Environment:**
+- Packaged Development build of `main` `f2a57c5`, built by `RunUAT BuildCookRun` in `D:\RIXE_Builds\dev-f2a57c5` (BUILD SUCCESSFUL; not committed, not distributed).
+- PC: Intel Core i5-4670K (4 cores, 4 threads), NVIDIA GeForce GTX 1070 (driver 32.0.15.8228), 16 GB RAM, Windows 10, 1920×1080 display.
+- Game: D3D12 (SM6), 1920×1080 window, default scalability (`sg.*` = 3, Epic); the game's startup turns off Lumen GI and reflections and selects TSR (`r.AntiAliasingMethod 4`). No upscaler or frame generation, so every frame counted is rendered. Sound is off (`-nosound`).
+- Scene: the local player stands idle at spawn and the bots fight each other. Matches end and restart (server travel about every 70 s with 20 pawns), so the windows include match restarts.
+
+**Results (about 128 s measured per run, after the 45 s warm-up; CSV files in `D:\RIXE_Builds\dev-f2a57c5\Windows\fps\Saved\Profiling\CSV`, not committed):**
+
+| Pawns (live, median) | Avg FPS | 1 % low FPS | Frame time p50 / p95 / p99 (ms) | Frames > 50 ms | Game thread avg / p95 (ms) | Render thread avg (ms) | GPU avg / p95 (ms) | Physical / virtual memory max (MB) |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 61.0 | 44.3 | 16.4 / 17.6 / 18.4 | 2 | 3.2 / 4.2 | 16.4 | 15.7 / 16.6 | 1294 / 3747 |
+| 10 | 56.1 | 42.3 | 17.8 / 19.2 / 19.8 | 1 | 8.9 / 13.5 | 17.8 | 17.1 / 18.3 | 1361 / 3850 |
+| 20 | 53.8 | 34.2 | 18.4 / 20.2 / 21.1 | 2 | 11.9 / 15.6 | 18.5 | 17.8 / 19.2 | 1374 / 3912 |
+
+- **Limiting factor:** the GPU (GPU time ≈ frame time in every run). The game thread is the next limit: it grows from 3.2 ms (2 pawns) to 11.9 ms (20 pawns).
+- **Network (20 pawns, host + 1 loopback client, `stat net`, 68 s):**
+  - Host upload averages 3.7 KB/s, peaking at 9.7 KB/s; download averages 2.4 KB/s. `ServerReplicateActors` averages 0.5 ms, peaking at 14.5 ms.
+  - Both games render on the same GPU and CPU in this run, so its FPS (21–24) is **not** a performance result.
+  - The rates come from one loopback client. They are not Internet measurements and not per-player figures for a full lobby.
+- **Finding — actors accumulate during a match:**
+  - In the 20-pawn run, within one match, the counts grow steadily (CSV `ActorCount/*`):
+    - `RixeCharacter` actors: 22 → 55.
+    - `AIController` actors: 21 → 54.
+    - generic `Actor`s: about 300 → 1100.
+  - Only 20 characters move at any time, so dead bots' characters and controllers (and other short-lived actors) are not destroyed before the match ends.
+  - The counts fall back at each server travel. Longer matches will therefore cost more game-thread time and memory.
+  - Not fixed here; recorded as a follow-up.
+
+**Provisional budgets** (reference PC above, 1920×1080, default preset, 20 pawns; to be revised when graphics presets (spec 30) and the dedicated/host model are settled):
+
+| Budget | Provisional target | Measured at 20 pawns | Status |
+|---|---|---|---|
+| Frame time | p95 ≤ 16.7 ms (60 FPS), 1 % low ≥ 45 FPS | 20.2 ms, 34.2 FPS | Over |
+| Spikes | ≤ 1 frame > 50 ms per minute outside loading and match restarts | ≈ 1 per minute, restarts included | Within (to re-check without restarts) |
+| Game thread (CPU) | avg ≤ 8 ms, p95 ≤ 10 ms | 11.9 / 15.6 ms | Over |
+| GPU | avg ≤ 14 ms on the default preset | 17.8 ms | Over |
+| Memory (process) | physical ≤ 2 GB, virtual ≤ 5 GB; no growth within a match | 1.37 / 3.91 GB; actors grow | Size within, growth over |
+| Network (host, per client) | upload ≤ 32 KB/s average, `ServerReplicateActors` ≤ 2 ms average | 3.7 KB/s, 0.5 ms (one loopback client) | Within (not representative) |
+
+These targets are engineering starting points, not owner-approved product rules. Spec 30 sets no universal FPS quota per preset.
+
+**Not verified / limitations:**
+- Shipping build: not measured. The CSV profiler and the console commands this tool uses are not available in Shipping.
+- One PC, one map and one scene (idle player, bots only). There is no human combat, no measurement on other GPUs or CPUs, no dedicated server and no Internet or multi-PC network test.
+- 1 % low is computed from the worst 1 % of frame times in the window and includes match-restart hitches.
+- `RenderThreadTime` follows the frame time closely, probably because the render thread waits on the GPU. It is reported as measured.
