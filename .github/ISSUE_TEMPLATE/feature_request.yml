@@ -1,0 +1,44 @@
+name: Feature or change proposal
+description: Propose a feature, change or tuning. An issue is a proposal, not an approval.
+title: "[Proposal] "
+labels: ["proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only the owner can approve a change of scope, features, priorities or phases. Before proposing, search `spec/INDEX.md` and the decision records for existing, overlapping, rejected or deferred ideas.
+        Fairness first: nothing may give a gameplay advantage that can be paid for or that is platform- or player-specific.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Player or developer outcome
+      description: What should become possible or better, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: prior
+    attributes:
+      label: Related spec sections and decisions
+      description: List what you checked (e.g. spec/027, ROADMAP.md phase) and whether the idea already exists, overlaps, was rejected or was deferred.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Verifiable conditions that would prove the change works.
+    validations:
+      required: true
+  - type: checkboxes
+    id: impact
+    attributes:
+      label: Impact checklist
+      options:
+        - label: Affects networking or server authority (needs multi-client tests)
+        - label: Adds third-party, Fab or paid-cosmetic content (licence review needed)
+        - label: Has a cost (budget is EUR 0 without owner approval)
+        - label: Keeps player and cosmetic parity (same game, content, prices for everyone)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Alternatives and risks
