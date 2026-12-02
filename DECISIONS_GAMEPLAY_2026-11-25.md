@@ -173,6 +173,13 @@
 6. **XDefiant gaps:** where XDefiant data is unknown, Call of Duty and Apex values are used, as the owner named all three games.
 7. **Killcam:** not in scope now; recorded as a possible later item, not added to the specification.
 
+## Owner decision, 2 December 2026: held trigger after a reload
+
+- **Owner's answer:** "Oui, reprendre" (yes, resume).
+- **Rule:** if the player is still holding the trigger when a reload finishes (normally the automatic reload of an empty magazine), an automatic weapon resumes firing without a new press. Releasing the trigger during the reload cancels the resume.
+- **Context:** before this decision, fire stopped after the automatic reload until the trigger was pressed again (SUIVI sections 24 and 49). Server and client agreed; the choice was left to the owner.
+- **Scope:** automatic weapons only; semi-automatic weapons still need a new press for each shot. A weapon swap, death or respawn still require a new press. The server stays authoritative: it resumes from its own record of the trigger state (last fire or release action received), and the owning client's prediction follows the same rule.
+
 ## Sources consulted
 
 Source list collected by the research and verification agents (not all are cited above; only checked claims are used as facts):
