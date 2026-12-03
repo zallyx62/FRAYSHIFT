@@ -8,7 +8,7 @@ Launches a packaged Development build as a command-line listen host (with bots) 
   --case time       test overrides rixe.match.ScoreLimit=1000 and rixe.match.TimeLimit=<--time-limit>:
                     the host must log "Match time up: red R, blue B, <result>" with the result matching
                     the scores (higher wins, equal = draw), then restart the match (ProcessServerTravel),
-                    start a new clock, and the client must be welcomed again.
+                    start a new clock, and the client must follow it without reconnecting.
 
 A short --time-limit (for example 2) ends the match before any elimination, so the result is a draw;
 a longer one (for example 60) usually gives a win on time.
@@ -95,8 +95,8 @@ def main() -> int:
             if not wait_for(lambda: count(host_log, r"ProcessServerTravel") >= 1, 30, host, client):
                 raise RuntimeError("no match restart after the end on time")
             if not wait_for(lambda: len(RULES.findall(text(host_log))) >= 2
-                            and count(client_log, r"Welcomed by server") >= 2, args.timeout, host, client):
-                raise RuntimeError("no new match clock or no client re-welcome after the restart")
+                            and count(client_log, r"----SeamlessTravel finished") >= 1, args.timeout, host, client):
+                raise RuntimeError("no new match clock or the client did not follow the restart")
         time.sleep(5)
     except RuntimeError as e:
         steps.append(str(e))
@@ -122,7 +122,8 @@ def main() -> int:
         else:
             checks["result_matches_scores"] = False
         checks["restarted"] = "ProcessServerTravel" in h and len(rules) >= 2
-        checks["client_rewelcomed"] = c.count("Welcomed by server") >= 2
+        checks["client_followed_restart"] = "----SeamlessTravel finished" in c
+        checks["client_stayed_connected"] = c.count("Welcomed by server") == 1
     checks["client_welcomed"] = "Welcomed by server" in c
     bad = [ln for ln in (h + c).splitlines() if BAD.search(ln)]
     checks["no_errors"] = not bad

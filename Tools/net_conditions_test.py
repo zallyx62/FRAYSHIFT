@@ -56,9 +56,10 @@ PROFILES = {
 }
 PROCESS_SUSPEND_RESUME = 0x0800
 # The test host plays short matches (SHORT_MATCH, to 20: about 60 s against bots) so a
-# match restart comes soon after --play; a restart closes every connection, so the
-# engine's 60 s time-out can never fire on loopback: the test host also uses a
-# shorter one (command-line ini override, Development builds only).
+# match restart comes soon after --play; the freeze starts right after one, so that the
+# next restart does not come before the time-out. The engine's 60 s time-out is as long as
+# a match against bots, so the test host also uses a shorter one (command-line ini
+# override, Development builds only).
 TIMEOUT_INI = "-ini:Engine:[/Script/OnlineSubsystemUtils.IpNetDriver]:ConnectionTimeout={}"
 # Standard matches go to 100 eliminations or 10 minutes (owner decision of 3 Dec 2026). This test needs
 # match restarts, so its host plays to 20 instead (test-only override, Development builds only).
@@ -199,23 +200,19 @@ def main() -> int:
         if not wait_for(lambda: count(b_log, "Welcomed by server") >= 1, args.timeout, b):
             raise RuntimeError("client B was not welcomed")
         time.sleep(args.play)
-        # Freeze right after a match start, once A is back in, so no match restart
-        # closes A's connection before the time-out can fire.
-        listens = count(host_log, r"listening on port 7777")
-        welcomes = count(a_log, "Welcomed by server")
-        if not wait_for(lambda: count(host_log, r"listening on port 7777") > listens, args.timeout, a):
+        # Freeze right after a match start, once A has followed it, so the next match restart
+        # does not happen before the time-out can fire.
+        restarts = count(host_log, r"ProcessServerTravel")
+        followed = count(a_log, "----SeamlessTravel finished")
+        followed_b = count(b_log, "----SeamlessTravel finished")
+        if not wait_for(lambda: count(host_log, r"ProcessServerTravel") > restarts, args.timeout, a):
             raise RuntimeError("no match restart seen before the freeze")
-        if not wait_for(lambda: count(a_log, "Welcomed by server") > welcomes, 60, a):
-            raise RuntimeError("client A did not rejoin after the match restart")
-        # A client still loading when the host restarts the match is dropped ("Host closed
-        # the connection") and does not come back by itself: relaunch B once if that happened.
-        if lines(b_log, LOST):
-            marks["b_relaunched"] = 1
-            kill(b)
-            b_log.replace(b_log.with_name(b_log.stem + "_dropped.log"))
-            b = client(b_log, "")
-            if not wait_for(lambda: count(b_log, "Welcomed by server") >= 1, args.timeout, b):
-                raise RuntimeError("client B was not welcomed after the relaunch")
+        if not wait_for(lambda: count(a_log, "----SeamlessTravel finished") > followed, 60, a):
+            raise RuntimeError("client A did not follow the match restart")
+        if not wait_for(lambda: count(b_log, "----SeamlessTravel finished") > followed_b, 60, b):
+            raise RuntimeError("client B did not follow the match restart")
+        if lines(b_log, LOST) or count(b_log, "Welcomed by server") != 1:
+            raise RuntimeError("client B lost its connection across the match restart")
         time.sleep(3)
 
         # Hard drop without the OS closing anything: freeze A.
@@ -278,8 +275,7 @@ def main() -> int:
     print(f"clientB (none)  {st_b}")
     print(f"clientA2 reconnect ({args.profile}) {st_a2}")
     print(f"host_timeout_of_frozen_A_s={marks.get('host_timeout_s')} A_alive_after_resume={a_alive_after_resume} "
-          f"B_notice_host_left_s={marks.get('b_notice_s')} B_alive={b_alive_after_host} A2_alive={a2_alive_after_host} "
-          f"B_relaunched={marks.get('b_relaunched', 0)}")
+          f"B_notice_host_left_s={marks.get('b_notice_s')} B_alive={b_alive_after_host} A2_alive={a2_alive_after_host}")
     print(f"welcomes A={count(a_log, 'Welcomed by server')} B={count(b_log, 'Welcomed by server')} "
           f"A2={count(a2_log, 'Welcomed by server')} host_joins={count(host_log, 'Join succeeded')}")
     for label, path, start in (("host", host_log, marks.get("host_before_freeze", 0)),

@@ -2,13 +2,22 @@
 """Packaged listen-host match-restart regression test (audit item 15, Windows).
 
 Launches a packaged Development build as a command-line listen host and a
-loopback client, lets the bots play until the host has run N server travels,
-then checks the logs:
+loopback client, lets the bots play until the host has run N server travels
+(match restarts), then checks the logs. Default (seamless travel, the client
+stays connected through every restart):
 
-  * the host listens on port 7777 again after every ProcessServerTravel;
-  * the client is "Welcomed by server" once initially and once per travel;
+  * host and client both finish a seamless travel for every restart;
+  * the host listens once and the client is "Welcomed by server" once;
+  * after every restart the host and the client are in different teams;
+  * after the last restart the client has a pawn again and no widget on its
+    screen is duplicated or missing;
   * no network failure, travel failure, Blueprint runtime error or
     Accessed None appears in either log.
+
+With --reconnect (rixe.match.SeamlessRestart=0, the previous behaviour):
+
+  * the host listens on port 7777 again after every ProcessServerTravel;
+  * the client is "Welcomed by server" once initially and once per travel.
 
 It only proves loopback behaviour on one machine. It does not test separate
 machines, Internet latency, the in-game "Heberger" button or a dedicated server.
@@ -29,13 +38,70 @@ MAP = "/Game/Variant_Shooter/Lvl_ArenaShooter"
 # Standard matches go to 100 eliminations or 10 minutes (owner decision of 3 Dec 2026). This test needs
 # match restarts, so its host plays to 20 instead (test-only override, Development builds only).
 SHORT_MATCH = "-ini:Engine:[ConsoleVariables]:rixe.match.ScoreLimit=20"
-BAD = re.compile(r"NetworkFailure|TravelFailure|Connection TIMED OUT|Blueprint Runtime Error|Accessed None")
+BAD = re.compile(r"NetworkFailure|TravelFailure|Connection TIMED OUT|Blueprint Runtime Error|Accessed None"
+                 r"|Fatal error|Ensure condition failed")
+RECONNECT = "-ini:Engine:[ConsoleVariables]:rixe.match.SeamlessRestart=0"
+REPORT = '-ExecCmds="rixe.test.report 3"'
+FINISHED = "----SeamlessTravel finished"
+CLIENT_REPORT = re.compile(r"Report: world=\d+ mode=client map=\S+ time=\d+ pawn=(\S+) team=(-?\d+) widgets\[(.*)\]")
+HOST_PLAYERS = re.compile(r"Report: players=(\d+) \[(.*)\]")
+
+
+def text(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
 def count(path: Path, pattern: str) -> int:
-    if not path.is_file():
-        return 0
-    return len(re.findall(pattern, path.read_text(encoding="utf-8", errors="replace")))
+    return len(re.findall(pattern, text(path)))
+
+
+def widgets(listing: str) -> dict[str, int]:
+    return {name: int(n) for name, n in (item.rsplit("=", 1) for item in listing.split())}
+
+
+def after_last_travel(path: Path) -> tuple[str, str]:
+    """A log split at the first and the last finished seamless travel: (before the first, after the last)."""
+    t = text(path)
+    first, last = t.find(FINISHED), t.rfind(FINISHED)
+    return (t[:first], t[last:]) if first >= 0 else (t, "")
+
+
+def seamless_checks(host_log: Path, client_log: Path) -> dict[str, bool]:
+    before, after = after_last_travel(client_log)
+    seen_before = [widgets(m.group(3)) for m in CLIENT_REPORT.finditer(before) if m.group(1) != "none"]
+    seen_after = [(m.group(1), widgets(m.group(3))) for m in CLIENT_REPORT.finditer(after)]
+    with_pawn = [w for pawn, w in seen_after if pawn != "none"]
+    most = {}
+    for listing in seen_before:
+        for name, n in listing.items():
+            most[name] = max(n, most.get(name, 0))
+    extra = sorted({f"{name}={n}" for w in with_pawn for name, n in w.items() if n > max(1, most.get(name, 0))})
+    # Persistent overlays and HUD seen while alive before the first restart must be back after the last one.
+    always = set(seen_before[-1]) if seen_before else set()
+    missing = sorted(name for name in always if with_pawn and name not in with_pawn[-1])
+    print(f"widgets before: {seen_before[-1] if seen_before else None}")
+    print(f"widgets after : {with_pawn[-1] if with_pawn else None}")
+    print(f"duplicated={extra} missing={missing}")
+    # Teams after every restart (each part of the host log that follows a finished travel).
+    restarts = text(host_log).split(FINISHED)[1:]
+    balanced = []
+    for index, part in enumerate(restarts, 1):
+        seen = []
+        for m in HOST_PLAYERS.finditer(part):
+            teams = re.findall(r":pawn:team(-?\d+)", m.group(2))
+            if m.group(1) == "2" and len(teams) == 2:
+                seen.append(sorted(teams) == ["0", "1"])
+                if len(seen) == 1:
+                    print(f"host players after restart {index}: {m.group(2)}")
+        balanced.append(bool(seen) and all(seen))
+    teams_ok = bool(balanced) and all(balanced)
+    return {
+        "client_reported_before_restart": bool(seen_before),
+        "client_pawn_after_restart": bool(with_pawn),
+        "no_duplicated_widget": bool(with_pawn) and not extra,
+        "no_missing_widget": bool(with_pawn) and not missing,
+        "teams_balanced_after_every_restart": teams_ok,
+    }
 
 
 def main() -> int:
@@ -44,6 +110,8 @@ def main() -> int:
     ap.add_argument("--travels", type=int, default=2, help="Server travels to wait for (default 2)")
     ap.add_argument("--timeout", type=int, default=900, help="Seconds before giving up (default 900)")
     ap.add_argument("--tag", default="restart_test", help="Log file prefix")
+    ap.add_argument("--reconnect", action="store_true",
+                    help="Check the previous behaviour: seamless travel off, the client reconnects")
     args = ap.parse_args()
 
     # Launch the real game binary: the root fps.exe is a bootstrap that spawns it and
@@ -62,9 +130,16 @@ def main() -> int:
         print("FAILED: another fps.exe is already running (it may hold port 7777); close it first", file=sys.stderr)
         return 2
 
-    host = subprocess.Popen([str(exe), "fps", f"{MAP}?listen", "-windowed", "-ResX=640", "-ResY=360",
-                             "-WinX=0", "-WinY=0", SHORT_MATCH, f"-log={host_log.name}"])
+    mode = f" {RECONNECT}" if args.reconnect else ""
+    host = subprocess.Popen(f'"{exe}" fps {MAP}?listen -windowed -ResX=640 -ResY=360 -WinX=0 -WinY=0 '
+                            f'{SHORT_MATCH}{mode} {REPORT} -log={host_log.name}')
+
+    def caught_up() -> bool:
+        if args.reconnect:
+            return count(client_log, r"Welcomed by server") >= args.travels + 1
+        return count(client_log, FINISHED) >= args.travels and count(host_log, FINISHED) >= args.travels
     client = None
+    client_alive = False
     try:
         deadline = time.time() + args.timeout
         while count(host_log, r"listening on port 7777") < 1:
@@ -72,14 +147,14 @@ def main() -> int:
                 print("FAILED: host never listened", file=sys.stderr)
                 return 1
             time.sleep(2)
-        client = subprocess.Popen([str(exe), "fps", "127.0.0.1", "-windowed", "-ResX=640", "-ResY=360",
-                                   "-WinX=660", "-WinY=0", f"-log={client_log.name}"])
-        while count(host_log, r"ProcessServerTravel") < args.travels or \
-                count(client_log, r"Welcomed by server") < args.travels + 1:
+        client = subprocess.Popen(f'"{exe}" fps 127.0.0.1 -windowed -ResX=640 -ResY=360 -WinX=660 -WinY=0 '
+                                  f'{REPORT} -log={client_log.name}')
+        while count(host_log, r"ProcessServerTravel") < args.travels or not caught_up():
             if time.time() > deadline or host.poll() is not None or client.poll() is not None:
                 break
-            time.sleep(5)
-        time.sleep(10)
+            time.sleep(2)
+        time.sleep(20)  # play on after the last restart (stops before the next one: a match lasts about 60 s)
+        client_alive = client.poll() is None and host.poll() is None
     finally:
         for proc in (client, host):
             if proc is not None and proc.poll() is None:
@@ -94,10 +169,27 @@ def main() -> int:
     print(f"travels={travels} host_listens={listens} client_welcomes={welcomes} bad_lines={len(bad)}")
     for line in bad[:10]:
         print("  " + line[:200])
-    short_match = "Match rules: first team to 20," in host_log.read_text(encoding="utf-8", errors="replace")         if host_log.is_file() else False
-    print(f"short_match_override={short_match}")
-    ok = (travels >= args.travels and listens >= travels + 1 and welcomes >= travels + 1 and not bad
-          and short_match)
+    checks = {
+        "short_match_override": "Match rules: first team to 20," in text(host_log),
+        "travels": travels >= args.travels,
+        "alive": client_alive,
+        "no_errors": not bad,
+    }
+    if args.reconnect:
+        checks["reconnect_mode"] = "Match restart: players reconnect." in text(host_log)
+        checks["host_listens_again"] = listens >= travels + 1
+        checks["client_rewelcomed"] = welcomes >= travels + 1
+    else:
+        host_done, client_done = count(host_log, FINISHED), count(client_log, FINISHED)
+        print(f"seamless_finished host={host_done} client={client_done}")
+        checks["seamless_mode"] = "Match restart: players stay connected" in text(host_log)
+        checks["host_travelled"] = host_done >= args.travels
+        checks["client_travelled"] = client_done >= args.travels
+        checks["client_never_reconnected"] = listens == 1 and welcomes == 1 and count(host_log, "Join succeeded") == 1
+        checks["new_match_each_time"] = count(host_log, r"Match rules: first team to") >= args.travels + 1
+        checks.update(seamless_checks(host_log, client_log))
+    print(" ".join(f"{k}={v}" for k, v in checks.items()))
+    ok = all(checks.values())
     print("PASSED" if ok else "FAILED", f"(logs: {host_log}, {client_log})")
     return 0 if ok else 1
 

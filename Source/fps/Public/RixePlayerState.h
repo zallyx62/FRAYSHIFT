@@ -28,6 +28,12 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
+	/**
+	 * Seamless match restart (same connection, new controller and player state): keeps the verified id and takes
+	 * the replaced controller out of the team count.
+	 */
+	virtual void CopyProperties(APlayerState* PlayerState) override;
+
 	/** Called on the owning client (by URixeSafetySubsystem's periodic check): sends the local id if it changed. */
 	void PushProductUserId(const FString& LocalId, const FString& IdToken);
 

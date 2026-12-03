@@ -11,7 +11,7 @@ Scenario, on a packaged Development build:
      seconds, long enough to cross at least one match restart (server travel).
 
 The report gives, for every join the host accepted, how many seconds after
-the start of the current match (the last "listening on port 7777") it came,
+the start of the current match (the last "Match rules:" line) it came,
 so a join right after a restart can be told apart from a real late join.
 
 Checks (from the logs):
@@ -75,13 +75,13 @@ def stamp(line: str) -> float | None:
 
 
 def joins_into_match(host_log: Path) -> list[float]:
-    """For each accepted join, seconds since the host last started listening (match start)."""
+    """For each accepted join, seconds since the current match started (its "Match rules:" line)."""
     out, start = [], None
     for ln in text(host_log).splitlines():
         t = stamp(ln)
         if t is None:
             continue
-        if "listening on port 7777" in ln:
+        if "Match rules: first team to" in ln:
             start = t
         elif "Join succeeded" in ln and start is not None:
             out.append(round((t - start) % 86400, 1))
@@ -161,7 +161,10 @@ def main() -> int:
         if not wait_for(lambda: count(b_log, r"Welcomed by server") >= 1, args.timeout, host, b):
             steps.append("client B was not welcomed")
             raise RuntimeError
+        followed_b = count(b_log, "----SeamlessTravel finished")
         time.sleep(args.play_after)
+        if count(b_log, "----SeamlessTravel finished") <= followed_b:
+            steps.append("client B did not follow a match restart")
         if host.poll() is not None:
             steps.append("host exited while client B played")
         if b.poll() is not None:
@@ -199,7 +202,7 @@ def main() -> int:
         print("STEP FAILED: " + s)
     short_match = "Match rules: first team to 20," in text(host_log)
     print(f"short_match_override={short_match}")
-    ok = (not steps and host_alive and listens >= 1 and joins >= 2 and welcomes_a >= 1 and welcomes_b >= 1
+    ok = (not steps and host_alive and listens >= 1 and joins >= 2 and welcomes_a >= 1 and welcomes_b == 1
           and short_match and travels >= 1
           and not script_bad and not client_net_bad and not host_net_bad)
     print("PASSED" if ok else "FAILED", f"(logs: {host_log}, {a_log}, {b_log})")
