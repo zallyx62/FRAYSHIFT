@@ -51,7 +51,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FRixeEpicFriendsChanged);
  *   friends list and presence. The Epic ID token is then linked to the player's current EOS product user
  *   (EOS_Connect_LinkAccount), so blocks, reports and progression keep the same identity. When the Epic account
  *   already belongs to another product user, that one is used from the next start.
- * - The choice is remembered (GameUserSettings.ini, [RIXE.Epic] bUseEpicAccount): the next start signs in
+ * - The choice is remembered (Saved/RixeEpic.txt, use_epic_account=1): the next start signs in
  *   silently with the stored Epic refresh token, and falls back to the anonymous identity on any failure.
  * - Friends: Epic friends list, their presence and whether they share a joinable private code.
  * - Presence: "RIXE : au menu / en partie"; when the local player hosts with a private code and code sharing
