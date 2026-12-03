@@ -189,6 +189,10 @@ The prototype documents server authority over several elements: damage applied b
 
 Known limits: the aim comes from the client and can be manipulated; a listen server belongs to a player who can cheat themselves or falsify the match state. Never claim that a modified client cannot cheat on the sole basis of the current PIE tests. Ranking and competitive rewards stay disabled until integrity is demonstrated. A possible client-side anti-cheat does not replace server authority and must be evaluated according to the platforms and licences actually chosen.
 
+## Player names (3 Dec 2026, SUIVI section 77)
+
+The host decides every player name: `ARixePlayerState::SetPlayerName` cleans it (at most 20 characters; no space, `:`, chat line marker, control or invisible character), makes it unique among human players and allows 5 changes per minute. Test: `Tools/net_name_test.py`. Look-alike letters from other alphabets are not detected.
+
 ## Tested
 
 Match started in the editor: the arena shows with the new lighting, the 0 | 0 score is shown, no script error.
