@@ -2039,6 +2039,7 @@ All EOS runs: 0 Blueprint runtime error / Accessed None / fatal error; client al
 
 **Evidence (code `3514917`, rebased on `f65883a` as `3788ef0` with the same source and config):**
 - `Build.bat fpsEditor Win64 Development`: `Result: Succeeded`. Packaged `D:\RIXE_Builds\dev-3514917` (`-skipcook`, content unchanged): `BUILD SUCCESSFUL` (local, not distributed).
+- `CompileAllBlueprints` (editor build of this code): `Compiling Completed with 0 errors and 0 warnings and 0 blueprints that failed to load`.
 - `UnrealPak -Extract` of the packaged pak: `fps/Config/DefaultGame.ini` contains `MaxPlayers=12`.
 - `net_capacity_test.py`: `[cap_low] cap=2 clients=2 welcomed=1 host_refusals=1`; client log `NMT_Failure Server full.`, host log `PreLogin failure: Server full.`; `[cap_cfg] cap=config clients=3 welcomed=3 host_refusals=0`; **PASSED**.
 
