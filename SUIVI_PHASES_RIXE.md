@@ -1950,3 +1950,15 @@ These targets are engineering starting points, not owner-approved product rules.
 
 **Next verifiable action (after the owner's config step):**
 - `powershell -Command "& '.\Tools\net_vm_start.ps1' -Build D:\RIXE_Builds\dev-dc2e115\Windows -HostCmdLine '<python Tools/net_eos_p2p_test.py --print-host-cmd>'"`, then `python Tools/net_eos_p2p_test.py --build D:\RIXE_Builds\dev-dc2e115\Windows --tag eos1`; repeat with `[SocketSubsystemEOS] RelayControl=ForceRelays`.
+
+## 66. Phase 3 — first EOS P2P VM attempt: EOS settings not loaded (3 December 2026)
+
+**Executed:** owner asked (chat, 3 Dec 2026) that the session copy the EOS settings itself. `Config/UserEngine.ini` was appended once to `D:\RIXE_Builds\dev-dc2e115\Windows\fps\Saved\Config\Windows\Engine.ini` (backup `Engine.ini.bak`), plus `[ConsoleVariables] rixe.net.EOSP2P=1`. VM host started with `net_vm_start.ps1 -HostCmdLine` (`rixe.test.host 30`), then `net_eos_p2p_test.py --tag eos1`.
+
+**Result: FAILED before any P2P step.** VM host log: `UEOSSettings::GetSelectedArtifactSettings ArtifactName=[RixeDev] ... no settings found`, `EOS API failed to initialize`, fallback to OnlineSubsystem NULL; `rixe.test.host: login failed, P2P off` and no code (the command behaved as designed). Afterwards the build's `Engine.ini` held only the game's own 111-byte diff (`CachedClientID`): the game rewrote the file and the appended sections were gone (cause not established: the session could not inspect `UserEngine.ini`'s encoding; a UTF-16 file appended as bytes would explain both). No credential is left in the build folder. VM closed.
+
+**Blocked:** further access to `Config/UserEngine.ini` is refused by this session's permissions; not bypassed.
+
+**Next verifiable action (owner, one command, then rerun):**
+`Get-Content 'D:\fps 5.8\Config\UserEngine.ini' | Add-Content -Encoding UTF8 'D:\RIXE_Builds\dev-dc2e115\Windows\fps\Saved\Config\Windows\Engine.ini'`
+(`Get-Content` decodes UTF-16 and UTF-8; the file must contain `[ConsoleVariables] rixe.net.EOSP2P=1`), then section 65's VM command and `net_eos_p2p_test.py --tag eos1`.
