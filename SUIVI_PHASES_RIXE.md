@@ -2199,3 +2199,19 @@ All EOS runs: 0 Blueprint runtime error / Accessed None / fatal error; client al
 **Limits / not verified:** one physical PC (loopback and a VM on the same host); not run on two PCs, on the Internet or with real players; PIE does not use seamless travel (engine default) and was not run; a player joining during the transition itself was not tested; standalone (offline bots) restarts and the in-game **Héberger** button were not re-run on this build; with more than two humans, team balance after a restart was not measured; the end-of-restart screen of the client was checked from the widget report, not looked at.
 
 **Next verifiable action:** server-side player names (audit L12 remainder); then the owner's two-PC test.
+
+## 77. Player names decided by the host (audit L12 remainder) (3 December 2026)
+
+**Scope:** remainder of audit L12 (section 32: the client `setname` itself was not validated). Owner request of 3 Dec 2026 to continue the project autonomously. Code commits `bf6bfe9`, `10fabfb`. Phase 2 and phase 3 stay **Non vérifiées**.
+
+**Change:** `ARixePlayerState::SetPlayerName` (server only, so login names and `setname` both pass through it) keeps at most 20 characters, replaces spaces, non-printable characters, `:`, its full-width twin and the chat line marker with `_`, drops invisible and direction-changing characters, keeps surrogate pairs whole, makes names unique among the human players (`_2` suffix), and allows 5 changes per 60 s after the first name (refusals logged first and every 100th). Test-only command `rixe.test.rename N NAME`; new `Tools/net_name_test.py`.
+
+**Evidence (this PC, UE 5.8, packaged Development `dev-10fabfb`, direct IP on loopback):**
+- `RunUAT BuildCookRun` `BUILD SUCCESSFUL` (`-skipcook`, content unchanged since `f42e3bd`; local, not distributed). A first package of `bf6bfe9` failed to compile (a helper nested in another), fixed in `10fabfb`.
+- `CompileAllBlueprints` `Compiling Completed with 0 errors and 0 warnings and 0 blueprints that failed to load`.
+- `net_name_test.py --tag names2` (listen host, 3 clients): **PASSED**. Two clients asking for the same hostile name appear as `Ev_il_Long_name_abcd` and `Ev_il_Long_name_ab_2`; a client asking for 12 names kept `Rn4` and the host logged the refusal; 4 players, names always unique; no script error.
+- `packaged_listen_restart_test.py --tag names_restart --travels 2`: **PASSED** (clients stay connected, teams balanced after each restart).
+
+**Limits / not verified:** look-alike letters from other alphabets are not detected; the new name rules were not exercised over EOS P2P or on two PCs; non-BMP characters were not part of the packaged test; PIE was not run.
+
+**Next verifiable action:** never leave a `/jouer` player stuck (failed join, launch or follow); then the owner's two-PC test.

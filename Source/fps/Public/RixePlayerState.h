@@ -34,11 +34,21 @@ public:
 	 */
 	virtual void CopyProperties(APlayerState* PlayerState) override;
 
+	/** Server: every name (login ?Name= and setname) is cleaned, unique among the players, and rate-limited. */
+	virtual void SetPlayerName(const FString& S) override;
+
+	/** No spaces, control or formatting characters, ':' or the chat line marker; at most 20 characters. */
+	static FString CleanPlayerName(const FString& In);
+
 	/** Called on the owning client (by URixeSafetySubsystem's periodic check): sends the local id if it changed. */
 	void PushProductUserId(const FString& LocalId, const FString& IdToken);
 
 private:
 	bool IsIdHeldByOtherPlayer(const FString& Id) const;
+	bool IsNameHeldByOtherPlayer(const FString& Name) const;
+	/** Server: times of the recent name changes. */
+	TArray<double> RenameTimes;
+	int32 RefusedRenames = 0;
 
 	/** Owning client: last id sent and how many times, so a rejected id is not resent every tick. */
 	FString LastSentId;
