@@ -2110,7 +2110,22 @@ All EOS runs: 0 Blueprint runtime error / Accessed None / fatal error; client al
 - party1 (leader in a Windows Sandbox VM, player on the PC, both anonymous EOS identities, IP transport): **PASSED** — `leader_group_created leader_invite_sent leader_code_published_twice leader_rehosted client_group_joined client_followed_match1 client_followed_match2 client_alive no_script_errors` all True; `follows=2 welcomes=4`.
   Timeline (UTC): group created 13:22:13; invitation received 13:22:14 and accepted; group joined and match followed 13:22:15; welcomed 13:22:18; welcomed again after two match restarts (13:23:20, 13:24:24); the leader left at 13:24:40 (player dropped, "Host closed the connection"); the leader hosted again with a new code at 13:24:57; the player followed and was welcomed at 13:25:01 without a new invitation.
 
+- party2 (same build and code, `rixe.net.EOSP2P=1` on both machines, `Create code: host transport EOS P2P`): **PASSED**, all checks True, `follows=2 welcomes=3`. The player joined over EOS P2P, rejoined after a match restart with the client retry of SUIVI 68 (`retry 1/3`), and followed the leader into the second match after the leader left and hosted again.
+
 **Limits / not verified:**
 - No group UI: chat commands and chat-box notes only. Member names are not listed (count only).
 - Leader migration (the leader quits the game), the group full (7th player), a blocked leader and `/groupe quitter` are implemented but not run.
-- One PC plus a VM on the same host; EOS P2P transport off in this run; the player returns to the offline map when the leader stops hosting (there is no separate group lobby screen).
+- One PC plus a VM on the same host (Hyper-V NAT); the player returns to the offline map when the leader stops hosting (there is no separate group lobby screen).
+
+## 73. Phase 3 — clear connection error messages for players (3 December 2026)
+
+**Scope:** spec 12 phase 3 pass criterion ("les erreurs sont comprehensibles"). Before, a refused or dropped player only had the engine's English technical error in the log and was put back on the offline map without explanation. Phase 3 stays **Non vérifiée**.
+
+**Change (code `0ac7f5c`):** `URixePrivateCodeSubsystem` listens to `GEngine->OnNetworkFailure` for its own game instance's client drivers and, once the player is back on the offline map, shows one French note in the chat box: match full (12 players, 6v6), different game version, host not answering (connecting), connection impossible, host left ("Host closed the connection"), connection lost. Nothing is shown if the player is back in a match or connecting again (match restart, EOS P2P retry of SUIVI 68: 4 s delay, pending connection check), or after 2 min. `Tools/net_capacity_test.py` now also requires the "Partie complete" note on the refused client.
+
+**Evidence:**
+- `Build.bat fpsEditor` `Result: Succeeded`; `CompileAllBlueprints` `0 errors and 0 warnings and 0 blueprints that failed to load`; packaged `dev-0ac7f5c` `BUILD SUCCESSFUL`.
+- `net_capacity_test.py --tag cap2`: **PASSED**; refused client log `Network error shown to the player: Partie complete : 12 joueurs maximum (6 contre 6).`
+- IP regression `net_conditions_test.py --tag reg3`: **PASSED**; 2 match restarts on the host and no note during them; after the host was stopped, clients A2 and B logged `Network error shown to the player: Connexion a l'hote perdue.` (time-out, the host process was killed).
+
+**Limits / not verified:** the notes are log-checked, not looked at on screen; the version-mismatch and "host left cleanly" texts are not run; the main menu (when no HUD exists) shows nothing.

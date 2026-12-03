@@ -2,6 +2,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/EngineBaseTypes.h"
+#include "Engine/TimerHandle.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "RixePrivateCodeSubsystem.generated.h"
 
@@ -112,6 +114,18 @@ private:
 	bool bJoinBusy = false;
 	/** RevokeCode was called while a creation was still in flight: destroy the lobby as soon as it exists. */
 	bool bRevokeRequested = false;
+	/**
+	 * Player side: when a connection to a host fails or drops, a short French explanation (match full, host not
+	 * answering, host left, different game version) is shown in the chat box once the player is back on the
+	 * offline map. Nothing is shown if the player reconnects first (match restart, EOS P2P retry).
+	 */
+	void HandleNetworkFailure(UWorld* World, class UNetDriver* NetDriver, ENetworkFailure::Type Type, const FString& Error);
+	void DeliverPendingNote();
+	FDelegateHandle NetFailureHandle;
+	FTimerHandle NoteHandle;
+	FString PendingNote;
+	double PendingNoteSince = 0.0;
+
 	FTimerHandle WatchdogHandle;
 	FTimerHandle ConfirmHandle;
 	FString PendingAddress;
