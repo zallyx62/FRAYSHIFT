@@ -9,7 +9,8 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
-#include "Misc/ConfigCacheIni.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "OnlineSubsystem.h"
 #include "OnlineSubsystemUtils.h"
 #include "IOnlineSubsystemEOS.h"
@@ -30,7 +31,40 @@ static TAutoConsoleVariable<FString> CVarRixeEpicDevAuth(
 	TEXT("Development only: \"host:port|credential\" of the EOS Developer Authentication Tool. When set, /epic signs in ")
 	TEXT("with that tool instead of the Epic account portal. Empty (default): account portal."));
 
-static const TCHAR* EpicSection = TEXT("RIXE.Epic");
+namespace RixeEpicPrefs
+{
+	// Saved/RixeEpic.txt, one "key=0|1" per line. A plain file: a [RIXE.Epic] section written to
+	// GameUserSettings.ini was not read back at the next start of the packaged game (SUIVI section 70).
+	static FString File()
+	{
+		return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("RixeEpic.txt"));
+	}
+
+	static bool Get(const TCHAR* Key, bool bDefault)
+	{
+		TArray<FString> Lines;
+		FFileHelper::LoadFileToStringArray(Lines, *File());
+		const FString Prefix = FString(Key) + TEXT("=");
+		for (const FString& Line : Lines)
+		{
+			if (Line.StartsWith(Prefix))
+			{
+				return Line.RightChop(Prefix.Len()).TrimStartAndEnd() == TEXT("1");
+			}
+		}
+		return bDefault;
+	}
+
+	static void Set(const TCHAR* Key, bool bValue)
+	{
+		TArray<FString> Lines;
+		FFileHelper::LoadFileToStringArray(Lines, *File());
+		const FString Prefix = FString(Key) + TEXT("=");
+		Lines.RemoveAll([&Prefix](const FString& Line) { return Line.StartsWith(Prefix) || Line.TrimStartAndEnd().IsEmpty(); });
+		Lines.Add(Prefix + (bValue ? TEXT("1") : TEXT("0")));
+		FFileHelper::SaveStringArrayToFile(Lines, *File());
+	}
+}
 
 namespace RixeEpic
 {
@@ -189,11 +223,7 @@ namespace RixeEpic
 void URixeEpicAccountSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
-	bool bStored = true;
-	if (GConfig && GConfig->GetBool(EpicSection, TEXT("bShareCodeWithFriends"), bStored, GGameUserSettingsIni))
-	{
-		bShareCode = bStored;
-	}
+	bShareCode = RixeEpicPrefs::Get(TEXT("share_code_with_friends"), true);
 }
 
 void URixeEpicAccountSubsystem::Deinitialize()
@@ -222,17 +252,12 @@ void* URixeEpicAccountSubsystem::Platform() const
 
 bool URixeEpicAccountSubsystem::IsPreferred()
 {
-	bool bUse = false;
-	return GConfig && GConfig->GetBool(EpicSection, TEXT("bUseEpicAccount"), bUse, GGameUserSettingsIni) && bUse;
+	return RixeEpicPrefs::Get(TEXT("use_epic_account"), false);
 }
 
 void URixeEpicAccountSubsystem::SetPreferred(bool bUse)
 {
-	if (GConfig)
-	{
-		GConfig->SetBool(EpicSection, TEXT("bUseEpicAccount"), bUse, GGameUserSettingsIni);
-		GConfig->Flush(false, GGameUserSettingsIni);
-	}
+	RixeEpicPrefs::Set(TEXT("use_epic_account"), bUse);
 }
 
 FString URixeEpicAccountSubsystem::Redact(const FString& Id)
@@ -796,11 +821,7 @@ void URixeEpicAccountSubsystem::UpdatePresence()
 void URixeEpicAccountSubsystem::SetShareCodeWithFriends(bool bShare)
 {
 	bShareCode = bShare;
-	if (GConfig)
-	{
-		GConfig->SetBool(EpicSection, TEXT("bShareCodeWithFriends"), bShare, GGameUserSettingsIni);
-		GConfig->Flush(false, GGameUserSettingsIni);
-	}
+	RixeEpicPrefs::Set(TEXT("share_code_with_friends"), bShare);
 	UpdatePresence();
 }
 

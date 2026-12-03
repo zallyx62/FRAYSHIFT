@@ -243,7 +243,9 @@ void URixeOnlineSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 				return;
 			}
 			URixeEpicAccountSubsystem* Epic = GetGameInstance() ? GetGameInstance()->GetSubsystem<URixeEpicAccountSubsystem>() : nullptr;
-			if (!Epic || !URixeEpicAccountSubsystem::IsPreferred())
+			const bool bEpicChosen = URixeEpicAccountSubsystem::IsPreferred();
+			UE_LOG(LogRixeEOS, Log, TEXT("Start-up identity: %s."), bEpicChosen ? (Epic ? TEXT("Epic account chosen, signing in silently") : TEXT("Epic account chosen but unavailable, anonymous")) : TEXT("anonymous (no Epic account chosen)"));
+			if (!Epic || !bEpicChosen)
 			{
 				LoginAnonymous(TEXT("Joueur RIXE"));
 				return;
