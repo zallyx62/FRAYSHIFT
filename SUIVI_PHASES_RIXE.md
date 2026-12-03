@@ -2047,3 +2047,28 @@ All EOS runs: 0 Blueprint runtime error / Accessed None / fatal error; client al
 - The refusal at exactly 13 players is not run (13 game processes on one PC); the mechanism is shown with a lowered cap and the shipped value is read from the pak.
 - The refused player sees the engine's generic connection error, not a dedicated French message.
 - Domination, search and destroy and the other modes of the table do not exist yet; their sizes apply when they are built.
+
+## 70. Phase 3 item 1 — optional Epic account: sign-in, account link, presence, friends (3 December 2026)
+
+**Scope:** owner decision of 3 Dec 2026 (`DECISIONS_ONLINE_MODES_2026-12-03.md` section 1: play with or without an Epic account, the player chooses; the choice covers the whole game). Spec 4, 12 (phase 3 item 1: identity, presence, friends). Phase 3 stays **Non vérifiée**.
+
+**Change (code `93d0f28`, merged as PR #151; start-up fix `595f86a`):**
+- New `URixeEpicAccountSubsystem` (C++ GameInstance subsystem). `/epic`: `EOS_Auth_Login` with the stored Epic token, then the Epic account portal (scopes basic profile, friends list, presence). The Epic ID token is then linked to the player's current EOS product user (`EOS_Connect_Login` with `EOS_ECT_EPIC_ID_TOKEN`, then `EOS_Connect_LinkAccount` on "user not found"), so the RIXE identity stays the same. `/epic off`: Epic logout, stored token deleted, anonymous from then on.
+- Friends: `/amis` (Epic friends, online state, RIXE status, "/rejoindre" when joinable). Presence: "RIXE : au menu / en partie"; a host's private code is put in the Epic join info for Epic friends only when `/presence on` (default; `/presence off` stops it). `/rejoindre NAME` and the Epic overlay "join" use that code through the normal code path (expiry, version, seats and block checks unchanged).
+- Start-up: when the player chose Epic earlier, silent sign-in with the stored token, then EOS Connect login with the Epic ID token; anonymous on any failure or after 20 s. The choice lives in `Saved/RixeEpic.txt` (`595f86a`: a `[RIXE.Epic]` section in `GameUserSettings.ini` was written but **not read back** at the next start of the packaged game; found by test epic4 below).
+- Test-only console command `rixe.test.chat [delay] /cmd` (not in Shipping).
+- **Epic Developer Portal (done by Claude in the owner's signed-in session, free):** an Epic Account Services application "FRAYSHIFT" with permissions Basic Profile, Online Presence and Friends, linked client `FRAYSHIFT-Client`. Brand settings are not configured (they need a verified web domain); the application stays in draft/sandbox mode, which is enough for organisation accounts and tests, and players see an "unverified brand" banner. An older empty application of 1 Dec 2026 also exists; not deleted.
+
+**Evidence (packaged Development builds on this PC, local EOS settings via `Tools/eos_local_config.py`, not distributed):**
+- Build: `Build.bat fpsEditor` `Result: Succeeded` (`93d0f28`, `595f86a`); packaged `dev-93d0f28`, `dev-595f86a`, `dev-1aad348` (main with PRs #151/#152): `BUILD SUCCESSFUL`.
+- epic1/epic2 (`93d0f28`, before the portal setup): `/epic` opened the Epic device-code page in the browser; the game kept polling (`authorization_pending`) and stayed anonymous; the owner saw "client non valide" (no EAS application). `/amis` without Epic: clear message.
+- epic3 (after the portal setup, the owner signed in on the Epic page): `Epic sign-in OK`, `Epic account link to the product user: EOS_Success`, presence `RIXE : au menu`, `Epic friends: 0`, message `Compte Epic connecte et lie a ton profil RIXE.`
+- epic4 (`93d0f28`, restart): start-up stayed anonymous (the bug above); `/epic` then signed in silently with the stored token and reported `deja lie a ton profil RIXE`; product user unchanged (`000...7ce`).
+- epic5/epic6 (`595f86a`): `/epic` wrote `use_epic_account=1`; at the next start `Start-up identity: Epic account chosen, signing in silently`, `EOS login with the Epic account`, `Anonymous login OK, product user 000...7ce (Epic account)` (same product user as anonymous); `/amis`: `Aucun ami Epic pour l'instant.`
+- IP regression on main `1aad348` (`net_conditions_test.py`, no EOS settings): **PASSED**.
+
+**Limits / not verified:**
+- One Epic account only (the owner's), with 0 Epic friends: friends list content, a friend's presence, `/rejoindre` and the overlay join are **not tested**.
+- The account portal falls back to the browser (no EOS overlay: the game is not started through the EOS bootstrapper).
+- `/epic off` and the 20 s start-up fallback are not run yet.
+- The EOS P2P path with an Epic identity is not run (anonymous P2P: SUIVI 67–68).
