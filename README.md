@@ -1,55 +1,62 @@
 # FRAYSHIFT
 
-FPS d'arène par équipes, **gratuit**, en cours de construction sous **Unreal Engine 5.8** (projet Blueprint + petit module C++). Cible actuelle : PC Windows.
+[![Validation](https://github.com/zallyx62/FRAYSHIFT/actions/workflows/validate.yml/badge.svg)](https://github.com/zallyx62/FRAYSHIFT/actions/workflows/validate.yml)
+![Unreal Engine 5.8](https://img.shields.io/badge/Unreal%20Engine-5.8-0e1128)
+![Windows](https://img.shields.io/badge/cible-PC%20Windows-0078d4)
+![Gratuit](https://img.shields.io/badge/jeu-100%25%20gratuit-2ea44f)
 
-> **Nom :** FRAYSHIFT est le nom public du jeu. « RIXE » est l'ancien nom de code : il reste dans les dossiers `Content/Rixe`, les Blueprints, les scripts `Tools/rixe_*` et les documents `*_RIXE.md` jusqu'à leur renommage dans l'éditeur Unreal (le nom RIXE est déjà utilisé par un autre jeu sur Steam). La disponibilité de la marque FRAYSHIFT (EUIPO, INPI) reste à vérifier.
+FPS d'arène par équipes, **entièrement gratuit**, en construction sous **Unreal Engine 5.8** (projet Blueprint + petit module C++). Cible actuelle : PC Windows.
 
-**Jeu entièrement gratuit :** aucun contenu payant, ni skin, ni DLC, ni pack, ni monnaie premium, ni avantage payant. Tout le contenu et toutes les mises à jour sont gratuits pour tous les joueurs (décision du propriétaire du 2 décembre 2026).
+> **English summary.** FRAYSHIFT is a free team-based arena FPS under development in Unreal Engine 5.8 (Windows first). Phases 0 and 1 are validated, phases 2 and 3 are in progress, phase 4 is an internal prototype. The code and artwork are *source-available, noncommercial* (PolyForm Noncommercial 1.0.0 / CC BY-NC 4.0), not open source. A free noncommercial test build is in [Releases](https://github.com/zallyx62/FRAYSHIFT/releases). Most documents are in French. **AI agents: read [CLAUDE.md](CLAUDE.md) first.**
 
-**Priorités plateformes :** PC Windows en priorité absolue jusqu'à l'achèvement et à la validation formelle de la version PC ; Steam Deck ensuite, comme objectif de compatibilité du même jeu via Proton (phase 8) ; PlayStation 5 et PlayStation 4 à long terme, après validation PC et Steam Deck (phase 9). Une première build Windows jouable ne déclenche pas à elle seule le travail Steam Deck. La compatibilité Steam Deck n'implique pas une publication sur la boutique Steam.
+**Sommaire :** [État](#état) · [Tester](#tester-la-build-de-test) · [Ouvrir le projet](#ouvrir-le-projet) · [Multijoueur](#jouer-à-plusieurs--état-actuel) · [Touches et commandes](#touches) · [Structure du dépôt](#structure-du-dépôt) · [Reprendre avec Claude](#reprendre-le-projet-avec-claude) · [Contribuer](#contribuer-et-sécurité) · [Licence](#licence)
 
-## État (mis à jour le 2 décembre 2026)
+> **Nom :** FRAYSHIFT est le nom public du jeu. « RIXE » est l'ancien nom de code : il reste dans `Content/Rixe`, les Blueprints, les scripts `Tools/rixe_*` et les documents `*_RIXE.md` jusqu'à leur renommage dans l'éditeur Unreal (le nom RIXE est déjà utilisé par un autre jeu sur Steam). La disponibilité de la marque FRAYSHIFT (EUIPO, INPI) reste à vérifier.
+
+**Jeu entièrement gratuit :** aucun contenu payant (ni skin, ni DLC, ni pack, ni monnaie premium, ni avantage payant). Tout le contenu et toutes les mises à jour sont gratuits pour tous les joueurs (décision du propriétaire du 2 décembre 2026).
+
+**Plateformes :** PC Windows en priorité absolue jusqu'à la validation formelle de la version PC. Ensuite Steam Deck via Proton (phase 8, sans publication Steam impliquée), puis PlayStation 5/4 à long terme (phase 9).
+
+## État
+
+*Mis à jour le 4 décembre 2026. Seule référence des preuves : [SUIVI_PHASES_RIXE.md](SUIVI_PHASES_RIXE.md). Résumé en une page : [ROADMAP.md](ROADMAP.md).*
 
 | Phase | Contenu | Statut |
 | --- | --- | --- |
 | 0 | Sécurisation et état des lieux | Validée |
 | 1 | Première boucle FPS Windows jouable | Validée |
-| 2 | Combat, autorité serveur, réseau, carte pilote | En cours, non validée (testée sur un seul PC, en boucle locale) |
-| 3 | EOS et parties privées entre amis | En cours, non validée |
-| 4 à 9 | Matchmaking public, données et progression, qualité/alpha, version PC complète, Steam Deck, consoles | Pas commencées |
+| 2 | Combat, autorité serveur, réseau, carte pilote | En cours, non validée. Reste : test sur deux PC réels ou sur Internet |
+| 3 | EOS et parties privées entre amis | En cours, non validée. Testé sur un PC + une VM de la même machine ; reste : réseaux réellement distincts, voix EOS |
+| 4 | Matchmaking public et contenu de lancement | Prototype interne commencé (lobby public `/jouer`, testé à 2 joueurs), non validée |
+| 5 à 9 | Données et progression, qualité/alpha, version PC complète, Steam Deck, consoles | Pas commencées |
 
-Lecture rapide : [ROADMAP.md](ROADMAP.md). Seule référence des preuves : [SUIVI_PHASES_RIXE.md](SUIVI_PHASES_RIXE.md). Aucune phase au-delà de la 1 n'est déclarée validée. Le détail des modifications faites dans Unreal est dans [UNREAL.md](UNREAL.md).
+Aucune phase au-delà de la 1 n'est déclarée validée. Le détail des modifications faites dans l'éditeur Unreal est dans [UNREAL.md](UNREAL.md).
 
-Une **build de test gratuite et non commerciale** (`v0.1.0-test.1`) est publiée dans les [Releases](https://github.com/zallyx62/FRAYSHIFT/releases). C'est une version de test, pas une sortie officielle.
+## Tester la build de test
 
-La protection des branches `main` et `jeu-unreal` est active depuis le 29 novembre 2026 (rulesets importés depuis [`.github/rulesets/`](.github/rulesets/README.md)) ; le détail et les contrôles à refaire après tout changement sont dans [GITHUB_BRANCH_PROTECTION.md](GITHUB_BRANCH_PROTECTION.md).
-
-## Reprendre le projet avec Claude
-
-À chaque nouvelle session, Claude doit commencer par lire [CLAUDE.md](CLAUDE.md), puis suivre sa procédure obligatoire de reprise. La référence fonctionnelle est découpée dans [spec/INDEX.md](spec/INDEX.md) et les fichiers de section `spec/*.md` ; [CAHIER_DES_CHARGES_RIXE.md](CAHIER_DES_CHARGES_RIXE.md) est le miroir agrégé généré. [DECISIONS_GAMEPLAY_2026-11-25.md](DECISIONS_GAMEPLAY_2026-11-25.md) consigne les règles de gameplay approuvées et leurs valeurs de réglage provisoires ; [SUIVI_PHASES_RIXE.md](SUIVI_PHASES_RIXE.md) indique uniquement les phases et preuves réellement vérifiées. Ne pas reprendre une ancienne branche documentaire ni se fier à un ancien résumé de conversation.
-
-Le dépôt accueille le projet Unreal du jeu. Le projet part du modèle « First Person / Arena Shooter » fourni avec le moteur, puis est adapté : arène, règles de match par équipes, bots, interface, réglages.
-
-## Validation automatique du dépôt
-
-Le workflow GitHub Actions vérifie la cohérence du cahier agrégé avec les fichiers `spec/`, la configuration JSON du projet, les références des assets de démarrage, la syntaxe Python, les métadonnées des armes et l'existence de leurs Blueprints, la désactivation du ray tracing matériel, la structure des scripts `Tools/dsl/` et la règle de visibilité des armes de la lunette, ainsi que les sorties des générateurs OBJ et PNG. La liste de référence est `Tools/validate_project.py`. **Ces contrôles statiques ne lancent pas Unreal Engine, ne compilent pas les Blueprints ou les shaders, ne testent pas le réseau et ne remplacent pas une build Windows.**
+Une **pré-release gratuite et non commerciale** (`v0.1.0-test.1`, Windows x64, build Development) est publiée dans les [Releases](https://github.com/zallyx62/FRAYSHIFT/releases). C'est une version de test, pas une sortie officielle. Les identifiants EOS n'y sont pas inclus : le jeu tourne en LAN ou en connexion directe par IP. Avis aux joueurs : `Tools/release/PLAYER_NOTICE.txt`.
 
 ## Ouvrir le projet
 
 1. Installer Unreal Engine 5.8 (Epic Games Launcher).
 2. Cloner ce dépôt.
-3. Ouvrir `fps.uproject` à la racine du dépôt. Le jeu démarre sur l'arène `Variant_Shooter/Lvl_ArenaShooter`.
+3. Ouvrir `fps.uproject` à la racine. Le jeu démarre sur l'arène `Variant_Shooter/Lvl_ArenaShooter`.
 
-Le projet contient un petit module C++ (`Source/fps`) : l'ouverture ou la compilation demande un environnement de build C++ pour Unreal (Visual Studio avec les composants Unreal). Il n'existe pas encore de cible serveur dédié (`Server.Target.cs`) : le modèle réseau actuel est le serveur d'écoute (un joueur héberge).
+Le module C++ (`Source/fps`) demande un environnement de build C++ pour Unreal (Visual Studio avec les composants Unreal). Il n'existe pas encore de cible serveur dédié (`Server.Target.cs`) : le modèle réseau actuel est le **serveur d'écoute** (un joueur héberge).
+
+**Validation automatique :** le workflow GitHub Actions ([`Tools/validate_project.py`](Tools/validate_project.py)) vérifie la cohérence de `spec/` avec le cahier agrégé, la configuration JSON, les références d'assets de démarrage, la syntaxe Python, les métadonnées d'armes, les licences par chemin et les générateurs OBJ/PNG. **Ces contrôles statiques ne lancent pas Unreal, ne compilent pas les Blueprints, ne testent pas le réseau et ne remplacent pas une build Windows.**
 
 ## Jouer à plusieurs : état actuel
 
-- **Connexion directe par IP** (port UDP 7777) : un joueur héberge, les autres le rejoignent. Hors réseau local, cela peut nécessiter une configuration du routeur ou un réseau virtuel.
-- **Connexion EOS anonyme** : fonctionne en éditeur et en build locale (identifiants EOS tenus hors du dépôt).
-- **Code de partie privée partageable**, appuyé sur un salon EOS non listé. Le passage par relais/P2P EOS existe en prototype, **désactivé par défaut**.
-- **Sécurité minimale de la communauté :** anti-spam du chat, sourdine locale, blocage et signalement (voir les commandes ci-dessous). Aucune sanction automatique. Règles de confidentialité en brouillon dans [PRIVACY_RULES.md](PRIVACY_RULES.md).
+- **Connexion directe par IP** (UDP 7777) : un joueur héberge, les autres le rejoignent. Hors réseau local, il faut parfois configurer le routeur ou un réseau virtuel.
+- **EOS anonyme** : fonctionne en éditeur et en build locale (identifiants tenus hors du dépôt).
+- **Compte Epic optionnel** : connexion, amis, présence, invitations à une partie privée et groupe qui suit son chef (testés en PC + VM).
+- **Code de partie privée partageable**, appuyé sur un salon EOS non listé. Le relais/P2P EOS existe en prototype, **désactivé par défaut** (`rixe.net.EOSP2P=1`).
+- **Lobby public (`/jouer`)** : prototype interne, nécessite le P2P EOS, **pas un matchmaking public ouvert**.
+- **Format actuel :** 6 contre 6 (12 joueurs maximum, les bots complètent). Première équipe à 100 ou meilleur score après 10 minutes ; égalité = match nul.
+- **Sécurité minimale :** anti-spam du chat, sourdine locale, blocage, signalement, aucune sanction automatique. Règles de confidentialité en brouillon : [PRIVACY_RULES.md](PRIVACY_RULES.md).
 
-**Important : tout cela n'a été testé que sur un seul PC (boucle locale). Aucun test sur machines séparées ni sur Internet n'est enregistré.** Pas encore disponibles : matchmaking public, invitations d'amis, voix via EOS. Leur réalisation suit les phases 3 et 4 de la section 12 du cahier des charges. Ne pas les présenter comme disponibles.
+**Important : tout a été testé sur une seule machine physique (boucle locale + VM Windows Sandbox). Aucun test sur deux PC séparés ni sur Internet n'est enregistré.** Pas encore disponibles : matchmaking public ouvert, voix via EOS, serveur dédié. Ne pas les présenter comme disponibles.
 
 ## Touches
 
@@ -60,26 +67,69 @@ Le projet contient un petit module C++ (`Source/fps`) : l'ouverture ou la compil
 | Sauter | Espace |
 | Sprinter | maintenir Maj gauche |
 | S'accroupir | C (appui) ou maintenir Ctrl gauche |
+| Glisser | s'accroupir en sprintant (testé dans l'éditeur seulement) |
+| Interagir | E (portes : code prêt, pas encore placées dans l'arène) |
 | Tirer / recharger | clic gauche / R |
 | Arme principale / secondaire | 1 / 2 (touches & / é en AZERTY), molette pour alterner |
-| Chat écrit | Entrée (Entrée pour envoyer, Échap pour annuler) |
+| Chat écrit | Entrée (envoyer : Entrée, annuler : Échap) |
 | Chat vocal | maintenir V |
 | Menu et réglages | M (ou Échap en jeu compilé) |
 
-Toutes les touches se changent dans **Menu > Touches** (clic sur la case, puis appui sur la nouvelle touche) ; elles sont enregistrées et rechargées au prochain lancement. La visée peut se faire en maintenant ou en basculant (Menu > Commandes).
+Toutes les touches se changent dans **Menu > Touches** ; elles sont enregistrées et rechargées au lancement suivant. La visée peut se faire en maintenant ou en basculant (Menu > Commandes).
 
-**Commandes du chat :** `/block nom`, `/unblock nom`, `/blocks` (blocage local) ; `/report nom catégorie [contexte]` (signalement, envoyé seulement si les deux joueurs ont une identité EOS) ; `/mute` (sourdine du chat) ; `/xhair` (réticule personnalisable : forme, couleur, presets, profils ; l'onglet de réglages avec aperçu reste à faire et ce réticule n'a pas encore été vérifié à l'écran).
+**Commandes du chat :**
+
+| Domaine | Commandes |
+| --- | --- |
+| Partie privée | `/code [minutes]` crée un code · `/code show`, `/code copy`, `/code off` · `/join CODE` |
+| Lobby public (prototype) | `/jouer` · `/jouer quitter` |
+| Compte Epic et amis | `/epic` (`/epic off`) · `/amis` · `/rejoindre NOM` · `/presence on\|off` |
+| Invitations et groupe | `/inviter NOM` · `/accepter` · `/refuser` · `/groupe` (`/groupe quitter`) |
+| Sécurité | `/block nom` · `/unblock nom` · `/blocks` · `/mute` · `/report nom catégorie [contexte]` (catégories : harcelement, triche, spam, inapproprie, sabotage ; envoyé seulement si les deux joueurs ont une identité EOS) |
+| Réticule | `/xhair` (aussi `/reticule`) : forme, couleur, presets, profils. L'onglet de réglages avec aperçu reste à faire et le réticule n'a pas été vérifié à l'écran. |
+
+## Structure du dépôt
+
+| Dossier ou fichier | Contenu |
+| --- | --- |
+| `fps.uproject`, `Config/` | Projet Unreal et configuration |
+| `Source/fps/` | Module C++ (réseau, EOS, groupes, matchmaking, sécurité, réticule) |
+| `Content/` | Blueprints, cartes et assets (`Content/Rixe` = contenu original) |
+| `Tools/` | Scripts de validation, de tests réseau, de mesure de performance et de génération |
+| `spec/` | **Source de vérité fonctionnelle** : 89 sections + [`spec/INDEX.md`](spec/INDEX.md) |
+| `prototype-web/` | Ancienne piste navigateur (WebGL2), mise de côté ; `demo.html` n'affiche qu'une scène de test |
+| `.github/` | CI, rulesets de protection, modèles d'issues et de PR |
+| `.claude/` | Agents et compétences pour Claude Code |
+
+## Reprendre le projet avec Claude
+
+À chaque nouvelle session, lire [CLAUDE.md](CLAUDE.md) et suivre sa procédure de reprise : vérifier l'état réel du dépôt (branche, commit, CI), puis chercher (`grep`) la phase en cours dans le suivi. Ne pas reprendre une ancienne branche documentaire ni se fier à un ancien résumé de conversation.
+
+| Besoin | Source |
+| --- | --- |
+| Fonctionnalités, décisions, critères d'acceptation | [`spec/INDEX.md`](spec/INDEX.md) puis `spec/*.md` (le [cahier des charges](CAHIER_DES_CHARGES_RIXE.md) n'est qu'un miroir généré, ne pas l'éditer) |
+| Ordre obligatoire des phases | `spec/012-…` (section 12) et [ROADMAP.md](ROADMAP.md) |
+| Ce qui est réellement vérifié, preuves, blocages | [SUIVI_PHASES_RIXE.md](SUIVI_PHASES_RIXE.md) (très volumineux : chercher, ne pas lire en entier) |
+| État technique observé dans Unreal | [UNREAL.md](UNREAL.md) |
+| Règles de gameplay et réglages provisoires | [DECISIONS_GAMEPLAY_2026-11-25.md](DECISIONS_GAMEPLAY_2026-11-25.md), [DECISIONS_ONLINE_MODES_2026-12-03.md](DECISIONS_ONLINE_MODES_2026-12-03.md) |
+| Réglages, licence, gratuité | [DECISIONS_SETTINGS_LICENSE_2026-11-28.md](DECISIONS_SETTINGS_LICENSE_2026-11-28.md) |
+| Protection des branches | [GITHUB_BRANCH_PROTECTION.md](GITHUB_BRANCH_PROTECTION.md) |
+
+`main` est protégée (rulesets de [`.github/rulesets/`](.github/rulesets/README.md), actifs depuis le 29 novembre 2026) ; `jeu-unreal` est un miroir automatique de `main`, jamais une branche de développement.
+
+## Contribuer et sécurité
+
+- Les contributions externes ne seront intégrées à une version officielle qu'après accord écrit distinct : voir [CONTRIBUTING.md](CONTRIBUTING.md). Une pull request ne vaut pas cession de droits.
+- Failles et données privées : ne rien publier dans une issue publique, suivre [SECURITY.md](SECURITY.md).
+- Bugs et idées : utiliser les modèles d'issues du dépôt.
 
 ## Licence
 
-Le code source et les outils logiciels originaux de RIXE sont mis à disposition en **source disponible** sous [PolyForm Noncommercial 1.0.0](LICENSE). Les créations artistiques et la documentation originales (modèles 3D, textures, skins, sons, musiques, animations, illustrations, documents) relèvent de [CC BY-NC 4.0](LICENSE-ARTWORK.md). Chaque licence ne couvre que les éléments originaux et vérifiés listés dans [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Les usages, modifications et redistributions non commerciaux sont autorisés sous leurs conditions ; **aucun droit commercial n'est accordé aux utilisateurs**. Ces licences ne sont pas de l'open source au sens de l'OSI.
+- **Code et outils originaux :** source disponible sous [PolyForm Noncommercial 1.0.0](LICENSE).
+- **Artwork et documentation originaux** (modèles 3D, textures, sons, animations, documents) : [CC BY-NC 4.0](LICENSE-ARTWORK.md).
+- Chaque licence ne couvre que les éléments originaux et vérifiés listés dans [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Usages, modifications et redistributions non commerciaux autorisés sous conditions ; **aucun droit commercial n'est accordé**. Ces licences ne sont pas de l'open source au sens de l'OSI.
+- **Ne couvrent jamais** Unreal Engine, les éléments Epic, les plugins ni les contenus tiers, qui gardent leurs licences propres. Pour Fab : ressources gratuites uniquement (Fab Standard ou CC BY) ; les sources Fab Standard restent dans des dossiers locaux ignorés par Git.
+- Inventaire : [539 paquets](ASSET_PROVENANCE_AUDIT.md) et [manifeste fichier par fichier](ASSET_PROVENANCE_MANIFEST.json). Décisions : [Fab/Unreal](FAB_UNREAL_LICENSE_DECISION_2026-11-28.md), [licence du 1er décembre](PRIORITY_LICENCE_RESOLUTION_2026-11-29.md), [distribution](LICENCE_DISTRIBUTION.md). Pour comparer les binaires à un projet Unreal vierge : `Tools/audit_template_provenance.py`.
+- **Parité du contenu :** tous les joueurs ont le même contenu, quelle que soit la plateforme ou la région. Les réglages graphiques locaux adaptent le rendu aux performances sans retirer de contenu ni donner d'avantage compétitif.
 
-Les licences RIXE ne couvrent jamais Unreal Engine, les éléments Epic, les plugins ou les autres contenus tiers : ceux-ci restent sous leurs licences propres. Voir l'[inventaire détaillé des 539 paquets](ASSET_PROVENANCE_AUDIT.md) et le [manifeste fichier par fichier](ASSET_PROVENANCE_MANIFEST.json). Pour comparer les binaires avec un projet de référence vierge Unreal 5.8, utiliser `Tools/audit_template_provenance.py` selon la procédure de l'inventaire ; aucun fichier ne passe automatiquement en état autorisé. Pour Fab, le périmètre est limité aux ressources gratuites : choisir uniquement les fiches qui affichent Fab Standard ou CC BY. Les sources Fab Standard restent dans les dossiers locaux ignorés par Git ; les assets CC BY peuvent être versionnés avec leur attribution si la fiche l'autorise. Voir [la décision Fab/Unreal](FAB_UNREAL_LICENSE_DECISION_2026-11-28.md), [la décision de licence du 1er décembre](PRIORITY_LICENCE_RESOLUTION_2026-11-29.md) et [LICENCE_DISTRIBUTION.md](LICENCE_DISTRIBUTION.md). Ce n'est pas un avis juridique : aucune revue juridique qualifiée n'a été faite.
-
-**Parité du contenu :** tous les joueurs ont le même contenu et le même catalogue, sans différence selon la plateforme ou la région. Les réglages graphiques locaux peuvent adapter le rendu aux performances de chaque machine ; ils ne doivent pas retirer de contenu, modifier le gameplay ou procurer un avantage compétitif. Cela ne promet pas un rendu pixel pour pixel identique sur des matériels différents.
-
-Les contributions externes ne seront intégrées à une version officielle qu'après accord écrit distinct, vérifié juridiquement. Voir [CONTRIBUTING.md](CONTRIBUTING.md). Les apports déjà présents doivent être audités individuellement.
-
-## Dossier `prototype-web`
-
-Première piste, mise de côté : un moteur 3D pour navigateur (WebGL2) et une couche réseau, écrits avant le passage sous Unreal. Ce n'est pas un jeu jouable ; `demo.html` affiche seulement une scène de test du moteur.
+Ce n'est pas un avis juridique : aucune revue juridique qualifiée n'a été faite.
