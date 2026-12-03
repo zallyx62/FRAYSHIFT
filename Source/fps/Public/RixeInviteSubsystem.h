@@ -11,7 +11,8 @@
  * Epic account on the receiving side; the sender picks an Epic friend, so the sender needs the optional Epic
  * account).
  *
- * - Host: /inviter NAME sends the current private code (/code) to that Epic friend's RIXE identity.
+ * - /inviter NAME: in a group (/groupe), invites that Epic friend into the group (URixePartySubsystem);
+ *   otherwise sends the current private code (/code) of the hosted match to that friend's RIXE identity.
  *   Limits: one invitation per friend per 60 s, 10 per minute in total.
  * - Player: an invitation is shown in the chat box; /accepter joins with the code (the normal code path checks
  *   expiry, version and seats), /refuser drops it and ignores further invitations from that player for 10 min.
@@ -58,8 +59,9 @@ private:
 	{
 		FString FromId;
 		FString InviteId;
-		FString Code;
+		FString Code;	// private code, or the group's lobby id when bParty
 		FString Name;
+		bool bParty = false;
 		double ReceivedAt = 0.0;
 	};
 	TArray<FPending> Pending;
