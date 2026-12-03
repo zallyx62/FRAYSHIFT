@@ -23,6 +23,13 @@ if (Test-Path $prereq) {
     "prereq exit=$($p.ExitCode)" | Out-File $trace -Append -Encoding utf8
 }
 
+# Root certificates exported by net_vm_start.ps1 (EOS web sockets need them, see there).
+$rootsSst = Join-Path $logs "vm_roots.sst"
+if (Test-Path $rootsSst) {
+    $n = (Import-Certificate -FilePath $rootsSst -CertStoreLocation Cert:\LocalMachine\Root | Measure-Object).Count
+    "roots imported=$n" | Out-File $trace -Append -Encoding utf8
+}
+
 # Allow the game port in the VM's own firewall (the sandbox is thrown away on close).
 New-NetFirewallRule -DisplayName "RIXE test UDP 7777" -Direction Inbound -Protocol UDP -LocalPort 7777 -Action Allow -Profile Any | Out-Null
 

@@ -9,8 +9,8 @@ in environment variables, and this script copies them into a *user-level*
 Unreal config layer:
 
 * editor:   ``Config/UserEngine.ini`` (Git-ignored, read-only layer for the editor);
-* packaged: ``<build>/fps/Saved/Config/Windows/Engine.ini`` of a local test
-  build (``--build <folder containing fps.exe>``).
+* packaged: ``<build>/fps/Config/UserEngine.ini`` of a local test build
+  (``--build <folder containing fps.exe>``; never distribute a build that has it).
 
 The tracked ``Config/DefaultEngine.ini`` keeps ``DefaultPlatformService=Null``,
 so a clone without credentials still plays over LAN/direct IP. ``--disable``
@@ -123,7 +123,10 @@ def target_files(args: argparse.Namespace) -> list[Path]:
         exe_dir = Path(args.build)
         if not (exe_dir / "fps.exe").is_file():
             raise SystemExit(f"no fps.exe in {exe_dir}")
-        out.append(exe_dir / "fps/Saved/Config/Windows/Engine.ini")
+        # Same trap as the editor: a packaged game rewrites Saved/Config/Windows/Engine.ini at start-up
+        # (CachedClientID) and drops sections it did not load. The loose fps/Config/UserEngine.ini is the
+        # GameDirUser layer of the build (User*.ini are never staged): read, never rewritten.
+        out.append(exe_dir / "fps/Config/UserEngine.ini")
     if not out:
         raise SystemExit("choose --editor and/or --build")
     return out

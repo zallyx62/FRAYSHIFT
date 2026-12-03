@@ -1962,3 +1962,28 @@ These targets are engineering starting points, not owner-approved product rules.
 **Next verifiable action (owner, one command, then rerun):**
 `Get-Content 'D:\fps 5.8\Config\UserEngine.ini' | Add-Content -Encoding UTF8 'D:\RIXE_Builds\dev-dc2e115\Windows\fps\Saved\Config\Windows\Engine.ini'`
 (`Get-Content` decodes UTF-16 and UTF-8; the file must contain `[ConsoleVariables] rixe.net.EOSP2P=1`), then section 65's VM command and `net_eos_p2p_test.py --tag eos1`.
+
+## 67. Phase 3 — EOS P2P private-code join between two EOS identities (VM host + PC client): PASSED (3 December 2026)
+
+**Scope:** owner priority 4 (EOS P2P with the VM, then `RelayControl=ForceRelays`), owner authorisation in chat (3 Dec 2026) to do it end to end. Build `D:\RIXE_Builds\dev-dc2e115` (code `dc2e115`, section 65; local, not distributed). Phase 3 stays **Non vérifiée**.
+
+**Fixes found on the way (tooling only):**
+1. `Tools/eos_local_config.py --build` wrote the EOS block to `<build>/fps/Saved/Config/Windows/Engine.ini`, which the packaged game rewrites at start-up (`CachedClientID`) without the sections it did not load: VM host log `GetSelectedArtifactSettings ArtifactName=[RixeDev] ... no settings found`, OnlineSubsystem NULL (attempts eos1, eos2; section 66). It now writes the loose `<build>/fps/Config/UserEngine.ini` (GameDirUser layer, User*.ini are never staged): read, never rewritten. A build with that file holds EOS client credentials and must never be distributed.
+2. In a fresh Windows Sandbox the EOS SDK web sockets failed TLS (`LogWebSockets: SSL error: unable to get local issuer certificate`; `Connect Messaging: Failed to connect to Stomp`; lobby socket `ConnectionFailure`; `Create code: ... EOS_UnexpectedError`, attempt eos3) because the root store is almost empty. `net_vm_start.ps1` now exports this PC's trusted root certificates (public certificates) to `Saved/Logs/vm_roots.sst` and `net_vm_host.ps1` imports them in the disposable VM (`roots imported=56`).
+
+**Runs** (`net_vm_start.ps1 -HostCmdLine` with `rixe.test.host 30`, then `net_eos_p2p_test.py`; same physical PC, VM behind Hyper-V NAT; logs in the build's `Saved/Logs`, `eos_run4/` and `eos5_*`, not committed):
+
+| Run | Relay control | Host / client product user | Result | EOS P2P link |
+|---|---|---|---|---|
+| eos4 | SDK default (AllowRelays) | `000...6fe` (VM) / `000...7ce` (PC) | **PASSED** | `EOS_NCT_DirectConnection` |
+| eos5 | `ForceRelays` | `000...644` (VM, new sandbox) / `000...7ce` (PC) | **PASSED** | `EOS_NCT_RelayedConnection` |
+
+- Both runs: host `Anonymous login OK`, `EOS P2P transport on`, `Initialized as an EOSP2P listen server`, `Create code: host transport EOS P2P`, `published`; client `Join with code: Code accepte`, `LogEOSP2P: Connection established`, `Welcomed by server`; host stopped after 45 s, client reported the loss (eos5: `ConnectionLost` 22 s after the stop) and stayed alive; 0 Blueprint runtime error / Accessed None / fatal error.
+- The VM gets its own EOS device id and product user id (a new one per sandbox), so it is a valid second EOS identity.
+
+**Not verified / limits:**
+- One physical PC and one Internet connection: the "direct" link went through Hyper-V NAT on the same host, not two home routers; strict NAT, Wi-Fi, mobile and a real second PC are not tested. Relays were exercised (`ForceRelays`), not measured (no RTT/loss logging in this test).
+- Clients idle, log-based checks; match restart (server travel) over EOS P2P, reconnect and several clients are not covered by this script (eos4 shows a `Connection closed ... ClosedLocally` then `TimedOut` sequence around the host stop, not analysed).
+- Voice and EOS anti-cheat untouched.
+
+**Next verifiable action:** a real second PC on another network (section 58 procedure, now scriptable with `rixe.test.host` / `rixe.test.join`); add P2P server-travel and reconnect steps to `net_eos_p2p_test.py`.
