@@ -3,6 +3,7 @@
 
 #include "RixeEpicAccountSubsystem.h"
 #include "RixeOnlineSubsystem.h"
+#include "RixePartySubsystem.h"
 #include "RixePrivateCodeSubsystem.h"
 
 #include "Engine/GameInstance.h"
@@ -29,7 +30,8 @@ namespace RixeInvite
 	static constexpr double PerTargetCooldown = 60.0;	// s between two invitations to the same player
 	static constexpr int32 MaxPerMinute = 10;
 	static constexpr double RefusalMute = 600.0;		// s invitations from a refused sender are ignored
-	static const TCHAR* Prefix = TEXT("rixe1:");
+	static const TCHAR* Prefix = TEXT("rixe1:");		// rixe1:<private code>:<name>  (match)
+	static const TCHAR* PartyPrefix = TEXT("rixe1p:");	// rixe1p:<group lobby id>:<name>  (group)
 
 	struct FSendCtx
 	{
@@ -206,7 +208,10 @@ bool URixeInviteSubsystem::InviteProductUsers(const TArray<FString>& ProductUser
 {
 	UGameInstance* GI = GetGameInstance();
 	const URixePrivateCodeSubsystem* Codes = GI ? GI->GetSubsystem<URixePrivateCodeSubsystem>() : nullptr;
-	const FString Code = Codes ? Codes->GetCurrentCode() : FString();
+	const URixePartySubsystem* Party = GI ? GI->GetSubsystem<URixePartySubsystem>() : nullptr;
+	// In a group, the invitation is to the group (members then follow the leader); otherwise to the match.
+	const bool bParty = Party && Party->IsInParty();
+	const FString Code = bParty ? Party->GetPartyId() : (Codes ? Codes->GetCurrentCode() : FString());
 	EOS_HPlatform P = static_cast<EOS_HPlatform>(Platform());
 	EOS_HCustomInvites Invites = P ? EOS_Platform_GetCustomInvitesInterface(P) : nullptr;
 	const EOS_ProductUserId Me = static_cast<EOS_ProductUserId>(LocalUser());
@@ -217,7 +222,7 @@ bool URixeInviteSubsystem::InviteProductUsers(const TArray<FString>& ProductUser
 	}
 	if (Code.IsEmpty())
 	{
-		OutNote = TEXT("Heberge une partie et cree un code (/code) avant d'inviter.");
+		OutNote = TEXT("Cree un groupe (/groupe) ou heberge une partie avec un code (/code) avant d'inviter.");
 		return false;
 	}
 	const double Now = FPlatformTime::Seconds();
@@ -244,7 +249,7 @@ bool URixeInviteSubsystem::InviteProductUsers(const TArray<FString>& ProductUser
 
 	const APlayerController* PC = GI->GetFirstLocalPlayerController();
 	const FString MyName = CleanName(PC && PC->PlayerState ? PC->PlayerState->GetPlayerName() : FString());
-	const FTCHARToUTF8 PayloadUtf8(*(FString(RixeInvite::Prefix) + Code + TEXT(":") + MyName));
+	const FTCHARToUTF8 PayloadUtf8(*(FString(bParty ? RixeInvite::PartyPrefix : RixeInvite::Prefix) + Code + TEXT(":") + MyName));
 	EOS_CustomInvites_SetCustomInviteOptions S = {};
 	S.ApiVersion = EOS_CUSTOMINVITES_SETCUSTOMINVITE_API_LATEST;
 	S.LocalUserId = Me;
@@ -270,7 +275,7 @@ bool URixeInviteSubsystem::InviteProductUsers(const TArray<FString>& ProductUser
 	O.TargetUserIdsCount = static_cast<uint32_t>(Ids.Num());
 	EOS_CustomInvites_SendCustomInvite(Invites, &O, new RixeInvite::FSendCtx{ RixeInvite::FWeak(this), Label }, &RixeInvite::OnSent);
 	UE_LOG(LogRixeInvite, Log, TEXT("Invitation: sending to %d player(s)."), Ids.Num());
-	OutNote = FString::Printf(TEXT("Invitation envoyee a %s."), *Label);
+	OutNote = FString::Printf(TEXT("Invitation %s envoyee a %s."), bParty ? TEXT("dans ton groupe") : TEXT("dans ta partie"), *Label);
 	return true;
 }
 
@@ -318,7 +323,9 @@ void URixeInviteSubsystem::HandleInviteReceived(const FString& FromId, const FSt
 	const double Now = FPlatformTime::Seconds();
 	TArray<FString> Parts;
 	Payload.ParseIntoArray(Parts, TEXT(":"), false);
-	const bool bValid = Parts.Num() >= 2 && Payload.StartsWith(RixeInvite::Prefix) && URixePrivateCodeSubsystem::LooksLikeCode(Parts[1]);
+	const bool bPartyInvite = Payload.StartsWith(RixeInvite::PartyPrefix);
+	const bool bValid = Parts.Num() >= 2 && (bPartyInvite ? URixePartySubsystem::LooksLikeLobbyId(Parts[1])
+		: (Payload.StartsWith(RixeInvite::Prefix) && URixePrivateCodeSubsystem::LooksLikeCode(Parts[1])));
 	const double* MutedUntil = Muted.Find(FromId);
 	const bool bBlocked = URixePrivateCodeSubsystem::IsBlockedId(GI, FromId);
 	if (!bValid || bBlocked || (MutedUntil && Now < *MutedUntil))
@@ -332,11 +339,12 @@ void URixeInviteSubsystem::HandleInviteReceived(const FString& FromId, const FSt
 	Inv.FromId = FromId;
 	Inv.InviteId = InviteId;
 	Inv.Code = Parts[1];
+	Inv.bParty = bPartyInvite;
 	Inv.Name = CleanName(Parts.Num() >= 3 ? Parts[2] : FString());
 	Inv.ReceivedAt = Now;
 	Pending.Add(Inv);
 	UE_LOG(LogRixeInvite, Log, TEXT("Invitation received (%d waiting)."), Pending.Num());
-	Note(FString::Printf(TEXT("%s t'invite dans sa partie : /accepter ou /refuser (2 min)."), *Inv.Name));
+	Note(FString::Printf(TEXT("%s t'invite dans %s : /accepter ou /refuser (2 min)."), *Inv.Name, Inv.bParty ? TEXT("son groupe") : TEXT("sa partie")));
 }
 
 void URixeInviteSubsystem::Finalize(const FString& FromId, const FString& InviteId, bool bAccepted)
@@ -422,6 +430,16 @@ bool URixeInviteSubsystem::HandleChatCommand(const FString& Msg, FString& OutNot
 		{
 			Muted.Add(Inv.FromId, FPlatformTime::Seconds() + RixeInvite::RefusalMute);
 			OutNote = FString::Printf(TEXT("Invitation de %s refusee."), *Inv.Name);
+			return true;
+		}
+		if (Inv.bParty)
+		{
+			if (URixePartySubsystem* Party = GI ? GI->GetSubsystem<URixePartySubsystem>() : nullptr)
+			{
+				Party->JoinParty(Inv.Code, Inv.Name);
+			}
+			UE_LOG(LogRixeInvite, Log, TEXT("Invitation accepted: joining the group."));
+			OutNote = FString::Printf(TEXT("Connexion au groupe de %s..."), *Inv.Name);
 			return true;
 		}
 		URixePrivateCodeSubsystem* Codes = GI ? GI->GetSubsystem<URixePrivateCodeSubsystem>() : nullptr;
