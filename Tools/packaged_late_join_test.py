@@ -161,7 +161,10 @@ def main() -> int:
         if not wait_for(lambda: count(b_log, r"Welcomed by server") >= 1, args.timeout, host, b):
             steps.append("client B was not welcomed")
             raise RuntimeError
+        followed_b = count(b_log, "----SeamlessTravel finished")
         time.sleep(args.play_after)
+        if count(b_log, "----SeamlessTravel finished") <= followed_b:
+            steps.append("client B did not follow a match restart")
         if host.poll() is not None:
             steps.append("host exited while client B played")
         if b.poll() is not None:
@@ -199,7 +202,7 @@ def main() -> int:
         print("STEP FAILED: " + s)
     short_match = "Match rules: first team to 20," in text(host_log)
     print(f"short_match_override={short_match}")
-    ok = (not steps and host_alive and listens >= 1 and joins >= 2 and welcomes_a >= 1 and welcomes_b >= 1
+    ok = (not steps and host_alive and listens >= 1 and joins >= 2 and welcomes_a >= 1 and welcomes_b == 1
           and short_match and travels >= 1
           and not script_bad and not client_net_bad and not host_net_bad)
     print("PASSED" if ok else "FAILED", f"(logs: {host_log}, {a_log}, {b_log})")

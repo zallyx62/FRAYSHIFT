@@ -204,19 +204,15 @@ def main() -> int:
         # does not happen before the time-out can fire.
         restarts = count(host_log, r"ProcessServerTravel")
         followed = count(a_log, "----SeamlessTravel finished")
+        followed_b = count(b_log, "----SeamlessTravel finished")
         if not wait_for(lambda: count(host_log, r"ProcessServerTravel") > restarts, args.timeout, a):
             raise RuntimeError("no match restart seen before the freeze")
         if not wait_for(lambda: count(a_log, "----SeamlessTravel finished") > followed, 60, a):
             raise RuntimeError("client A did not follow the match restart")
-        # A client still loading when the host restarts the match is dropped ("Host closed
-        # the connection") and does not come back by itself: relaunch B once if that happened.
-        if lines(b_log, LOST):
-            marks["b_relaunched"] = 1
-            kill(b)
-            b_log.replace(b_log.with_name(b_log.stem + "_dropped.log"))
-            b = client(b_log, "")
-            if not wait_for(lambda: count(b_log, "Welcomed by server") >= 1, args.timeout, b):
-                raise RuntimeError("client B was not welcomed after the relaunch")
+        if not wait_for(lambda: count(b_log, "----SeamlessTravel finished") > followed_b, 60, b):
+            raise RuntimeError("client B did not follow the match restart")
+        if lines(b_log, LOST) or count(b_log, "Welcomed by server") != 1:
+            raise RuntimeError("client B lost its connection across the match restart")
         time.sleep(3)
 
         # Hard drop without the OS closing anything: freeze A.
@@ -279,8 +275,7 @@ def main() -> int:
     print(f"clientB (none)  {st_b}")
     print(f"clientA2 reconnect ({args.profile}) {st_a2}")
     print(f"host_timeout_of_frozen_A_s={marks.get('host_timeout_s')} A_alive_after_resume={a_alive_after_resume} "
-          f"B_notice_host_left_s={marks.get('b_notice_s')} B_alive={b_alive_after_host} A2_alive={a2_alive_after_host} "
-          f"B_relaunched={marks.get('b_relaunched', 0)}")
+          f"B_notice_host_left_s={marks.get('b_notice_s')} B_alive={b_alive_after_host} A2_alive={a2_alive_after_host}")
     print(f"welcomes A={count(a_log, 'Welcomed by server')} B={count(b_log, 'Welcomed by server')} "
           f"A2={count(a2_log, 'Welcomed by server')} host_joins={count(host_log, 'Join succeeded')}")
     for label, path, start in (("host", host_log, marks.get("host_before_freeze", 0)),

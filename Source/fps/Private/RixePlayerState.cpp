@@ -5,6 +5,8 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerController.h"
+#include "UObject/UnrealType.h"
 
 void ARixePlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -18,6 +20,18 @@ void ARixePlayerState::CopyProperties(APlayerState* PlayerState)
 	if (ARixePlayerState* Next = Cast<ARixePlayerState>(PlayerState))
 	{
 		Next->RixeProductUserId = RixeProductUserId;
+	}
+	// Seamless match restart: the engine keeps a remote player's replaced controller until the client has
+	// swapped, and picks the new controller's team before that. The old one must no longer count as a team
+	// member (BP_ShooterGameMode.RixeAssignTeam), or a player is balanced against their own past self.
+	AController* Replaced = Cast<APlayerController>(GetOwner());
+	const AActor* NextOwner = PlayerState ? PlayerState->GetOwner() : nullptr;
+	if (Replaced && Cast<APlayerController>(NextOwner) && NextOwner != Replaced)
+	{
+		if (const FBoolProperty* Assigned = FindFProperty<FBoolProperty>(Replaced->GetClass(), TEXT("bTeamAssigned")))
+		{
+			Assigned->SetPropertyValue_InContainer(Replaced, false);
+		}
 	}
 }
 

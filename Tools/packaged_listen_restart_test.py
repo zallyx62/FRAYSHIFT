@@ -8,8 +8,9 @@ stays connected through every restart):
 
   * host and client both finish a seamless travel for every restart;
   * the host listens once and the client is "Welcomed by server" once;
-  * after the last restart the client has a pawn again, no widget on its screen
-    is duplicated, and the host and the client are in different teams;
+  * after every restart the host and the client are in different teams;
+  * after the last restart the client has a pawn again and no widget on its
+    screen is duplicated or missing;
   * no network failure, travel failure, Blueprint runtime error or
     Accessed None appears in either log.
 
@@ -81,17 +82,25 @@ def seamless_checks(host_log: Path, client_log: Path) -> dict[str, bool]:
     print(f"widgets before: {seen_before[-1] if seen_before else None}")
     print(f"widgets after : {with_pawn[-1] if with_pawn else None}")
     print(f"duplicated={extra} missing={missing}")
-    teams_ok = False
-    for m in HOST_PLAYERS.finditer(after_last_travel(host_log)[1]):
-        teams = re.findall(r":pawn:team(-?\d+)", m.group(2))
-        if m.group(1) == "2" and len(teams) == 2:
-            teams_ok = sorted(teams) == ["0", "1"]
-            print(f"host players after the last restart: {m.group(2)}")
+    # Teams after every restart (each part of the host log that follows a finished travel).
+    restarts = text(host_log).split(FINISHED)[1:]
+    balanced = []
+    for index, part in enumerate(restarts, 1):
+        seen = []
+        for m in HOST_PLAYERS.finditer(part):
+            teams = re.findall(r":pawn:team(-?\d+)", m.group(2))
+            if m.group(1) == "2" and len(teams) == 2:
+                seen.append(sorted(teams) == ["0", "1"])
+                if len(seen) == 1:
+                    print(f"host players after restart {index}: {m.group(2)}")
+        balanced.append(bool(seen) and all(seen))
+    teams_ok = bool(balanced) and all(balanced)
     return {
+        "client_reported_before_restart": bool(seen_before),
         "client_pawn_after_restart": bool(with_pawn),
         "no_duplicated_widget": bool(with_pawn) and not extra,
         "no_missing_widget": bool(with_pawn) and not missing,
-        "teams_balanced_after_restart": teams_ok,
+        "teams_balanced_after_every_restart": teams_ok,
     }
 
 

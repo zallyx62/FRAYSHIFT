@@ -37,7 +37,7 @@ MAP = "/Game/Variant_Shooter/Lvl_ArenaShooter"
 HOST_CMDLINE = (f'{MAP} -nullrhi -nosound -unattended -ExecCmds="rixe.test.host 30" '
                 '-ini:Engine:[ConsoleVariables]:rixe.match.ScoreLimit=20 '
                 '-LogCmds="LogSocketSubsystemEOS Verbose" -log=vm_host.log')
-CLIENT = (f'{MAP} -nullrhi -nosound -unattended -ExecCmds="rixe.test.join file" '
+CLIENT = (f'{MAP} -nullrhi -nosound -unattended -ExecCmds="rixe.test.join file,rixe.test.report 3" '
           '-LogCmds="LogSocketSubsystemEOS Verbose" -log={log}')
 SCRIPT_ERRORS = re.compile(r"Blueprint Runtime Error|Accessed None|Fatal error|Unhandled Exception")
 LOST = re.compile(r"NetworkFailure|ConnectionLost|ConnectionTimeout|Connection TIMED OUT|TravelFailure")
@@ -104,7 +104,18 @@ def main() -> int:
         travels = text(host_log).count("ProcessServerTravel")
         if not wait_for(lambda: text(host_log).count("ProcessServerTravel") > travels, args.timeout, client):
             raise RuntimeError("no match restart seen on the host")
-        restart_followed = wait_for(lambda: "----SeamlessTravel finished" in text(client_log), 120, client)
+        def alive_in_new_match() -> bool:
+            after = text(client_log).partition("----SeamlessTravel finished")[2]
+            return bool(re.search(r"Report: \S+ mode=client \S+ \S+ pawn=(?!none)", after))
+
+        # A pawn after the client's own travel is replicated by the host: the connection is live. Then play on
+        # for 20 s (shorter than a match) without any network failure.
+        restart_followed = wait_for(alive_in_new_match, 120, client)
+        if restart_followed:
+            mark = len(text(client_log).splitlines())
+            time.sleep(20)
+            restart_followed = (client.poll() is None and welcomes(client_log) == 1
+                                and not any(LOST.search(ln) for ln in text(client_log).splitlines()[mark:]))
         if not restart_followed:
             steps.append("the client did not follow the match restart")
 
