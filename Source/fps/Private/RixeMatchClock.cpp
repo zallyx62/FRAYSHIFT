@@ -18,11 +18,12 @@ DEFINE_LOG_CATEGORY_STATIC(LogRixeMatch, Log, All);
 
 #if !UE_BUILD_SHIPPING
 // Test-only overrides (multi-client tools need a short match); compiled out of Shipping so the official build
-// always plays the standard rules. Read by the host when a match starts.
+// always plays the standard rules. Read by the host when a match starts. Not ECVF_Cheat: the engine refuses
+// cheat variables from Engine.ini, and the test tools set these through -ini:Engine:[ConsoleVariables].
 static TAutoConsoleVariable<int32> CVarRixeMatchScoreLimit(TEXT("rixe.match.ScoreLimit"), 0,
-	TEXT("Test only: score limit of the next matches hosted here (0 = the match rules' value, 100)."), ECVF_Cheat);
+	TEXT("Test only: score limit of the next matches hosted here (0 = the match rules' value, 100)."), ECVF_Default);
 static TAutoConsoleVariable<float> CVarRixeMatchTimeLimit(TEXT("rixe.match.TimeLimit"), 0.f,
-	TEXT("Test only: time limit in seconds of the next matches hosted here (0 = the game state's value, 600)."), ECVF_Cheat);
+	TEXT("Test only: time limit in seconds of the next matches hosted here (0 = the game state's value, 600)."), ECVF_Default);
 #endif
 
 // ------------------------------------------------------------------------------------------------ Game state
@@ -79,22 +80,22 @@ void ARixeGameState::BeginPlay()
 
 void ARixeGameState::ServerTick()
 {
-	if (!bClockStarted)
+	// Retries until the map's rules actor is found, then stops: the end of the time is a one-shot timer.
+	if (StartClock())
 	{
-		if (!StartClock() && ++StartAttempts >= 20)
-		{
-			UE_LOG(LogRixeMatch, Warning, TEXT("Match clock off: no match rules actor (ScoreLimit + RestartMatch) in this map."));
-			GetWorldTimerManager().ClearTimer(TickHandle);
-		}
-		return;
-	}
-	if (bTimeUp || MatchEndTime <= 0.0 || GetWinningTeam() != 0)
-	{
-		// No time limit, or the match already ended (score limit or time): nothing left to watch in this world.
 		GetWorldTimerManager().ClearTimer(TickHandle);
-		return;
 	}
-	if (GetServerWorldTimeSeconds() >= MatchEndTime)
+	else if (++StartAttempts >= 20)
+	{
+		UE_LOG(LogRixeMatch, Warning, TEXT("Match clock off: no match rules actor (ScoreLimit + RestartMatch) in this map."));
+		GetWorldTimerManager().ClearTimer(TickHandle);
+	}
+}
+
+void ARixeGameState::OnTimeUp()
+{
+	// A score-limit victory may already have ended the match.
+	if (!bTimeUp && GetWinningTeam() == 0)
 	{
 		EndOnTime();
 	}
@@ -122,7 +123,11 @@ bool ARixeGameState::StartClock()
 	const double Seconds = URixeMatchLibrary::ResolveTimeLimit(MatchTimeLimit);
 	MatchScoreLimit = Limit;
 	MatchEndTime = Seconds > 0.0 ? GetServerWorldTimeSeconds() + Seconds : 0.0;
-	bClockStarted = true;
+	if (Seconds > 0.0)
+	{
+		// One-shot timer at the exact end time (frame precision), not a poll: a kill after the end must not count.
+		GetWorldTimerManager().SetTimer(EndHandle, this, &ARixeGameState::OnTimeUp, static_cast<float>(Seconds), false);
+	}
 	ForceNetUpdate();
 	UE_LOG(LogRixeMatch, Log, TEXT("Match rules: first team to %d, time limit %d s."), Limit, FMath::RoundToInt32(Seconds));
 	return true;
@@ -256,7 +261,8 @@ int32 URixeMatchClockWidget::NativePaint(const FPaintArgs& Args, const FGeometry
 	}
 	const int32 Left = GS->GetRemainingSeconds();
 	const float CentreX = AllottedGeometry.GetLocalSize().X * 0.5f;
-	float Top = 64.f;
+	// Under the HUD's score box and team label (WBP_RixeHUD, top centre, same DPI-scaled units).
+	float Top = 100.f;
 	if (Left >= 0)
 	{
 		const FLinearColor Color = Left <= 60 ? FLinearColor(1.f, 0.6f, 0.15f) : FLinearColor::White;

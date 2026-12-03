@@ -23,7 +23,9 @@ it does not reproduce a real Internet path, NAT or a firewall.
 
 Example (one PC):
   python Tools/net_conditions_test.py --build D:/RIXE_Builds/dev-<sha>/Windows
-Example (host in a VM at 172.20.1.2 writing into the build's Saved/Logs):
+Example (host in a VM at 172.20.1.2 writing into the build's Saved/Logs; start that host with
+-ini:Engine:[ConsoleVariables]:rixe.match.ScoreLimit=20 in its arguments so matches restart about
+every 60 s, as the local host does):
   python Tools/net_conditions_test.py --build ... --host-addr 172.20.1.2 --host-log <path>
 """
 from __future__ import annotations
@@ -53,10 +55,14 @@ PROFILES = {
     "none": "",
 }
 PROCESS_SUSPEND_RESUME = 0x0800
-# Matches against bots last about 60 s and a match restart closes every connection,
-# so the engine's 60 s time-out can never fire on loopback: the test host uses a
+# The test host plays short matches (SHORT_MATCH, to 20: about 60 s against bots) so a
+# match restart comes soon after --play; a restart closes every connection, so the
+# engine's 60 s time-out can never fire on loopback: the test host also uses a
 # shorter one (command-line ini override, Development builds only).
 TIMEOUT_INI = "-ini:Engine:[/Script/OnlineSubsystemUtils.IpNetDriver]:ConnectionTimeout={}"
+# Standard matches go to 100 eliminations or 10 minutes (owner decision of 3 Dec 2026). This test needs
+# match restarts, so its host plays to 20 instead (test-only override, Development builds only).
+SHORT_MATCH = "-ini:Engine:[ConsoleVariables]:rixe.match.ScoreLimit=20"
 
 
 def text(path: Path) -> str:
@@ -179,7 +185,7 @@ def main() -> int:
 
     steps: list[str] = []
     marks: dict[str, int] = {}
-    host_extra = TIMEOUT_INI.format(args.host_timeout) if args.host_timeout else ""
+    host_extra = SHORT_MATCH + (" " + TIMEOUT_INI.format(args.host_timeout) if args.host_timeout else "")
     host = RemoteHost(host_log) if remote else LocalHost(exe, host_log, host_extra)
     a = b = a2 = None
     a_alive_after_resume = b_alive_after_host = a2_alive_after_host = False
@@ -285,7 +291,9 @@ def main() -> int:
         print("  SCRIPT/CRASH: " + ln[:200])
     for s in steps:
         print("STEP FAILED: " + s)
-    ok = (not steps and not script_bad and st_a and st_b and st_a2
+    short_match = "Match rules: first team to 20," in text(host_log)
+    print(f"short_match_override={short_match}")
+    ok = (not steps and not script_bad and st_a and st_b and st_a2 and short_match
           and a_alive_after_resume and b_alive_after_host and a2_alive_after_host)
     print("PASSED" if ok else "FAILED", f"(logs: {host_log}, {a_log}, {b_log}, {a2_log})")
     return 0 if ok else 1

@@ -49,14 +49,15 @@ public:
 private:
 	void ServerTick();
 	bool StartClock();
+	void OnTimeUp();
 	void EndOnTime();
 	void RestartAfterTimeUp();
 	int32 ReadInt(const UObject* Obj, FName Name, bool& bFound) const;
 
 	FTimerHandle TickHandle;
+	FTimerHandle EndHandle;
 	FTimerHandle RestartHandle;
 	TWeakObjectPtr<AActor> Rules;
-	bool bClockStarted = false;
 	bool bTimeUp = false;
 	int32 StartAttempts = 0;
 };

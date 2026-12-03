@@ -9,10 +9,10 @@ Prerequisites (owner, once per build): EOS settings and `rixe.net.EOSP2P=1` (opt
 `fps/Saved/Config/Windows/Engine.ini`; the VM shares that folder, so host and client
 read the same file. Credentials stay on this PC, outside the repository.
 
-1. Start the VM host without listening (it must listen only after the EOS login):
-   powershell -Command "& '.\\Tools\\net_vm_start.ps1' -Build <build> -HostCmdLine '<MAP> -nullrhi -nosound
-     -unattended -ExecCmds=\\"rixe.test.host 30\\" -LogCmds=\\"LogSocketSubsystemEOS Verbose\\" -log=vm_host.log'"
-   (see HOST_CMDLINE below; this script prints the exact command with --print-host-cmd).
+1. Start the VM host without listening (it must listen only after the EOS login), with the command
+   line this script prints (--print-host-cmd, HOST_CMDLINE below; it also makes the host play to 20
+   so a match restart comes within --timeout):
+   powershell -Command "& '.\\Tools\\net_vm_start.ps1' -Build <build> -HostCmdLine '<printed command>'"
 2. python Tools/net_eos_p2p_test.py --build <build> --tag eos1
 
 Checks (log based): the host logs `EOS P2P transport on`, `Create code: host transport EOS P2P`
@@ -31,7 +31,10 @@ import time
 from pathlib import Path
 
 MAP = "/Game/Variant_Shooter/Lvl_ArenaShooter"
+# The host plays to 20 (test-only override; standard matches go to 100 or 10 minutes) so a match restart
+# comes within --timeout: the reconnect after a server travel is what this test checks.
 HOST_CMDLINE = (f'{MAP} -nullrhi -nosound -unattended -ExecCmds="rixe.test.host 30" '
+                '-ini:Engine:[ConsoleVariables]:rixe.match.ScoreLimit=20 '
                 '-LogCmds="LogSocketSubsystemEOS Verbose" -log=vm_host.log')
 CLIENT = (f'{MAP} -nullrhi -nosound -unattended -ExecCmds="rixe.test.join file" '
           '-LogCmds="LogSocketSubsystemEOS Verbose" -log={log}')
@@ -141,6 +144,7 @@ def main() -> int:
         "restart_rejoined": restart_rejoined,
         "reconnect_welcomed": reconnect_welcomed,
         "client_alive_after_host": alive_after_host,
+        "host_short_match": "Match rules: first team to 20," in host,
     }
     cl = cl + cl2
     print(" ".join(f"{k}={v}" for k, v in checks.items()))
