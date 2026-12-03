@@ -399,25 +399,24 @@ void URixeOnlineSubsystem::HandleNetworkFailure(UWorld* /*World*/, UNetDriver* N
 		return;	// direct IP path unchanged
 	}
 	const double Now = FPlatformTime::Seconds();
+	// LastURL is the last map loaded: the host itself after a successful connection, the offline map after a failure.
 	const bool bSameHostAsBefore = Ctx->LastURL.Host.Equals(Target.Host, ESearchCase::IgnoreCase);
-	const bool bRetrying = ReconnectTries > 0 && ReconnectHost.Equals(Target.Host, ESearchCase::IgnoreCase) && Now - ReconnectSince < 30.0;
+	if (bSameHostAsBefore || !ReconnectHost.Equals(Target.Host, ESearchCase::IgnoreCase) || Now - ReconnectSince > 120.0)
+	{
+		ReconnectHost = Target.Host;	// a new sequence: we were connected to this host, or another host, or long ago
+		ReconnectTries = 0;
+	}
+	ReconnectSince = Now;
 	// A first join is retried only when the host side closed the EOS link while connecting (ConnectionLost, e.g.
 	// the host was changing match or cleaning up this player's stale connection); refusals and time-outs are not.
-	if (!bSameHostAsBefore && !bRetrying && Type != ENetworkFailure::ConnectionLost)
+	if (!bSameHostAsBefore && ReconnectTries == 0 && Type != ENetworkFailure::ConnectionLost)
 	{
 		return;
-	}
-	if (!bRetrying)
-	{
-		ReconnectHost = Target.Host;
-		ReconnectTries = 0;
-		ReconnectSince = Now;
 	}
 	if (ReconnectTries >= 3)
 	{
-		UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P: reconnect to the host failed 3 times; giving up."));
-		ReconnectTries = 0;
-		return;
+		UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P: connection to the host failed after 3 retries; giving up."));
+		return;	// stays at 3 until a successful connection, another host or 2 min without failure
 	}
 	++ReconnectTries;
 	UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P: connection to the host failed while connecting (%s); retry %d/3 in 3 s."),
@@ -506,9 +505,12 @@ void URixeOnlineSubsystem::OnPeerLinkEvent(const FString& RemoteProductUserId, b
 	{
 		return;
 	}
-	// Link closed: silent for 2 s already means no live game traffic. Reconnected: give a live client 8 s to send.
+	// Link closed: the game connection can never send again; silent for 2 s already means no live game traffic.
+	// Reconnected: EOS also reports a direct/relay switch, e.g. right after connecting while the client loads the
+	// map and sends nothing; a crashed player's connection was already silent 15 s before the event: require that,
+	// and that it is still silent 8 s after it.
 	const double Now = FPlatformTime::Seconds();
-	const double SilentSince = bLinkClosed ? Now - 2.0 : Now;
+	const double SilentSince = bLinkClosed ? Now - 2.0 : Now - 15.0;
 	FTimerHandle Handle;
 	GI->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [this, RemoteProductUserId, SilentSince, bLinkClosed]()
 	{
