@@ -2061,6 +2061,7 @@ All EOS runs: 0 Blueprint runtime error / Accessed None / fatal error; client al
 
 **Evidence (packaged Development builds on this PC, local EOS settings via `Tools/eos_local_config.py`, not distributed):**
 - Build: `Build.bat fpsEditor` `Result: Succeeded` (`93d0f28`, `595f86a`); packaged `dev-93d0f28`, `dev-595f86a`, `dev-1aad348` (main with PRs #151/#152): `BUILD SUCCESSFUL`.
+- `CompileAllBlueprints` (editor build of `595f86a`): `Compiling Completed with 0 errors and 0 warnings and 0 blueprints that failed to load`.
 - epic1/epic2 (`93d0f28`, before the portal setup): `/epic` opened the Epic device-code page in the browser; the game kept polling (`authorization_pending`) and stayed anonymous; the owner saw "client non valide" (no EAS application). `/amis` without Epic: clear message.
 - epic3 (after the portal setup, the owner signed in on the Epic page): `Epic sign-in OK`, `Epic account link to the product user: EOS_Success`, presence `RIXE : au menu`, `Epic friends: 0`, message `Compte Epic connecte et lie a ton profil RIXE.`
 - epic4 (`93d0f28`, restart): start-up stayed anonymous (the bug above); `/epic` then signed in silently with the stored token and reported `deja lie a ton profil RIXE`; product user unchanged (`000...7ce`).
