@@ -1,0 +1,297 @@
+// RIXE team deathmatch standard (owner decision of 3 Dec 2026): first to 100, or the higher score after 10 minutes.
+#include "RixeMatchClock.h"
+
+#include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "TimerManager.h"
+#include "Fonts/FontMeasure.h"
+#include "Framework/Application/SlateApplication.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
+#include "Net/UnrealNetwork.h"
+#include "Rendering/DrawElements.h"
+#include "Styling/CoreStyle.h"
+#include "UObject/UnrealType.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogRixeMatch, Log, All);
+
+#if !UE_BUILD_SHIPPING
+// Test-only overrides (multi-client tools need a short match); compiled out of Shipping so the official build
+// always plays the standard rules. Read by the host when a match starts.
+static TAutoConsoleVariable<int32> CVarRixeMatchScoreLimit(TEXT("rixe.match.ScoreLimit"), 0,
+	TEXT("Test only: score limit of the next matches hosted here (0 = the match rules' value, 100)."), ECVF_Cheat);
+static TAutoConsoleVariable<float> CVarRixeMatchTimeLimit(TEXT("rixe.match.TimeLimit"), 0.f,
+	TEXT("Test only: time limit in seconds of the next matches hosted here (0 = the game state's value, 600)."), ECVF_Cheat);
+#endif
+
+// ------------------------------------------------------------------------------------------------ Game state
+
+namespace RixeMatchClockNames
+{
+	static const FName WinningTeam(TEXT("WinningTeam"));
+	static const FName RedScore(TEXT("RedScore"));
+	static const FName BlueScore(TEXT("BlueScore"));
+	static const FName ScoreLimit(TEXT("ScoreLimit"));
+	static const FName MatchOver(TEXT("bMatchOver"));
+	static const FName RestartMatch(TEXT("RestartMatch"));
+}
+
+void ARixeGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ARixeGameState, MatchEndTime);
+	DOREPLIFETIME(ARixeGameState, MatchScoreLimit);
+}
+
+int32 ARixeGameState::GetRemainingSeconds() const
+{
+	if (MatchEndTime <= 0.0)
+	{
+		return -1;
+	}
+	const double Left = MatchEndTime - GetServerWorldTimeSeconds();
+	return Left <= 0.0 ? 0 : FMath::CeilToInt32(Left);
+}
+
+int32 ARixeGameState::ReadInt(const UObject* Obj, FName Name, bool& bFound) const
+{
+	const FIntProperty* Prop = Obj ? FindFProperty<FIntProperty>(Obj->GetClass(), Name) : nullptr;
+	bFound = Prop != nullptr;
+	return Prop ? Prop->GetPropertyValue_InContainer(Obj) : 0;
+}
+
+int32 ARixeGameState::GetWinningTeam() const
+{
+	bool bFound = false;
+	return ReadInt(this, RixeMatchClockNames::WinningTeam, bFound);
+}
+
+void ARixeGameState::BeginPlay()
+{
+	Super::BeginPlay();
+	if (HasAuthority())
+	{
+		// First tick after 1 s: the map's rules actor has begun play and -ExecCmds test overrides have run.
+		GetWorldTimerManager().SetTimer(TickHandle, this, &ARixeGameState::ServerTick, 0.25f, true, 1.f);
+	}
+}
+
+void ARixeGameState::ServerTick()
+{
+	if (!bClockStarted)
+	{
+		if (!StartClock() && ++StartAttempts >= 20)
+		{
+			UE_LOG(LogRixeMatch, Warning, TEXT("Match clock off: no match rules actor (ScoreLimit + RestartMatch) in this map."));
+			GetWorldTimerManager().ClearTimer(TickHandle);
+		}
+		return;
+	}
+	if (bTimeUp || MatchEndTime <= 0.0 || GetWinningTeam() != 0)
+	{
+		// No time limit, or the match already ended (score limit or time): nothing left to watch in this world.
+		GetWorldTimerManager().ClearTimer(TickHandle);
+		return;
+	}
+	if (GetServerWorldTimeSeconds() >= MatchEndTime)
+	{
+		EndOnTime();
+	}
+}
+
+bool ARixeGameState::StartClock()
+{
+	AActor* Found = nullptr;
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	{
+		if (FindFProperty<FIntProperty>(It->GetClass(), RixeMatchClockNames::ScoreLimit) && It->FindFunction(RixeMatchClockNames::RestartMatch))
+		{
+			Found = *It;
+			break;
+		}
+	}
+	if (!Found)
+	{
+		return false;
+	}
+	Rules = Found;
+	const FIntProperty* LimitProp = FindFProperty<FIntProperty>(Found->GetClass(), RixeMatchClockNames::ScoreLimit);
+	const int32 Limit = URixeMatchLibrary::ResolveScoreLimit(LimitProp->GetPropertyValue_InContainer(Found));
+	LimitProp->SetPropertyValue_InContainer(Found, Limit);
+	const double Seconds = URixeMatchLibrary::ResolveTimeLimit(MatchTimeLimit);
+	MatchScoreLimit = Limit;
+	MatchEndTime = Seconds > 0.0 ? GetServerWorldTimeSeconds() + Seconds : 0.0;
+	bClockStarted = true;
+	ForceNetUpdate();
+	UE_LOG(LogRixeMatch, Log, TEXT("Match rules: first team to %d, time limit %d s."), Limit, FMath::RoundToInt32(Seconds));
+	return true;
+}
+
+void ARixeGameState::EndOnTime()
+{
+	bTimeUp = true;
+	bool bRed = false, bBlue = false;
+	const int32 Red = ReadInt(this, RixeMatchClockNames::RedScore, bRed);
+	const int32 Blue = ReadInt(this, RixeMatchClockNames::BlueScore, bBlue);
+	FIntProperty* WinProp = FindFProperty<FIntProperty>(GetClass(), RixeMatchClockNames::WinningTeam);
+	if (!bRed || !bBlue || !WinProp)
+	{
+		UE_LOG(LogRixeMatch, Error, TEXT("Match time up but the game state has no RedScore/BlueScore/WinningTeam: match not ended."));
+		return;
+	}
+	const int32 Result = URixeMatchLibrary::TimeUpResult(Red, Blue);
+	// Same end state as a score-limit victory: scoring, respawns, actions and the bot director stop on WinningTeam != 0.
+	WinProp->SetPropertyValue_InContainer(this, Result);
+	if (AActor* R = Rules.Get())
+	{
+		if (const FBoolProperty* Over = FindFProperty<FBoolProperty>(R->GetClass(), RixeMatchClockNames::MatchOver))
+		{
+			Over->SetPropertyValue_InContainer(R, true);
+		}
+	}
+	ForceNetUpdate();
+	UE_LOG(LogRixeMatch, Log, TEXT("Match time up: red %d, blue %d, %s."), Red, Blue,
+		Result == 1 ? TEXT("red wins") : (Result == 2 ? TEXT("blue wins") : TEXT("draw")));
+	GetWorldTimerManager().SetTimer(RestartHandle, this, &ARixeGameState::RestartAfterTimeUp, 6.f, false);
+}
+
+void ARixeGameState::RestartAfterTimeUp()
+{
+	AActor* R = Rules.Get();
+	UFunction* Fn = R ? R->FindFunction(RixeMatchClockNames::RestartMatch) : nullptr;
+	if (!Fn || Fn->ParmsSize != 0)
+	{
+		UE_LOG(LogRixeMatch, Error, TEXT("Match time up: the match rules' RestartMatch is missing, no restart."));
+		return;
+	}
+	R->ProcessEvent(Fn, nullptr);
+}
+
+// ------------------------------------------------------------------------------------------------ Library
+
+int32 URixeMatchLibrary::ResolveScoreLimit(int32 RulesValue)
+{
+	int32 Limit = RulesValue;
+#if !UE_BUILD_SHIPPING
+	if (CVarRixeMatchScoreLimit.GetValueOnGameThread() > 0)
+	{
+		Limit = CVarRixeMatchScoreLimit.GetValueOnGameThread();
+	}
+#endif
+	return FMath::Max(Limit, 1);
+}
+
+double URixeMatchLibrary::ResolveTimeLimit(double DefaultSeconds)
+{
+	double Seconds = DefaultSeconds;
+#if !UE_BUILD_SHIPPING
+	if (CVarRixeMatchTimeLimit.GetValueOnGameThread() > 0.f)
+	{
+		Seconds = CVarRixeMatchTimeLimit.GetValueOnGameThread();
+	}
+#endif
+	return Seconds > 0.0 ? Seconds : 0.0;
+}
+
+int32 URixeMatchLibrary::TimeUpResult(int32 RedScore, int32 BlueScore)
+{
+	return RedScore > BlueScore ? 1 : (BlueScore > RedScore ? 2 : 3);
+}
+
+FString URixeMatchLibrary::EndBannerText(int32 WinningTeam)
+{
+	switch (WinningTeam)
+	{
+	case 1: return TEXT("VICTOIRE DE L'ÉQUIPE ROUGE");
+	case 2: return TEXT("VICTOIRE DE L'ÉQUIPE BLEUE");
+	case 3: return TEXT("ÉGALITÉ");
+	default: return FString();
+	}
+}
+
+FString URixeMatchLibrary::FormatClock(int32 Seconds)
+{
+	return Seconds < 0 ? FString() : FString::Printf(TEXT("%d:%02d"), Seconds / 60, Seconds % 60);
+}
+
+// ------------------------------------------------------------------------------------------------ Overlay
+
+namespace RixeMatchClock
+{
+	static void DrawCentredText(FSlateWindowElementList& Out, int32 Layer, const FGeometry& G, const FString& Text,
+		const FSlateFontInfo& Font, float CentreX, float Top, const FLinearColor& Color)
+	{
+		FSlateRenderer* Renderer = FSlateApplication::Get().GetRenderer();
+		if (!Renderer)
+		{
+			return;
+		}
+		const FVector2f Size(Renderer->GetFontMeasureService()->Measure(Text, Font));
+		const FVector2f Pos(CentreX - Size.X * 0.5f, Top);
+		// Drop shadow first, for readability over bright scenes.
+		FSlateDrawElement::MakeText(Out, Layer, G.ToPaintGeometry(Size, FSlateLayoutTransform(Pos + FVector2f(2.f, 2.f))),
+			Text, Font, ESlateDrawEffect::None, FLinearColor(0.f, 0.f, 0.f, 0.75f));
+		FSlateDrawElement::MakeText(Out, Layer + 1, G.ToPaintGeometry(Size, FSlateLayoutTransform(Pos)),
+			Text, Font, ESlateDrawEffect::None, Color);
+	}
+}
+
+void URixeMatchClockWidget::NativeConstruct()
+{
+	Super::NativeConstruct();
+	SetVisibility(ESlateVisibility::HitTestInvisible);
+	ForceVolatile(true);
+}
+
+int32 URixeMatchClockWidget::NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
+	FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
+{
+	LayerId = Super::NativePaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled);
+	const UWorld* World = GetWorld();
+	const ARixeGameState* GS = World ? World->GetGameState<ARixeGameState>() : nullptr;
+	if (!GS || GS->GetWinningTeam() != 0 || !FSlateApplication::IsInitialized())
+	{
+		return LayerId;
+	}
+	const int32 Left = GS->GetRemainingSeconds();
+	const float CentreX = AllottedGeometry.GetLocalSize().X * 0.5f;
+	float Top = 64.f;
+	if (Left >= 0)
+	{
+		const FLinearColor Color = Left <= 60 ? FLinearColor(1.f, 0.6f, 0.15f) : FLinearColor::White;
+		RixeMatchClock::DrawCentredText(OutDrawElements, LayerId + 1, AllottedGeometry, URixeMatchLibrary::FormatClock(Left),
+			FCoreStyle::GetDefaultFontStyle("Bold", 22), CentreX, Top, Color);
+		Top += 32.f;
+	}
+	if (GS->MatchScoreLimit > 0)
+	{
+		RixeMatchClock::DrawCentredText(OutDrawElements, LayerId + 1, AllottedGeometry,
+			FString::Printf(TEXT("OBJECTIF %d"), GS->MatchScoreLimit), FCoreStyle::GetDefaultFontStyle("Bold", 11), CentreX, Top,
+			FLinearColor(0.75f, 0.9f, 1.f, 0.85f));
+	}
+	return LayerId + 2;
+}
+
+void URixeMatchClockSubsystem::PlayerControllerChanged(APlayerController* NewPlayerController)
+{
+	Super::PlayerControllerChanged(NewPlayerController);
+	if (!NewPlayerController || !NewPlayerController->IsLocalController() || IsRunningDedicatedServer())
+	{
+		return;
+	}
+	if (Widget && Widget->GetOwningPlayer() == NewPlayerController && Widget->IsInViewport())
+	{
+		return;
+	}
+	if (Widget)
+	{
+		Widget->RemoveFromParent();
+	}
+	Widget = CreateWidget<URixeMatchClockWidget>(NewPlayerController, URixeMatchClockWidget::StaticClass(), TEXT("RixeMatchClock"));
+	if (Widget)
+	{
+		// Above the crosshair (-10), under the HUD and the menus.
+		Widget->AddToPlayerScreen(-5);
+	}
+}
