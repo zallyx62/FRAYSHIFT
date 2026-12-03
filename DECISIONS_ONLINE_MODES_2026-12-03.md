@@ -1,0 +1,51 @@
+# Online identity and mode sizes — owner decisions of 3 December 2026
+
+Status: approved by the owner in chat on 3 December 2026. This record states decisions; it does not prove that anything is implemented. Implementation and evidence live in `SUIVI_PHASES_RIXE.md`.
+
+## 1. Hybrid sign-in: with or without an Epic Games account
+
+Owner's words (translated): "I'd like both. They can connect without an Epic Games account or with an Epic Games account."
+
+- **Without an Epic account (default, unchanged):** EOS Connect device-id login (anonymous). The player can play, host, join by private code, block and report. No friends list and no presence: EOS Friends and Presence only exist for Epic accounts.
+- **With an Epic account (optional, opt-in):** the player may sign in with Epic Account Services (EAS). This adds the Epic friends list, presence (online, in a match, joinable) and joining a friend.
+- Signing in with Epic must never be required to play, host or join by code (spec section 40: "ne pas exiger de compte tiers").
+- When a player who already played anonymously signs in with Epic for the first time, their existing EOS product user id is kept (Connect account link), so blocks, reports and future progression keep the same identity. If the Epic account is already linked to another product user, that product user is used.
+- Failure of the Epic sign-in (cancelled, EAS not configured, no overlay, offline) falls back to the anonymous identity, with a clear message.
+- Budget: EAS is free. It needs the owner to enable Epic Account Services for the RIXE product in the Epic Developer Portal (permissions: basic profile, online presence, friends). Until the brand review is approved, only accounts of the owner's Epic organisation can sign in; that is enough for testing.
+
+## 2. Mode sizes: use the common industry standard
+
+Owner's words (translated): "For the different game modes, look up on the internet what the standard is, for example what a Domination usually is, and do the same."
+
+Reference: Call of Duty core multiplayer (the spec's stated inspiration, sections 1 and 26), cross-checked where possible. The values are **starting values**, to be adjusted after real tests. They only apply to a mode once that mode exists: this record does not move any mode of sections 48–89 forward in the roadmap.
+
+| RIXE mode (spec) | Standard format | Players | Common win condition (reference) | Source quality |
+|---|---|---|---|---|
+| Team deathmatch (current arena) | 6v6 | 12 | 100 kills (MW3 2023) or 75 (MW 2019), 10 min | Found (sources 1, 2) |
+| Domination (51) | 6v6, 3 zones | 12 | 200 points, holding 2 of 3 zones | Found (sources 2, 3) |
+| Search and destroy (49) | 6v6, one life per round, 2 sites | 12 | First to 6 rounds (common setting) | Team size found (source 4); round count not verified |
+| Capture the flag (53) | 6v6 | 12 | 3 captures (common setting) | Not verified |
+| Gunfight (59) | 2v2 | 4 | First to 6 rounds | Team size found (source 5); round count not verified |
+| Gun game (52) | Free-for-all | 8 | Finish the weapon sequence | Not verified |
+| One in the chamber (54) | Free-for-all | 8 | 3 lives, most points wins | Rules found (source 6); size not verified |
+| Prime (58, bounty-style FFA) | Free-for-all | 8 | Score limit, 10 min | Not verified |
+| Infection (57) | 1 infected vs the rest | 12–18 | Survivors win if one survives the timer | Rules found (source 3); size not verified |
+| Paint / surface conquest (82) | 6v6 | 12 | Most surface at the end of the timer | No direct standard (closest: Splatoon Turf War 4v4) |
+| Timed parkour (48) | Solo, others optional | 1–8 | Best time | No standard |
+| Co-op campaign (50) | Co-op | 1–4 | Mission | Common co-op size, not verified |
+
+Notes:
+- Spec section 3 keeps "up to 10 v 10 when performance and stability allow" as a ceiling target. 6v6 is the standard size for the core modes; a larger playlist (for example 10v10) stays possible later, after the 20-pawn performance budgets of SUIVI section 64 are met.
+- Bots fill the free seats according to the playlist (spec 28.1); humans count toward the sizes above, bots do not reduce the human seats.
+- Score limit of the current arena: the owner decision of 24 November 2026 (`UNREAL.md`, score limit 20) is **not** changed by this record. Moving to the standard 100 kills / 10 minutes is listed as the next step and needs the match timer and test tools to follow; it will be recorded when done.
+
+## Sources (consulted 3 December 2026)
+
+1. Screen Rant, "Call of Duty: Modern Warfare: Multiplayer Game Modes Explained": https://screenrant.com/call-of-duty-modern-warfare-multiplayer-modes/
+2. Breakingpoint, "Every Game mode in Modern Warfare 3": https://breakingpoint.gg/posts/every-game-mode-in-modern-warfare-3
+3. Call of Duty, Black Ops 6 Domination guide: https://callofduty.com/guides/blackops6/modes/call-of-duty-guides-black-ops-6-multiplayer-mode-domination
+4. ExpertBeacon, "The Ultimate Guide To Call Of Duty Party Sizes": https://expertbeacon.com/what-is-the-max-party-size-in-cod/
+5. Medium / DreamTeam, "Call Of Duty Modern Warfare: Multiplayer Modes In 2020": https://medium.com/dreamteam-media/call-of-duty-modern-warfare-multiplayer-modes-in-2020-4472cbffe761
+6. Activision blog, "Mode Recon: One in the Chamber" (18 June 2020): https://blog.activision.com/call-of-duty/2020-06/Mode-Recon-One-in-the-Chamber
+
+Several official pages (callofduty.com mode guides, the Call of Duty wiki) could not be fetched during the research; values marked "not verified" come from common practice and must be checked before they are presented as facts.
