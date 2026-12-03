@@ -83,8 +83,20 @@ public:
 	void HandleConnectLogin(int32 ResultCode, void* LocalUserId, void* ContinuanceToken);
 	void HandleCreateUser(int32 ResultCode, void* LocalUserId);
 
+	/**
+	 * Internal (EOS callback). Host: EOS P2P reconnected a peer (EOS_CET_Reconnection). If that player's game
+	 * connection then stays silent, a new game process of the same EOS user replaced the old one (crash and
+	 * rejoin) and the stale connection swallows the new handshake; it is closed after 8 s of silence. A live
+	 * client (short outage, direct/relay switch) keeps sending and is never touched; the time-out is unchanged.
+	 */
+	void OnPeerReconnected(const FString& RemoteProductUserId);
+
 private:
 	void* GetConnectHandle() const;
+	/** EOS_HPlatform of the active EOS online subsystem, or null. */
+	void* GetPlatformHandle() const;
+	void RegisterPeerNotify();
+	void UnregisterPeerNotify();
 	void ConnectLogin();
 	void Finish(bool bSuccess, const FString& Message);
 	static FString Redact(const FString& Id);
@@ -106,6 +118,9 @@ private:
 	FString PendingDisplayName;
 	bool bAutoLoginScheduled = false;
 	bool bP2PActive = false;
+	/** EOS P2P "connection established" notification (host side stale-session cleanup) and its weak pointer. */
+	uint64 PeerNotifyId = 0;
+	void* PeerNotifyCtx = nullptr;
 	FDelegateHandle NetFailureHandle;
 	FTimerHandle ReconnectHandle;
 	/** Host (FURL::Host, "EOS:<id>") of the reconnect being retried, tries used and when the first one failed. */

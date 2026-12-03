@@ -12,6 +12,7 @@ public class fps : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
 			"CoreOnline",
+			"NetCore",	// UNetConnection::Close (ENetCloseResult)
 			"OnlineSubsystem",
 			"OnlineSubsystemUtils",
 			"OnlineSubsystemEOS",
