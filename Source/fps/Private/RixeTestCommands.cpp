@@ -5,6 +5,9 @@
 //                             through EOS P2P when rixe.net.EOSP2P=1), creates a code and writes it to
 //                             <ProjectLogDir>/rixe_code.txt (test machines only; the code is never logged).
 //   rixe.test.join CODE|file  player: after login, joins with CODE, or with the code read from that file.
+//   rixe.test.writepuid       after login, writes the local EOS product user id to <ProjectLogDir>/rixe_puid.txt.
+//   rixe.test.invite          host: once its code exists and rixe_puid.txt is there, invites that player.
+//   rixe.test.accept          player: waits for an invitation, then accepts it (/accepter).
 //   rixe.test.chat [delay] /cmd  runs a chat command (for example /epic, /amis) after the EOS login has finished
 //                             and delay more seconds, and logs the note the player would see.
 #include "CoreMinimal.h"
@@ -12,6 +15,7 @@
 #if !UE_BUILD_SHIPPING
 #include "RixeOnlineSubsystem.h"
 #include "RixePrivateCodeSubsystem.h"
+#include "RixeInviteSubsystem.h"
 #include "Containers/Ticker.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -188,6 +192,89 @@ static void Chat(const TArray<FString>& Args, UWorld* World)
 		return false;
 	}), 1.0f);
 }
+
+static FString PuidFile()
+{
+	return FPaths::Combine(FPaths::ProjectLogDir(), TEXT("rixe_puid.txt"));
+}
+
+/** Runs Step every second for at most MaxWaitSeconds, until it returns true. */
+static void Every(UWorld* World, TFunction<bool(UGameInstance*)> Step)
+{
+	TWeakObjectPtr<UGameInstance> WeakGI = World ? World->GetGameInstance() : nullptr;
+	const double Start = FPlatformTime::Seconds();
+	FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([WeakGI, Start, Step](float)
+	{
+		UGameInstance* GI = WeakGI.Get();
+		if (!GI || FPlatformTime::Seconds() - Start > MaxWaitSeconds)
+		{
+			return false;
+		}
+		return !Step(GI);
+	}), 1.0f);
+}
+
+static void WritePuid(const TArray<FString>&, UWorld* World)
+{
+	Every(World, [](UGameInstance* GI)
+	{
+		bool bOk = false;
+		const URixeOnlineSubsystem* Online = GI->GetSubsystem<URixeOnlineSubsystem>();
+		if (!LoginFinished(GI, bOk) || !Online)
+		{
+			return false;
+		}
+		FFileHelper::SaveStringToFile(Online->GetProductUserId(), *PuidFile());
+		UE_LOG(LogRixeTest, Log, TEXT("rixe.test.writepuid: %s"), bOk ? TEXT("written") : TEXT("login failed"));
+		return true;
+	});
+}
+
+static void Invite(const TArray<FString>&, UWorld* World)
+{
+	Every(World, [](UGameInstance* GI)
+	{
+		URixeInviteSubsystem* Invites = GI->GetSubsystem<URixeInviteSubsystem>();
+		const URixePrivateCodeSubsystem* Codes = GI->GetSubsystem<URixePrivateCodeSubsystem>();
+		FString Puid;
+		if (!Invites || !Codes || Codes->GetCurrentCode().IsEmpty() || !FFileHelper::LoadFileToString(Puid, *PuidFile()))
+		{
+			return false;
+		}
+		FString Note;
+		const bool bSent = Invites->InviteProductUsers({ Puid.TrimStartAndEnd() }, TEXT("Tester"), Note);
+		UE_LOG(LogRixeTest, Log, TEXT("rixe.test.invite: %s (%s)"), bSent ? TEXT("sent") : TEXT("not sent"), *Note);
+		return true;
+	});
+}
+
+static void Accept(const TArray<FString>&, UWorld* World)
+{
+	Every(World, [](UGameInstance* GI)
+	{
+		URixeInviteSubsystem* Invites = GI->GetSubsystem<URixeInviteSubsystem>();
+		if (!Invites || !Invites->HasPendingInvite())
+		{
+			return false;
+		}
+		FString Note;
+		Invites->HandleChatCommand(TEXT("/accepter"), Note);
+		UE_LOG(LogRixeTest, Log, TEXT("rixe.test.accept: %s"), *Note);
+		return true;
+	});
+}
+
+static FAutoConsoleCommandWithWorldAndArgs WritePuidCmd(TEXT("rixe.test.writepuid"),
+	TEXT("Test only: after EOS login, write the local product user id to Saved/Logs/rixe_puid.txt."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&WritePuid));
+
+static FAutoConsoleCommandWithWorldAndArgs InviteCmd(TEXT("rixe.test.invite"),
+	TEXT("Test only: host, once its code exists, invites the player whose id is in Saved/Logs/rixe_puid.txt."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Invite));
+
+static FAutoConsoleCommandWithWorldAndArgs AcceptCmd(TEXT("rixe.test.accept"),
+	TEXT("Test only: wait for an invitation and accept it."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Accept));
 
 static FAutoConsoleCommandWithWorldAndArgs ChatCmd(TEXT("rixe.test.chat"),
 	TEXT("Test only: after EOS login (+ optional delay in s), run a chat command such as /epic or /amis and log the result. Args: [delay] /command ..."),
