@@ -46,6 +46,7 @@ namespace RixeName
 	{
 		return (C >= 0x200B && C <= 0x200F) || (C >= 0x202A && C <= 0x202E) || (C >= 0x2060 && C <= 0x2069) || C == 0xFEFF || C == 0x00AD
 			|| C == 0x115F || C == 0x1160 || C == 0x3164 || C == 0xFFA0;	// Hangul fillers: print as nothing
+	}
 
 	/** At most Count UTF-16 units, never half of a surrogate pair. */
 	static FString Clip(const FString& Name, int32 Count)
@@ -55,7 +56,6 @@ namespace RixeName
 			--Count;
 		}
 		return Name.Left(Count);
-	}
 	}
 }
 
