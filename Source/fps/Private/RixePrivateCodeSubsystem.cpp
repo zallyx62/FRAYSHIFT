@@ -3,6 +3,7 @@
 #include "RixeEpicAccountSubsystem.h"
 #include "RixeInviteSubsystem.h"
 #include "RixePartySubsystem.h"
+#include "RixeMatchmakingSubsystem.h"
 #include "RixeOnlineSubsystem.h"
 #include "RixeSafetySubsystem.h"
 
@@ -958,6 +959,10 @@ bool URixePrivateCodeSubsystem::HandleChatCommand(const FString& Msg, FString& O
 	}
 	// Invitations (/inviter, /accepter, /refuser) and the optional Epic account commands (/epic, /amis,
 	// /rejoindre, /presence) share the same chat entry point.
+	if (URixeMatchmakingSubsystem* MM = GetGameInstance()->GetSubsystem<URixeMatchmakingSubsystem>(); MM && MM->HandleChatCommand(Msg, OutNote))
+	{
+		return true;	// /jouer: public lobby prototype (phase 4)
+	}
 	if (URixePartySubsystem* Party = GetGameInstance()->GetSubsystem<URixePartySubsystem>(); Party && Party->HandleChatCommand(Msg, OutNote))
 	{
 		return true;
