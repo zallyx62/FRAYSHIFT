@@ -1929,3 +1929,24 @@ These targets are engineering starting points, not owner-approved product rules.
 - About 165 s captured per run after the 45 s warm-up, match restarts included; CSV files `Profile(20261203_012546|012929|013312).csv` in the build's `Saved\Profiling\CSV` (not committed).
 - Within run-to-run noise of sections 53–54 (20 pawns: 53.8 / 53.6 → 53.7 FPS, game thread 11.9 / 11.8 → 12.0 ms). The later features (slide, mantle, dash, doors code, crosshair, net stats off by default) show no measurable cost here. The provisional frame-time, game-thread and GPU budgets of section 53 stay **over** at 20 pawns; GPU is still the limit.
 - Not verified: other hardware, Shipping, players instead of bots, a remote client, doors placed in the level (none yet in `Lvl_ArenaShooter` in this build).
+
+## 65. Phase 3 — test-only commands to run the EOS P2P private-code join headless (3 December 2026)
+
+**Scope:** owner priority 4 (EOS P2P test with the VM, `rixe.net.EOSP2P=1`, then `RelayControl=ForceRelays`); owner approval in chat (3 Dec 2026) to add console commands so the test runs without anyone typing `/code` / `/join`. Branch `claude/phase3-eos-console-cmds` from `main` `8c1adca`, code commit `dc2e115`. Test tooling only; the private-code flow of sections 46, 47, 52 and 58 is unchanged.
+
+**Change:**
+- New `Source/fps/Private/RixeTestCommands.cpp`, compiled out of Shipping (`#if !UE_BUILD_SHIPPING`): `rixe.test.host [minutes]` waits for the EOS login to finish, reopens the current map with `?listen` (so the host listens through EOS P2P when the switch is on), creates a code with `URixePrivateCodeSubsystem::CreateCode` and writes it to `Saved/Logs/rixe_code.txt` (the code is not logged); `rixe.test.join CODE|file` waits for the login and calls `JoinWithCode`. Both give up after 180 s.
+- `Tools/net_vm_start.ps1` `-HostCmdLine` / `net_vm_host.ps1`: replace the VM host's whole command line (the EOS host must not listen before the login).
+- New `Tools/net_eos_p2p_test.py`: waits for the VM host's code, starts a PC client with `rixe.test.join file` (the build folder is shared with the VM), checks P2P on both sides, `Create code: host transport EOS P2P`, `Welcomed by server`, then stops the host and checks the client survives.
+
+**Build and checks (this PC, editor closed):**
+- `Build.bat fpsEditor Win64 Development -NoHotReloadFromIDE`: `Result: Succeeded`.
+- `UnrealEditor-Cmd -run=CompileAllBlueprints -unattended -nullrhi -nop4`: `Compiling Completed with 0 errors and 0 warnings and 0 blueprints that failed to load.`
+- `RunUAT BuildCookRun` Development Win64 to `D:\RIXE_Builds\dev-dc2e115` (local, not distributed): `Success - 0 error(s), 0 warning(s)`, `BUILD SUCCESSFUL`.
+- Dry run without EOS settings (packaged, one PC): `rixe.test.host 30` logged `Anonymous login skipped`, then `rixe.test.host: login failed, P2P off, opening ...?listen` and stopped as designed (no listen, no code). 0 fatal error.
+- Direct path regression, `Tools/net_conditions_test.py --tag reg` on `dev-dc2e115` (one PC, loopback): **PASSED** (A Bad 363 ms / 4.4 % loss, host timed out frozen A at 30.8 s, A2 reconnected, B noticed host stop at 60.8 s, 0 script errors).
+
+**Not run / blocked:** the EOS P2P join itself. This session may not read `Config/UserEngine.ini` (EOS settings), so the owner must append them, plus `[ConsoleVariables] rixe.net.EOSP2P=1`, to `D:\RIXE_Builds\dev-dc2e115\Windows\fps\Saved\Config\Windows\Engine.ini` (outside the repository). Whether the VM gets its own EOS device id (it should: fresh Windows user) is not verified.
+
+**Next verifiable action (after the owner's config step):**
+- `powershell -Command "& '.\Tools\net_vm_start.ps1' -Build D:\RIXE_Builds\dev-dc2e115\Windows -HostCmdLine '<python Tools/net_eos_p2p_test.py --print-host-cmd>'"`, then `python Tools/net_eos_p2p_test.py --build D:\RIXE_Builds\dev-dc2e115\Windows --tag eos1`; repeat with `[SocketSubsystemEOS] RelayControl=ForceRelays`.
