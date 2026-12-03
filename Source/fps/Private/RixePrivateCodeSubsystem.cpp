@@ -9,6 +9,7 @@
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/NetDriver.h"
+#include "Engine/PendingNetGame.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
@@ -152,25 +153,29 @@ namespace RixeCode
 		return Code.Len() == 8 ? Code.Left(4) + TEXT("-") + Code.Right(4) : Code;
 	}
 
-	/** Shows an asynchronous result in this game instance's chat box (WBP_RixeHUD.RixeLocalNote, shown as "> note"). */
-	static void ShowNote(const UGameInstance* GI, const FString& Note)
+	/** Shows an asynchronous result in this game instance's chat box (WBP_RixeHUD.RixeLocalNote, shown as "> note").
+	 *  Returns false when no chat box exists yet in the current world. */
+	static bool ShowNote(const UGameInstance* GI, const FString& Note)
 	{
 		UClass* HudClass = LoadClass<UObject>(nullptr, TEXT("/Game/Rixe/UI/WBP_RixeHUD.WBP_RixeHUD_C"));
 		const FStrProperty* Prop = HudClass ? FindFProperty<FStrProperty>(HudClass, TEXT("RixeLocalNote")) : nullptr;
 		const UWorld* World = GI ? GI->GetWorld() : nullptr;
 		if (!Prop || !World)
 		{
-			return;
+			return false;
 		}
 		TArray<UObject*> Huds;
 		GetObjectsOfClass(HudClass, Huds, true, RF_ClassDefaultObject);
+		bool bShown = false;
 		for (UObject* Hud : Huds)
 		{
 			if (IsValid(Hud) && Hud->GetWorld() == World)
 			{
 				Prop->SetPropertyValue_InContainer(Hud, Note);
+				bShown = true;
 			}
 		}
+		return bShown;
 	}
 
 	static FString ResultText(int32 Code)
@@ -234,6 +239,100 @@ void URixePrivateCodeSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	if (UGameInstance* GI = GetGameInstance())
 	{
 		GI->GetTimerManager().SetTimer(WatchdogHandle, FTimerDelegate::CreateUObject(this, &URixePrivateCodeSubsystem::Watchdog), 5.0f, true);
+		GI->GetTimerManager().SetTimer(NoteHandle, FTimerDelegate::CreateUObject(this, &URixePrivateCodeSubsystem::DeliverPendingNote), 1.0f, true);
+	}
+	if (GEngine && !IsRunningDedicatedServer())
+	{
+		NetFailureHandle = GEngine->OnNetworkFailure().AddUObject(this, &URixePrivateCodeSubsystem::HandleNetworkFailure);
+	}
+}
+
+void URixePrivateCodeSubsystem::HandleNetworkFailure(UWorld* /*World*/, UNetDriver* NetDriver, ENetworkFailure::Type Type, const FString& Error)
+{
+	UGameInstance* GI = GetGameInstance();
+	if (!GI || !NetDriver || NetDriver->IsServer())
+	{
+		return;	// hosts are not told anything here
+	}
+	// Only drivers of this game instance (several PIE clients share GEngine).
+	bool bOurs = false;
+	for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+	{
+		if (Ctx.OwningGameInstance == GI && ((Ctx.World() && Ctx.World()->GetNetDriver() == NetDriver)
+			|| (Ctx.PendingNetGame && Ctx.PendingNetGame->GetNetDriver() == NetDriver)))
+		{
+			bOurs = true;
+			break;
+		}
+	}
+	if (!bOurs)
+	{
+		return;
+	}
+	const bool bConnecting = NetDriver->NetDriverName == NAME_PendingNetDriver;
+	FString Note;
+	if (Error.Contains(TEXT("Server full"), ESearchCase::IgnoreCase))
+	{
+		Note = TEXT("Partie complete : 12 joueurs maximum (6 contre 6).");
+	}
+	else if (Type == ENetworkFailure::OutdatedClient || Type == ENetworkFailure::OutdatedServer)
+	{
+		Note = TEXT("Version du jeu differente de celle de l'hote : mets le jeu a jour.");
+	}
+	else if (bConnecting && Type == ENetworkFailure::ConnectionTimeout)
+	{
+		Note = TEXT("L'hote ne repond pas : il a peut-etre quitte, ou son pare-feu bloque la connexion.");
+	}
+	else if (bConnecting)
+	{
+		Note = TEXT("Connexion a l'hote impossible.");
+	}
+	else if (Error.Contains(TEXT("Host closed the connection"), ESearchCase::IgnoreCase))
+	{
+		Note = TEXT("L'hote a quitte la partie.");
+	}
+	else
+	{
+		Note = TEXT("Connexion a l'hote perdue.");
+	}
+	// A more precise cause (e.g. "Server full" before the drop that follows it) is kept.
+	if (PendingNote.IsEmpty() || FPlatformTime::Seconds() - PendingNoteSince > 5.0)
+	{
+		PendingNote = Note;
+		PendingNoteSince = FPlatformTime::Seconds();
+	}
+}
+
+void URixePrivateCodeSubsystem::DeliverPendingNote()
+{
+	if (PendingNote.IsEmpty())
+	{
+		return;
+	}
+	const UGameInstance* GI = GetGameInstance();
+	const UWorld* World = GI ? GI->GetWorld() : nullptr;
+	const double Age = FPlatformTime::Seconds() - PendingNoteSince;
+	if (!World || Age > 120.0 || World->GetNetMode() == NM_Client || World->GetNetMode() == NM_ListenServer)
+	{
+		if (World && World->GetNetMode() != NM_Standalone)
+		{
+			UE_LOG(LogRixeCode, Log, TEXT("Network error not shown: back in a match."));
+		}
+		PendingNote.Reset();	// reconnected (match restart, retry) or too old: nothing to explain
+		return;
+	}
+	for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+	{
+		if (Ctx.OwningGameInstance == GI && Ctx.PendingNetGame)
+		{
+			return;	// connecting again (EOS P2P retry, code join): wait for the outcome
+		}
+	}
+	// 4 s: the EOS P2P client retries 3 s after a failed reconnect (SUIVI 68); a quick rejoin shows nothing.
+	if (Age >= 4.0 && RixeCode::ShowNote(GI, PendingNote))
+	{
+		UE_LOG(LogRixeCode, Log, TEXT("Network error shown to the player: %s"), *PendingNote);
+		PendingNote.Reset();
 	}
 }
 
@@ -243,6 +342,12 @@ void URixePrivateCodeSubsystem::Deinitialize()
 	{
 		GI->GetTimerManager().ClearTimer(WatchdogHandle);
 		GI->GetTimerManager().ClearTimer(ConfirmHandle);
+		GI->GetTimerManager().ClearTimer(NoteHandle);
+	}
+	if (GEngine && NetFailureHandle.IsValid())
+	{
+		GEngine->OnNetworkFailure().Remove(NetFailureHandle);
+		NetFailureHandle.Reset();
 	}
 	UnregisterMemberNotify();
 	if (bCreateBusy)
