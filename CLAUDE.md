@@ -5,7 +5,7 @@ Agent workflow only, not the product specification. Keep this file short: detail
 ## 1. Sources of truth (read on topic match only: grep first, then line ranges)
 
 - `spec/INDEX.md` and `spec/*.md`: authoritative approved features, decisions, exclusions, dependencies, priorities, roadmap and acceptance criteria. Grep the INDEX for the task, then read the complete relevant section files and their dependencies. `CAHIER_DES_CHARGES_RIXE.md` is a generated mirror: never read or edit it. After editing `spec/`, run `python Tools/split_spec.py join` then `python Tools/split_spec.py check` before committing.
-- `ROADMAP.md`: phase summary. `SUIVI_PHASES_RIXE.md`: verified progress, evidence, blockers (183 KB: never read in full, grep the current phase).
+- `ROADMAP.md`: phase summary. `SUIVI_PHASES_RIXE.md`: verified progress, evidence, blockers (about 280 KB and growing: never read in full, grep the current phase).
 - `UNREAL.md`: technical state actually observed in Unreal; read for implementation work.
 - `DECISIONS_GAMEPLAY_2026-11-25.md`: approved gameplay decisions and provisional tuning (combat, scoring, sprint, ADS, respawn).
 - `DECISIONS_SETTINGS_LICENSE_2026-11-28.md`: FOV, graphics presets, health policy, content/cosmetic parity, licence scope, and section 7 (2 Dec 2026): the game has no paid content at all.
