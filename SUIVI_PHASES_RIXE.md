@@ -2129,3 +2129,22 @@ All EOS runs: 0 Blueprint runtime error / Accessed None / fatal error; client al
 - IP regression `net_conditions_test.py --tag reg3`: **PASSED**; 2 match restarts on the host and no note during them; after the host was stopped, clients A2 and B logged `Network error shown to the player: Connexion a l'hote perdue.` (time-out, the host process was killed).
 
 **Limits / not verified:** the notes are log-checked, not looked at on screen; the version-mismatch and "host left cleanly" texts are not run; the main menu (when no HUD exists) shows nothing.
+
+## 74. Phase 4 item 1 — internal prototype: public lobby with automatic launch (/jouer): PASSED on PC + VM (3 December 2026)
+
+**Scope:** owner go-ahead of 3 Dec 2026 to start phase 4 as an internal prototype (spec 12 phase 4 item 1; spec 26 "lobby public a lancement automatique"; spec 27: internal matchmaking prototypes may advance on the pilot map before phase 3 is validated). **Not** public matchmaking: no public activation, no region/latency rules, no backfill, no lobby screen. Phase 3 and phase 4 stay **Non vérifiées**.
+
+**Change (code `f4a820e`):** new `URixeMatchmakingSubsystem` (C++ GameInstance subsystem).
+- `/jouer` searches listed EOS lobbies of bucket `rixe-public:1:tdm6v6:<project version>` (playlist and build version: different versions never meet) in state `waiting` with free seats (blocked owners skipped), or creates one (12 seats = 6v6, host migration on). `/jouer` again shows players and the countdown; `/jouer quitter` leaves.
+- Owner: countdown `rixe.mm.Countdown` (default 30 s) once `rixe.mm.MinPlayers` (default 2) humans are in; it stops if the lobby falls below the minimum; immediate launch at 12. Launch: state `launched` (no longer listed), the owner hosts the pilot map, creates a private code (host + 11 seats) and publishes it to the members only; members follow through the normal code path, then leave the lobby once in the match. The owner closes the lobby 90 s after the launch. Bots fill the free seats as in any match.
+- Two lone lobbies created at the same time merge: every 6 s a lone owner searches again and moves to a waiting lobby with a smaller id.
+- EOS P2P only (`rixe.net.EOSP2P=1`): otherwise `/jouer` is refused, so a stranger never receives the host's IP address.
+- New `Tools/net_eos_public_lobby_test.py` (`--simultaneous` for the merge case).
+
+**Evidence:** `Build.bat fpsEditor` `Result: Succeeded`; `CompileAllBlueprints` `0 errors and 0 warnings and 0 blueprints that failed to load`; packaged `dev-f4a820e` `BUILD SUCCESSFUL` (local EOS settings + `rixe.net.EOSP2P=1`, not distributed). Windows Sandbox VM + this PC, both anonymous EOS identities:
+- mm1 (VM first): **PASSED** — VM `none found, creating one` 14:51:03, PC `joined (2/12)` 14:51:13, VM `countdown 15 s (2 players)`, `launching` 14:51:28, `Create code: host transport EOS P2P`, code published 14:51:33, PC follows and is `Welcomed by server` 14:51:37, PC leaves the lobby.
+- mm2 (PC created first because the VM booted late; default 30 s countdown on the PC): **PASSED** in the other direction — the PC hosted over EOS P2P and the VM joined it and was welcomed. The merge case was not exercised in this run.
+- mm3 (`--simultaneous`): **PASSED** — both created a lobby (14:55:15 and 14:55:19); 6 s later the PC logged `another lone lobby exists, moving to it`, joined the VM's lobby (2/12) and closed its own; launch, code, PC welcomed.
+- P2P off: `/jouer` answered `Le matchmaking public (prototype) demande le transport EOS P2P (rixe.net.EOSP2P=1).`
+
+**Limits / not verified:** only 2 players (one PC + one VM on the same host), no 3+ player lobby, no 12-player immediate launch, no owner leaving before the launch (host migration), no region/latency/NAT-type rules, no backfill of a launched match, no lobby UI (members do not see the countdown, only the owner's chat notes); the prototype must not be exposed publicly before the security, licence, stability and capacity checks of spec 27.

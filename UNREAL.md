@@ -178,7 +178,8 @@ Tested in the editor: microphone opened then closed without error on the server 
 - **Invitations (C++, SUIVI 71):** `URixeInviteSubsystem` on EOS Custom Invites (anonymous identities work). `/inviter NAME` (Epic friend), `/accepter`, `/refuser`; blocked senders ignored; per-target and per-minute limits.
 - **Group (C++, SUIVI 72):** `URixePartySubsystem` on a separate EOS lobby (`rixe-party:1`, 6 max, host migration). `/groupe`, `/groupe quitter`; in a group `/inviter` invites into it; the leader's code is published to the group and members not in a match follow automatically.
 - Chat routing for these commands: `WBP_RixeHUD.RixeChatCommand2` → `URixeSafetySubsystem` → `URixePrivateCodeSubsystem::HandleChatCommand` → group, invitations, Epic account. Asynchronous results use `URixePrivateCodeSubsystem::ShowLocalNote`.
-- Not done yet: sessions, a group/lobby screen (UI), matchmaking. The official build will need a separate, private way to embed the credentials at packaging time.
+- **Public lobby prototype (C++, SUIVI 74, internal only):** `URixeMatchmakingSubsystem`. `/jouer` finds or creates a listed EOS lobby (`rixe-public:1:tdm6v6:<version>`, 12 seats), countdown `rixe.mm.Countdown` once `rixe.mm.MinPlayers` are in, then the owner hosts and publishes a private code to the members; lone lobbies merge; EOS P2P only.
+- Not done yet: sessions, group/lobby screens (UI), public matchmaking rules (region, latency, backfill). The official build will need a separate, private way to embed the credentials at packaging time.
 
 ## Anti-cheat
 

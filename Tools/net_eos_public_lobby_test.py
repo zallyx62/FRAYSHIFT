@@ -43,6 +43,9 @@ def main() -> int:
     ap.add_argument("--build", type=Path, help="Packaged Windows folder containing fps.exe")
     ap.add_argument("--timeout", type=int, default=240, help="Seconds allowed for each step")
     ap.add_argument("--tag", default="mm", help="Client log prefix")
+    ap.add_argument("--simultaneous", action="store_true",
+                    help="Start the PC's /jouer as soon as the VM is logged in, so both may create a lobby; the "
+                         "two lone lobbies must merge (the joiner is then either machine)")
     ap.add_argument("--print-host-cmd", action="store_true", help="Print the VM command line and exit")
     args = ap.parse_args()
     if args.print_host_cmd:
@@ -58,13 +61,14 @@ def main() -> int:
     steps: list[str] = []
     client = None
     try:
-        if not wait_for(lambda: "Public lobby created" in text(host_log), args.timeout):
-            raise RuntimeError("the VM did not create a public lobby (is it running with this -HostCmdLine?)")
+        started = "rixe.test.chat /jouer" if args.simultaneous else "Public lobby created"
+        if not wait_for(lambda: started in text(host_log), args.timeout):
+            raise RuntimeError("the VM did not start /jouer (is it running with this -HostCmdLine?)")
         client = subprocess.Popen(f'"{exe}" ' + CLIENT.format(log=client_log.name))
-        if not wait_for(lambda: "Public lobby joined" in text(client_log), args.timeout, client):
-            raise RuntimeError("the PC did not join the VM's public lobby")
-        if not wait_for(lambda: "Welcomed by server" in text(client_log), args.timeout, client):
-            raise RuntimeError("the PC was not welcomed in the launched match")
+        if not wait_for(lambda: "Public lobby joined" in text(client_log) + text(host_log), args.timeout, client):
+            raise RuntimeError("no machine joined the other's public lobby")
+        if not wait_for(lambda: "Welcomed by server" in text(client_log) + text(host_log), args.timeout, client):
+            raise RuntimeError("the joiner was not welcomed in the launched match")
         wait_for(lambda: "leaving the lobby" in text(client_log), 15, client)
         time.sleep(5)
     except RuntimeError as e:
@@ -74,6 +78,22 @@ def main() -> int:
             subprocess.run(["taskkill", "/PID", str(client.pid), "/T", "/F"], capture_output=True)
 
     h, c = text(host_log), text(client_log)
+    if args.simultaneous:
+        both = h + c
+        checks = {
+            "both_p2p": "EOS P2P transport on" in h and "EOS P2P transport on" in c,
+            "one_joined_the_other": "Public lobby joined (2/12)" in both,
+            "launched": "Public lobby: launching (2 players)" in both,
+            "joiner_welcomed": "Welcomed by server" in both,
+            "merge_seen": "moving to it" in both or both.count("Public lobby created") == 1,
+            "no_script_errors": not SCRIPT_ERRORS.search(both),
+        }
+        print(" ".join(f"{k}={v}" for k, v in checks.items()))
+        for s in steps:
+            print(f"STEP FAILED: {s}")
+        ok = all(checks.values()) and not steps
+        print("PASSED" if ok else "FAILED", f"(logs: {host_log}, {client_log})")
+        return 0 if ok else 1
     checks = {
         "both_p2p": "EOS P2P transport on" in h and "EOS P2P transport on" in c,
         "vm_lobby_created": "Public lobby created" in h,
