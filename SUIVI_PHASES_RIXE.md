@@ -1915,3 +1915,17 @@ These targets are engineering starting points, not owner-approved product rules.
 - The 49 s first-handshake delay of run 1 was not reproduced in run 2 and is not explained.
 
 **Next verifiable action:** decide (owner) whether a player dropped by a match restart should rejoin automatically; reverse run and a real second PC / EOS P2P test (spec Phase 3).
+
+## 64. Phase 2 item 6 — performance re-measure at 2, 10 and 20 pawns on the current build (3 December 2026)
+
+**Scope:** spec section 8 (measure at 2, 10 and 20 players/bots, not in PIE only) and spec 30; owner priority 3. Same tool, PC and settings as sections 53–54 (`Tools/perf_baseline.py --teams 1 5 10 --seconds 128`, i5-4670K, GTX 1070, 16 GB, 1920×1080, default preset, idle local player, bots only, listen host, no client). Build: packaged Development `D:\RIXE_Builds\dev-netstats` (code `1e1ebc1`, base `c57b139`, includes sections 55–62; local, not distributed). Not a Shipping, dedicated-server or Internet measurement. Phase 2 stays **Non vérifiée**.
+
+| Pawns (moving, median) | Avg FPS | 1 % low | Frame p50 / p95 / p99 (ms) | Frames > 50 ms | Game thread avg / p95 (ms) | GPU avg / p95 (ms) | Physical / virtual max (MB) |
+|---|---|---|---|---|---|---|---|
+| 2 | 63.1 | 55.1 | 15.8 / 17.2 / 17.6 | 0 | 3.5 / 4.4 | 15.2 / 16.5 | 1287 / 3798 |
+| 10 | 54.7 | 39.0 | 18.2 / 19.3 / 20.0 | 2 | 9.3 / 14.0 | 17.6 / 18.3 | 1358 / 3896 |
+| 20 | 53.7 | 33.8 | 18.6 / 20.0 / 20.9 | 3 | 12.0 / 15.3 | 17.9 / 19.1 | 1363 / 3868 |
+
+- About 165 s captured per run after the 45 s warm-up, match restarts included; CSV files `Profile(20261203_012546|012929|013312).csv` in the build's `Saved\Profiling\CSV` (not committed).
+- Within run-to-run noise of sections 53–54 (20 pawns: 53.8 / 53.6 → 53.7 FPS, game thread 11.9 / 11.8 → 12.0 ms). The later features (slide, mantle, dash, doors code, crosshair, net stats off by default) show no measurable cost here. The provisional frame-time, game-thread and GPU budgets of section 53 stay **over** at 20 pawns; GPU is still the limit.
+- Not verified: other hardware, Shipping, players instead of bots, a remote client, doors placed in the level (none yet in `Lvl_ArenaShooter` in this build).
