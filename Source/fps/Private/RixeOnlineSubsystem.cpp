@@ -11,6 +11,9 @@
 #include "IEOSSDKManager.h"
 #include "Containers/Ticker.h"
 #include "Engine/Engine.h"
+#include "Engine/NetDriver.h"
+#include "Engine/PendingNetGame.h"
+#include "HAL/PlatformTime.h"
 #include "Modules/ModuleManager.h"
 #include "SocketSubsystem.h"
 #include "SocketSubsystemModule.h"
@@ -279,6 +282,10 @@ void URixeOnlineSubsystem::EnableP2P()
 		Def->DriverClassNameFallback = FName(RixeP2P::IpDriverClass);
 	}
 	bP2PActive = true;
+	if (GEngine && !NetFailureHandle.IsValid())
+	{
+		NetFailureHandle = GEngine->OnNetworkFailure().AddUObject(this, &URixeOnlineSubsystem::HandleNetworkFailure);
+	}
 	FString Relay;
 	GConfig->GetString(TEXT("SocketSubsystemEOS"), TEXT("RelayControl"), Relay, GEngineIni);
 	UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P transport on: the next listen server is reachable through EOS P2P (relay control: %s)."),
@@ -292,6 +299,15 @@ void URixeOnlineSubsystem::DisableP2P()
 		return;
 	}
 	bP2PActive = false;
+	if (GEngine && NetFailureHandle.IsValid())
+	{
+		GEngine->OnNetworkFailure().Remove(NetFailureHandle);
+		NetFailureHandle.Reset();
+	}
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		GI->GetTimerManager().ClearTimer(ReconnectHandle);
+	}
 	if (--RixeP2P::ActiveUsers == 0)
 	{
 		if (FNetDriverDefinition* Def = RixeP2P::FindGameDriverDefinition())
@@ -316,6 +332,66 @@ void URixeOnlineSubsystem::DisableP2P()
 		}));
 	}
 	UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P transport off for this game instance; GameNetDriver restored when unused."));
+}
+
+void URixeOnlineSubsystem::HandleNetworkFailure(UWorld* /*World*/, UNetDriver* NetDriver, ENetworkFailure::Type Type, const FString& /*Error*/)
+{
+	UGameInstance* GI = GetGameInstance();
+	if (!bP2PActive || !GI || !GEngine || !NetDriver || NetDriver->NetDriverName != NAME_PendingNetDriver)
+	{
+		return;	// only a failed connection attempt, never a drop during play
+	}
+	// The pending driver has no world yet: find this game instance's context that owns it.
+	const FWorldContext* Ctx = nullptr;
+	for (const FWorldContext& Each : GEngine->GetWorldContexts())
+	{
+		if (Each.OwningGameInstance == GI && Each.PendingNetGame && Each.PendingNetGame->GetNetDriver() == NetDriver)
+		{
+			Ctx = &Each;
+			break;
+		}
+	}
+	if (!Ctx)
+	{
+		return;
+	}
+	const FURL Target = Ctx->PendingNetGame->URL;
+	if (!Target.Host.StartsWith(TEXT("EOS:"), ESearchCase::IgnoreCase))
+	{
+		return;	// direct IP path unchanged
+	}
+	const double Now = FPlatformTime::Seconds();
+	const bool bSameHostAsBefore = Ctx->LastURL.Host.Equals(Target.Host, ESearchCase::IgnoreCase);
+	const bool bRetrying = ReconnectTries > 0 && ReconnectHost.Equals(Target.Host, ESearchCase::IgnoreCase) && Now - ReconnectSince < 30.0;
+	if (!bSameHostAsBefore && !bRetrying)
+	{
+		return;	// a first join that failed: the player sees the error, no automatic retry
+	}
+	if (!bRetrying)
+	{
+		ReconnectHost = Target.Host;
+		ReconnectTries = 0;
+		ReconnectSince = Now;
+	}
+	if (ReconnectTries >= 3)
+	{
+		UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P: reconnect to the host failed 3 times; giving up."));
+		ReconnectTries = 0;
+		return;
+	}
+	++ReconnectTries;
+	UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P: reconnect to the host after a match change failed (%s); retry %d/3 in 3 s."),
+		ENetworkFailure::ToString(Type), ReconnectTries);
+	const FString Url = Target.ToString();
+	GI->GetTimerManager().SetTimer(ReconnectHandle, FTimerDelegate::CreateWeakLambda(this, [this, Url]()
+	{
+		UGameInstance* G = GetGameInstance();
+		UWorld* W = G ? G->GetWorld() : nullptr;
+		if (bP2PActive && W && W->GetNetMode() == NM_Standalone)
+		{
+			GEngine->SetClientTravel(W, *Url, TRAVEL_Absolute);
+		}
+	}), 3.0f, false);
 }
 
 void* URixeOnlineSubsystem::GetConnectHandle() const

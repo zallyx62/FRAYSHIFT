@@ -2,8 +2,12 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/EngineBaseTypes.h"
+#include "Engine/TimerHandle.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "RixeOnlineSubsystem.generated.h"
+
+class UNetDriver;
 
 UENUM(BlueprintType)
 enum class ERixeEOSLoginState : uint8
@@ -88,6 +92,13 @@ private:
 	void EnableP2P();
 	/** Restores the previous GameNetDriver definition; the socket subsystem is released one frame later. */
 	void DisableP2P();
+	/**
+	 * EOS P2P client: on a server travel (match restart) the client reconnects at once while the host is still
+	 * loading; the host then closes its P2P socket with every peer, which drops the fresh connection and the
+	 * client falls back to an offline map. Retries that reconnect (3 tries, 3 s apart). Only a failed
+	 * connection attempt to the EOS host already played with is retried, never a drop during play.
+	 */
+	void HandleNetworkFailure(UWorld* World, UNetDriver* NetDriver, ENetworkFailure::Type Type, const FString& Error);
 
 	ERixeEOSLoginState State = ERixeEOSLoginState::NotLoggedIn;
 	FString ProductUserId;
@@ -95,6 +106,12 @@ private:
 	FString PendingDisplayName;
 	bool bAutoLoginScheduled = false;
 	bool bP2PActive = false;
+	FDelegateHandle NetFailureHandle;
+	FTimerHandle ReconnectHandle;
+	/** Host (FURL::Host, "EOS:<id>") of the reconnect being retried, tries used and when the first one failed. */
+	FString ReconnectHost;
+	int32 ReconnectTries = 0;
+	double ReconnectSince = 0.0;
 	/** EOS socket subsystem bound to this login (opaque FSocketSubsystemEOS*, owned here). */
 	void* P2PSockets = nullptr;
 };

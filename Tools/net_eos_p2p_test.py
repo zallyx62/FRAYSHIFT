@@ -17,7 +17,9 @@ read the same file. Credentials stay on this PC, outside the repository.
 
 Checks (log based): the host logs `EOS P2P transport on`, `Create code: host transport EOS P2P`
 and `code ready`; the client joins with the code from the shared file and is welcomed; after
---play seconds the host is stopped and the client must report it and stay alive.
+the host's next match restart (server travel) the client must be welcomed again; a fresh client
+then joins with the same code (reconnect); after --play seconds the host is stopped and that
+client must report it and stay alive.
 """
 from __future__ import annotations
 
@@ -66,11 +68,20 @@ def main() -> int:
 
     exe = args.build / "fps" / "Binaries" / "Win64" / "fps.exe"
     logs = args.build / "fps" / "Saved" / "Logs"
-    host_log, client_log = logs / "vm_host.log", logs / f"{args.tag}_client.log"
-    client_log.unlink(missing_ok=True)
+    host_log = logs / "vm_host.log"
+    client_log, client2_log = logs / f"{args.tag}_client.log", logs / f"{args.tag}_client2.log"
+    for old in (client_log, client2_log):
+        old.unlink(missing_ok=True)
     steps: list[str] = []
-    client = None
-    alive_after_host = False
+    client = client2 = None
+    restart_rejoined = reconnect_welcomed = alive_after_host = False
+
+    def start_client(log: Path) -> subprocess.Popen:
+        return subprocess.Popen(f'"{exe}" ' + CLIENT.format(log=log.name))
+
+    def welcomes(log: Path) -> int:
+        return text(log).count("Welcomed by server")
+
     try:
         if not wait_for(lambda: "rixe.test.host:" in text(host_log), args.timeout):
             raise RuntimeError("the VM host never reported its EOS login (is the VM running with -HostCmdLine?)")
@@ -79,32 +90,54 @@ def main() -> int:
             raise RuntimeError("the VM host did not create a code")
         if "code ready" not in text(host_log):
             raise RuntimeError("the VM host could not create a code (see its log)")
-        client = subprocess.Popen(f'"{exe}" ' + CLIENT.format(log=client_log.name))
-        if not wait_for(lambda: "Welcomed by server" in text(client_log), args.timeout, client):
+        client = start_client(client_log)
+        if not wait_for(lambda: welcomes(client_log) >= 1, args.timeout, client):
             raise RuntimeError("the client was not welcomed")
+
+        # Match restart over EOS P2P: the host's server travel closes every connection and the
+        # client must reconnect to EOS:<host> and be welcomed again.
+        travels = text(host_log).count("ProcessServerTravel")
+        if not wait_for(lambda: text(host_log).count("ProcessServerTravel") > travels, args.timeout, client):
+            raise RuntimeError("no match restart seen on the host")
+        restart_rejoined = wait_for(lambda: welcomes(client_log) >= 2, 120, client)
+        if not restart_rejoined:
+            steps.append("the client was not welcomed again after the match restart")
+
+        # Reconnect: a fresh client process joins with the same code.
+        subprocess.run(["taskkill", "/PID", str(client.pid), "/T", "/F"], capture_output=True)
+        client2 = start_client(client2_log)
+        reconnect_welcomed = wait_for(lambda: welcomes(client2_log) >= 1, args.timeout, client2)
+        if not reconnect_welcomed:
+            raise RuntimeError("the reconnecting client was not welcomed")
         time.sleep(args.play)
-        mark = len(text(client_log).splitlines())
+
+        # Host leaves without warning.
+        mark = len(text(client2_log).splitlines())
         (logs / "stop_host.flag").write_text("stop", encoding="ascii")
-        noticed = wait_for(lambda: any(LOST.search(ln) for ln in text(client_log).splitlines()[mark:]), 90, client)
+        noticed = wait_for(lambda: any(LOST.search(ln) for ln in text(client2_log).splitlines()[mark:]), 90, client2)
         time.sleep(5)
-        alive_after_host = client.poll() is None
+        alive_after_host = client2.poll() is None
         if not noticed:
             steps.append("the client did not report the host leaving")
     except RuntimeError as exc:
         steps.append(str(exc))
     finally:
-        if client is not None and client.poll() is None:
-            subprocess.run(["taskkill", "/PID", str(client.pid), "/T", "/F"], capture_output=True)
+        for proc in (client, client2):
+            if proc is not None and proc.poll() is None:
+                subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
 
-    host, cl = text(host_log), text(client_log)
+    host, cl, cl2 = text(host_log), text(client_log), text(client2_log)
     checks = {
         "host_p2p_on": "EOS P2P transport on" in host,
         "host_code_eos": "host transport EOS P2P" in host,
         "client_p2p_on": "EOS P2P transport on" in cl,
         "client_joined_code": "Join with code" in cl,
         "client_welcomed": "Welcomed by server" in cl,
+        "restart_rejoined": restart_rejoined,
+        "reconnect_welcomed": reconnect_welcomed,
         "client_alive_after_host": alive_after_host,
     }
+    cl = cl + cl2
     print(" ".join(f"{k}={v}" for k, v in checks.items()))
     for ln in [ln for ln in (host + cl).splitlines() if re.search(r"EOS P2P transport|Create code|Join with code|"
                                                                   r"rixe.test|RelayControl|Welcomed", ln)][:12]:
