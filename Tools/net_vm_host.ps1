@@ -36,6 +36,11 @@ if (-not $ExtraArgs -and (Test-Path $argsFile)) { $ExtraArgs = (Get-Content $arg
 $gameArgs = "/Game/Variant_Shooter/Lvl_ArenaShooter?listen -nullrhi -nosound -unattended " +
           "-ExecCmds=`"rixe.net.LogStats 2`" -log=$LogName"
 if ($ExtraArgs) { $gameArgs += " $ExtraArgs" }
+# net_vm_start.ps1 -HostCmdLine replaces the whole game command line (e.g. the EOS P2P test, where the
+# host must not listen before the EOS login: "<map> ... -ExecCmds=\"rixe.test.host 30\"").
+$cmdFile = Join-Path $logs "vm_host_cmdline.txt"
+if (Test-Path $cmdFile) { $gameArgs = (Get-Content $cmdFile -Raw).Trim() }
+"args=$gameArgs" | Out-File $trace -Append -Encoding utf8
 $hostProc = Start-Process $exe.FullName -ArgumentList $gameArgs -PassThru
 $ip | Out-File (Join-Path $logs "vm_ip.txt") -Encoding ascii -NoNewline
 

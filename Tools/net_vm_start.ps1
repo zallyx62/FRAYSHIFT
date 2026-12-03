@@ -6,7 +6,7 @@
 # -HostArgs: extra game arguments for the VM host, e.g. a shorter connection time-out:
 #   -HostArgs "-ini:Engine:[/Script/OnlineSubsystemUtils.IpNetDriver]:ConnectionTimeout=30"
 param([Parameter(Mandatory = $true)][string]$Build, [int]$MemoryMB = 4096, [int]$TimeoutS = 300,
-      [string]$HostArgs = "")
+      [string]$HostArgs = "", [string]$HostCmdLine = "")
 
 $ErrorActionPreference = "Stop"
 $Build = (Resolve-Path $Build).Path
@@ -28,6 +28,9 @@ $hostCmd = "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\WDAGUti
 # Host arguments go through a file: powershell -File reads a value starting with "-" as a parameter name.
 $argsFile = Join-Path $logs "vm_host_args.txt"
 if ($HostArgs) { $HostArgs | Out-File $argsFile -Encoding ascii -NoNewline } else { Remove-Item $argsFile -ErrorAction SilentlyContinue }
+# -HostCmdLine: the whole host command line instead of the default listen host (same file mechanism).
+$cmdFile = Join-Path $logs "vm_host_cmdline.txt"
+if ($HostCmdLine) { $HostCmdLine | Out-File $cmdFile -Encoding ascii -NoNewline } else { Remove-Item $cmdFile -ErrorAction SilentlyContinue }
 # Trace the logon step into the mapped build folder (the sandbox window is not visible to scripts).
 $vmLogs = "C:\Users\WDAGUtilityAccount\Desktop\$(Split-Path $Build -Leaf)\fps\Saved\Logs"
 $hostCmd = "cmd.exe /c `"dir C:\Users\WDAGUtilityAccount\Desktop > $vmLogs\vm_logon.txt 2>&1 & $hostCmd >> $vmLogs\vm_logon.txt 2>&1`""
