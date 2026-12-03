@@ -1883,3 +1883,35 @@ These targets are engineering starting points, not owner-approved product rules.
 - The build includes the crosshair change of section 60 (base `c57b139`).
 
 **Next verifiable action:** reboot, then `Tools/net_vm_start.ps1` + `net_conditions_test.py --host-addr <VM IP>` with the host in the VM.
+
+## 63. Phase 2 item 5 — network conditions test with the host in a separate VM (3 December 2026)
+
+**Scope:** spec 012 Phase 2 item 5 and spec 15, follow-up of section 62. Branch `claude/phase2-vm-network-test` from `main` `6ad311f`. Game code unchanged: the build tested is the section 62 packaged Development build `D:\RIXE_Builds\dev-netstats` (code `1e1ebc1`, local, not distributed). Phase 2 stays **Non vérifiée**.
+
+**Environment:** this PC (Windows 10 Enterprise 19045) after the reboot; Windows Sandbox (`WindowsSandbox.exe` present) running the listen host headless (`-nullrhi -nosound`, 4 GB, no vGPU, Hyper-V NAT `172.30.x.x`, own network stack and firewall). Clients A, B, A2 on the PC. OnlineSubsystem Null, no EOS. UE bundled Python 3.
+
+**Tooling fixes (Tools only):**
+- `net_vm_start.ps1`: new `-HostArgs` (extra host arguments, passed through `Saved\Logs\vm_host_args.txt` because `powershell -File` reads a value starting with `-` as a parameter name: first attempt failed with `Missing an argument for parameter 'ExtraArgs'`); the logon command now traces into `Saved\Logs\vm_logon.txt` (the sandbox window is not visible to scripts).
+- `net_vm_host.ps1`: reads `vm_host_args.txt`; logs the extra arguments.
+- `net_conditions_test.py`: waits 90 s (was 60 s) for a resumed client to report the loss (clients keep the engine's 60 s time-out; only the host gets 30 s); relaunches client B once if the host's match restart dropped it while it was still loading (see run 1).
+
+**Runs** (host time-out 30 s via `-HostArgs "-ini:Engine:[/Script/OnlineSubsystemUtils.IpNetDriver]:ConnectionTimeout=30"`; logs in `D:\RIXE_Builds\dev-netstats\Windows\fps\Saved\Logs\vm1_run1` and `vm1_run2`, not committed):
+- Run 1 (VM `172.30.67.143`): FAILED, two causes. (a) The first handshake reached the VM host only ~49 s after the clients started (host listening at 00:10:12, first `NotifyAcceptingConnection` at 00:11:11; cause not identified). (b) Client B was still loading when the host restarted the match (`ProcessServerTravel` 00:11:13): the host closed its pending connection, B logged `Host closed the connection.` and went to `?closed` (standalone), with no rejoin. **Observed game behaviour:** a player who joins during a match restart is dropped and is not brought back. Also the resumed client A reported its loss after its own 60 s time-out, just past the script's 60 s window.
+- Run 2 (fresh VM `172.30.75.80`): **PASSED**. Clients welcomed ~8–9 s after start; B was not dropped (`B_relaunched=0`).
+
+| Client | Emulation | RTT median (min–max) ms | Jitter median ms | Loss in / out % |
+|---|---|---|---|---|
+| A | Bad | 392 (361–3158) | 19.0 | 3.7 / 0.0 |
+| B | none | 33 (0–4991) | 8.0 | 0 / 0 |
+| A2 (reconnect) | Bad | 378 (360–414) | 17.9 | 4.37 / 5.35 |
+
+- Frozen A: VM host logged `Connection TIMED OUT` after 30.0 s and kept running; A, resumed, logged `ConnectionTimeout` after its own 60 s and stayed alive. A2 reconnected (welcomed twice, across a match restart).
+- Host stopped inside the VM: B reported `ConnectionTimeout` after 64 s and A2 after ~60 s; both stayed alive. 0 Blueprint runtime error / Accessed None / fatal error on the 4 logs.
+- RTT maxima of 3–5 s are single samples taken during match-restart map loads.
+
+**Not run / not verified:**
+- Reverse run (host on the PC, clients in the VM): not run; it needs an inbound UDP 7777 firewall rule on the PC (system security setting) and a client-side VM script. Not done in this automated session.
+- Same physical PC (Hyper-V virtual switch): not a real LAN, Wi-Fi, NAT traversal or Internet path; no EOS. Clients idle, checks log based.
+- The 49 s first-handshake delay of run 1 was not reproduced in run 2 and is not explained.
+
+**Next verifiable action:** decide (owner) whether a player dropped by a match restart should rejoin automatically; reverse run and a real second PC / EOS P2P test (spec Phase 3).

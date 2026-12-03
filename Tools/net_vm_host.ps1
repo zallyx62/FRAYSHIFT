@@ -29,6 +29,10 @@ New-NetFirewallRule -DisplayName "RIXE test UDP 7777" -Direction Inbound -Protoc
 $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike "127.*" -and $_.IPAddress -notlike "169.254.*" } | Select-Object -First 1).IPAddress
 "ip=$ip" | Out-File $trace -Append -Encoding utf8
 
+$argsFile = Join-Path $logs "vm_host_args.txt"   # written by net_vm_start.ps1 -HostArgs
+if (-not $ExtraArgs -and (Test-Path $argsFile)) { $ExtraArgs = (Get-Content $argsFile -Raw).Trim() }
+"extra=$ExtraArgs" | Out-File $trace -Append -Encoding utf8
+
 $gameArgs = "/Game/Variant_Shooter/Lvl_ArenaShooter?listen -nullrhi -nosound -unattended " +
           "-ExecCmds=`"rixe.net.LogStats 2`" -log=$LogName"
 if ($ExtraArgs) { $gameArgs += " $ExtraArgs" }
