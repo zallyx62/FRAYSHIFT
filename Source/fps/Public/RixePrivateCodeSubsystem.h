@@ -29,9 +29,12 @@ public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
 
+	/** Guest seats of a code: 6v6 is the standard core size (DECISIONS_ONLINE_MODES_2026-12-03), so host + 11 guests. */
+	static constexpr int32 DefaultGuestSeats = 11;
+
 	/** Host: creates a code valid for ValidMinutes (1..240) and MaxUses players (1..15). */
 	UFUNCTION(BlueprintCallable, Category = "RIXE|PrivateCode")
-	void CreateCode(int32 ValidMinutes = 60, int32 MaxUses = 8);
+	void CreateCode(int32 ValidMinutes = 60, int32 MaxUses = 11);
 
 	/** Host: revokes the current code (destroys the lobby). */
 	UFUNCTION(BlueprintCallable, Category = "RIXE|PrivateCode")

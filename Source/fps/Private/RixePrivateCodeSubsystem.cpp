@@ -827,7 +827,7 @@ bool URixePrivateCodeSubsystem::HandleChatCommand(const FString& Msg, FString& O
 		else
 		{
 			const int32 Minutes = Parts.Num() > 1 ? FCString::Atoi(*Parts[1]) : 60;
-			CreateCode(Minutes > 0 ? Minutes : 60, 8);
+			CreateCode(Minutes > 0 ? Minutes : 60, DefaultGuestSeats);
 			OutNote = bCreateBusy ? TEXT("Creation du code en cours...") : LastMessage;
 		}
 		return true;

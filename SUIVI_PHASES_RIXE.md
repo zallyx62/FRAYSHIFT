@@ -2027,3 +2027,23 @@ All EOS runs: 0 Blueprint runtime error / Accessed None / fatal error; client al
 - The IP-path drop of a player joining during a match restart (section 63) is unchanged (owner decision pending).
 
 **Next verifiable action:** owner decisions (seamless travel, IP auto-rejoin); real second PC on another network.
+
+## 69. Phase 3 — 6v6 standard size for the current mode: 12 human seats (3 December 2026)
+
+**Scope:** owner decision of 3 Dec 2026 (`DECISIONS_ONLINE_MODES_2026-12-03.md` section 2: standard mode sizes, 6v6 for the core modes, after research on Call of Duty, XDefiant and Apex). Applies to the current arena mode only. Score limit (20, owner decision of 24 Nov) and the bots' fill rule are unchanged. Phase 3 stays **Non vérifiée**.
+
+**Change:**
+- `Config/DefaultGame.ini` `[/Script/Engine.GameSession] MaxPlayers=12` (engine default 16): the engine refuses a 13th human with "Server full" (`AGameSession::ApproveLogin`). Bots do not log in and use no seat.
+- Private codes: `URixePrivateCodeSubsystem::DefaultGuestSeats = 11` (host + 11 guests) replaces the former 8 for `/code` and `rixe.test.host`; the C++ default of `CreateCode` is 11. No Blueprint calls `CreateCode` (searched in `Content/`).
+- New `Tools/net_capacity_test.py`: lowers the cap on the host only (`-ini:Game:[/Script/Engine.GameSession]:MaxPlayers=2`), checks the extra client is refused with "Server full" while the others stay, then runs 3 clients with the shipped config.
+
+**Evidence (code `3514917`, rebased on `f65883a` as `3788ef0` with the same source and config):**
+- `Build.bat fpsEditor Win64 Development`: `Result: Succeeded`. Packaged `D:\RIXE_Builds\dev-3514917` (`-skipcook`, content unchanged): `BUILD SUCCESSFUL` (local, not distributed).
+- `CompileAllBlueprints` (editor build of this code): `Compiling Completed with 0 errors and 0 warnings and 0 blueprints that failed to load`.
+- `UnrealPak -Extract` of the packaged pak: `fps/Config/DefaultGame.ini` contains `MaxPlayers=12`.
+- `net_capacity_test.py`: `[cap_low] cap=2 clients=2 welcomed=1 host_refusals=1`; client log `NMT_Failure Server full.`, host log `PreLogin failure: Server full.`; `[cap_cfg] cap=config clients=3 welcomed=3 host_refusals=0`; **PASSED**.
+
+**Limits / not verified:**
+- The refusal at exactly 13 players is not run (13 game processes on one PC); the mechanism is shown with a lowered cap and the shipped value is read from the pak.
+- The refused player sees the engine's generic connection error, not a dedicated French message.
+- Domination, search and destroy and the other modes of the table do not exist yet; their sizes apply when they are built.

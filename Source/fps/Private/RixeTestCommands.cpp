@@ -95,7 +95,7 @@ static void Host(const TArray<FString>& Args, UWorld* World)
 			{
 				return true;
 			}
-			Codes->CreateCode(Minutes, 8);
+			Codes->CreateCode(Minutes, URixePrivateCodeSubsystem::DefaultGuestSeats);
 			Stage = 2;
 			return true;
 		}
