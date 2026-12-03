@@ -5,6 +5,8 @@
 //                             through EOS P2P when rixe.net.EOSP2P=1), creates a code and writes it to
 //                             <ProjectLogDir>/rixe_code.txt (test machines only; the code is never logged).
 //   rixe.test.join CODE|file  player: after login, joins with CODE, or with the code read from that file.
+//   rixe.test.chat [delay] /cmd  runs a chat command (for example /epic, /amis) after the EOS login has finished
+//                             and delay more seconds, and logs the note the player would see.
 #include "CoreMinimal.h"
 
 #if !UE_BUILD_SHIPPING
@@ -145,6 +147,51 @@ static void Join(const TArray<FString>& Args, UWorld* World)
 		return false;
 	}), 1.0f);
 }
+
+static void Chat(const TArray<FString>& Args, UWorld* World)
+{
+	TWeakObjectPtr<UGameInstance> WeakGI = World ? World->GetGameInstance() : nullptr;
+	double Delay = 0.0;
+	TArray<FString> Rest = Args;
+	if (Rest.Num() > 0 && Rest[0].IsNumeric())
+	{
+		Delay = FCString::Atod(*Rest[0]);
+		Rest.RemoveAt(0);
+	}
+	const FString Msg = FString::Join(Rest, TEXT(" "));
+	const double Start = FPlatformTime::Seconds();
+	double LoggedInAt = 0.0;
+	FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([WeakGI, Msg, Delay, Start, LoggedInAt](float) mutable
+	{
+		UGameInstance* GI = WeakGI.Get();
+		if (!GI || FPlatformTime::Seconds() - Start > MaxWaitSeconds + Delay)
+		{
+			return false;
+		}
+		bool bOk = false;
+		if (!LoginFinished(GI, bOk))
+		{
+			return true;
+		}
+		if (LoggedInAt == 0.0)
+		{
+			LoggedInAt = FPlatformTime::Seconds();
+		}
+		if (FPlatformTime::Seconds() - LoggedInAt < Delay)
+		{
+			return true;
+		}
+		FString Note;
+		URixePrivateCodeSubsystem* Codes = GI->GetSubsystem<URixePrivateCodeSubsystem>();
+		const bool bHandled = Codes && Codes->HandleChatCommand(Msg, Note);
+		UE_LOG(LogRixeTest, Log, TEXT("rixe.test.chat %s: %s"), *Msg, bHandled ? *Note : TEXT("(not handled)"));
+		return false;
+	}), 1.0f);
+}
+
+static FAutoConsoleCommandWithWorldAndArgs ChatCmd(TEXT("rixe.test.chat"),
+	TEXT("Test only: after EOS login (+ optional delay in s), run a chat command such as /epic or /amis and log the result. Args: [delay] /command ..."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Chat));
 
 static FAutoConsoleCommandWithWorldAndArgs HostCmd(TEXT("rixe.test.host"),
 	TEXT("Test only: after EOS login, reopen the current map as a listen server, create a private code and write it to Saved/Logs/rixe_code.txt. Args: [minutes]"),

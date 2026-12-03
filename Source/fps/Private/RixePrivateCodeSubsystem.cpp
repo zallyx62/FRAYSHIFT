@@ -1,5 +1,6 @@
 // RIXE phase 3 (private path): shareable private-match code through EOS Lobbies.
 #include "RixePrivateCodeSubsystem.h"
+#include "RixeEpicAccountSubsystem.h"
 #include "RixeOnlineSubsystem.h"
 #include "RixeSafetySubsystem.h"
 
@@ -842,6 +843,11 @@ bool URixePrivateCodeSubsystem::HandleChatCommand(const FString& Msg, FString& O
 		JoinWithCode(FString::Join(TArrayView<const FString>(Parts).RightChop(1), TEXT("")), PC && PC->PlayerState ? PC->PlayerState->GetPlayerName() : FString());
 		OutNote = bJoinBusy ? TEXT("Recherche du code...") : LastMessage;
 		return true;
+	}
+	// Optional Epic account commands (/epic, /amis, /rejoindre, /presence) share the same chat entry point.
+	if (URixeEpicAccountSubsystem* Epic = GetGameInstance()->GetSubsystem<URixeEpicAccountSubsystem>())
+	{
+		return Epic->HandleChatCommand(Msg, OutNote);
 	}
 	return false;
 }
