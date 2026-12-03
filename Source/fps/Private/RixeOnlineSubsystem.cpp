@@ -11,6 +11,10 @@
 #include "IEOSSDKManager.h"
 #include "Containers/Ticker.h"
 #include "Engine/Engine.h"
+#include "Engine/NetConnection.h"
+#include "Engine/NetDriver.h"
+#include "Engine/PendingNetGame.h"
+#include "HAL/PlatformTime.h"
 #include "Modules/ModuleManager.h"
 #include "SocketSubsystem.h"
 #include "SocketSubsystemModule.h"
@@ -18,6 +22,7 @@
 #include "SocketSubsystemEOSUtils.h"
 
 #include "eos_connect.h"
+#include "eos_p2p.h"
 #include "eos_sdk.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRixeEOS, Log, All);
@@ -105,6 +110,40 @@ namespace RixeP2P
 		{
 			delete Sockets;
 		}
+	}
+}
+
+namespace RixePeer
+{
+	using FWeak = TWeakObjectPtr<URixeOnlineSubsystem>;
+
+	static void Notify(void* ClientData, EOS_ProductUserId Remote, bool bClosed)
+	{
+		URixeOnlineSubsystem* Self = ClientData ? static_cast<FWeak*>(ClientData)->Get() : nullptr;
+		char Buffer[EOS_PRODUCTUSERID_MAX_LENGTH + 1] = {};
+		int32_t Len = sizeof(Buffer);
+		if (Self && EOS_ProductUserId_ToString(Remote, Buffer, &Len) == EOS_EResult::EOS_Success)
+		{
+			Self->OnPeerLinkEvent(UTF8_TO_TCHAR(Buffer), bClosed);
+		}
+	}
+
+	static void EOS_CALL OnEstablished(const EOS_P2P_OnPeerConnectionEstablishedInfo* Data)
+	{
+		if (!Data || Data->ConnectionType != EOS_EConnectionEstablishedType::EOS_CET_Reconnection)
+		{
+			return;
+		}
+		Notify(Data->ClientData, Data->RemoteUserId, false);
+	}
+
+	static void EOS_CALL OnClosed(const EOS_P2P_OnRemoteConnectionClosedInfo* Data)
+	{
+		if (!Data || Data->Reason == EOS_EConnectionClosedReason::EOS_CCR_ClosedByLocalUser)
+		{
+			return;	// our own close (match change, shutdown): the game connection is going away already
+		}
+		Notify(Data->ClientData, Data->RemoteUserId, true);
 	}
 }
 
@@ -279,6 +318,11 @@ void URixeOnlineSubsystem::EnableP2P()
 		Def->DriverClassNameFallback = FName(RixeP2P::IpDriverClass);
 	}
 	bP2PActive = true;
+	if (GEngine && !NetFailureHandle.IsValid())
+	{
+		NetFailureHandle = GEngine->OnNetworkFailure().AddUObject(this, &URixeOnlineSubsystem::HandleNetworkFailure);
+	}
+	RegisterPeerNotify();
 	FString Relay;
 	GConfig->GetString(TEXT("SocketSubsystemEOS"), TEXT("RelayControl"), Relay, GEngineIni);
 	UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P transport on: the next listen server is reachable through EOS P2P (relay control: %s)."),
@@ -292,6 +336,16 @@ void URixeOnlineSubsystem::DisableP2P()
 		return;
 	}
 	bP2PActive = false;
+	if (GEngine && NetFailureHandle.IsValid())
+	{
+		GEngine->OnNetworkFailure().Remove(NetFailureHandle);
+		NetFailureHandle.Reset();
+	}
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		GI->GetTimerManager().ClearTimer(ReconnectHandle);
+	}
+	UnregisterPeerNotify();
 	if (--RixeP2P::ActiveUsers == 0)
 	{
 		if (FNetDriverDefinition* Def = RixeP2P::FindGameDriverDefinition())
@@ -316,6 +370,173 @@ void URixeOnlineSubsystem::DisableP2P()
 		}));
 	}
 	UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P transport off for this game instance; GameNetDriver restored when unused."));
+}
+
+void URixeOnlineSubsystem::HandleNetworkFailure(UWorld* /*World*/, UNetDriver* NetDriver, ENetworkFailure::Type Type, const FString& /*Error*/)
+{
+	UGameInstance* GI = GetGameInstance();
+	if (!bP2PActive || !GI || !GEngine || !NetDriver || NetDriver->NetDriverName != NAME_PendingNetDriver)
+	{
+		return;	// only a failed connection attempt, never a drop during play
+	}
+	// The pending driver has no world yet: find this game instance's context that owns it.
+	const FWorldContext* Ctx = nullptr;
+	for (const FWorldContext& Each : GEngine->GetWorldContexts())
+	{
+		if (Each.OwningGameInstance == GI && Each.PendingNetGame && Each.PendingNetGame->GetNetDriver() == NetDriver)
+		{
+			Ctx = &Each;
+			break;
+		}
+	}
+	if (!Ctx)
+	{
+		return;
+	}
+	const FURL Target = Ctx->PendingNetGame->URL;
+	if (!Target.Host.StartsWith(TEXT("EOS:"), ESearchCase::IgnoreCase))
+	{
+		return;	// direct IP path unchanged
+	}
+	const double Now = FPlatformTime::Seconds();
+	// LastURL is the last map loaded: the host itself after a successful connection, the offline map after a failure.
+	const bool bSameHostAsBefore = Ctx->LastURL.Host.Equals(Target.Host, ESearchCase::IgnoreCase);
+	if (bSameHostAsBefore || !ReconnectHost.Equals(Target.Host, ESearchCase::IgnoreCase) || Now - ReconnectSince > 120.0)
+	{
+		ReconnectHost = Target.Host;	// a new sequence: we were connected to this host, or another host, or long ago
+		ReconnectTries = 0;
+	}
+	ReconnectSince = Now;
+	// A first join is retried only when the host side closed the EOS link while connecting (ConnectionLost, e.g.
+	// the host was changing match or cleaning up this player's stale connection); refusals and time-outs are not.
+	if (!bSameHostAsBefore && ReconnectTries == 0 && Type != ENetworkFailure::ConnectionLost)
+	{
+		return;
+	}
+	if (ReconnectTries >= 3)
+	{
+		UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P: connection to the host failed after 3 retries; giving up."));
+		return;	// stays at 3 until a successful connection, another host or 2 min without failure
+	}
+	++ReconnectTries;
+	UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P: connection to the host failed while connecting (%s); retry %d/3 in 3 s."),
+		ENetworkFailure::ToString(Type), ReconnectTries);
+	// FURL::ToString writes "EOS:<id>/Map?..." and FURL would parse "EOS:" back as a protocol (invalid URL):
+	// bracket the host, as the private-code join does ("[EOS:<id>]").
+	FString Url = Target.ToString();
+	if (Url.StartsWith(Target.Host))
+	{
+		Url = TEXT("[") + Target.Host + TEXT("]") + Url.Mid(Target.Host.Len());
+	}
+	GI->GetTimerManager().SetTimer(ReconnectHandle, FTimerDelegate::CreateWeakLambda(this, [this, Url]()
+	{
+		UGameInstance* G = GetGameInstance();
+		UWorld* W = G ? G->GetWorld() : nullptr;
+		if (bP2PActive && W && W->GetNetMode() == NM_Standalone)
+		{
+			GEngine->SetClientTravel(W, *Url, TRAVEL_Absolute);
+		}
+	}), 3.0f, false);
+}
+
+void* URixeOnlineSubsystem::GetPlatformHandle() const
+{
+	UGameInstance* GI = GetGameInstance();
+	UWorld* World = GI ? GI->GetWorld() : nullptr;
+	IOnlineSubsystem* OSS = World ? Online::GetSubsystem(World, FName(TEXT("EOS"))) : IOnlineSubsystem::Get(FName(TEXT("EOS")));
+	IEOSPlatformHandlePtr Platform = OSS ? static_cast<IOnlineSubsystemEOS*>(OSS)->GetEOSPlatformHandle() : nullptr;
+	return Platform.IsValid() ? static_cast<void*>(static_cast<EOS_HPlatform>(*Platform)) : nullptr;
+}
+
+void URixeOnlineSubsystem::RegisterPeerNotify()
+{
+	const EOS_HPlatform Platform = static_cast<EOS_HPlatform>(GetPlatformHandle());
+	EOS_HP2P P2P = Platform ? EOS_Platform_GetP2PInterface(Platform) : nullptr;
+	if (!P2P || PeerNotifyId != 0 || ProductUserId.IsEmpty())
+	{
+		return;
+	}
+	const FTCHARToUTF8 IdUtf8(*ProductUserId);
+	EOS_P2P_AddNotifyPeerConnectionEstablishedOptions Opt = {};
+	Opt.ApiVersion = EOS_P2P_ADDNOTIFYPEERCONNECTIONESTABLISHED_API_LATEST;
+	Opt.LocalUserId = EOS_ProductUserId_FromString(IdUtf8.Get());
+	Opt.SocketId = nullptr;	// every socket: the game connection is looked up by the peer's id
+	PeerNotifyCtx = new RixePeer::FWeak(this);
+	PeerNotifyId = (uint64)EOS_P2P_AddNotifyPeerConnectionEstablished(P2P, &Opt, PeerNotifyCtx, &RixePeer::OnEstablished);
+	EOS_P2P_AddNotifyPeerConnectionClosedOptions ClosedOpt = {};
+	ClosedOpt.ApiVersion = EOS_P2P_ADDNOTIFYPEERCONNECTIONCLOSED_API_LATEST;
+	ClosedOpt.LocalUserId = Opt.LocalUserId;
+	ClosedOpt.SocketId = nullptr;
+	PeerClosedNotifyId = (uint64)EOS_P2P_AddNotifyPeerConnectionClosed(P2P, &ClosedOpt, PeerNotifyCtx, &RixePeer::OnClosed);
+	if (PeerNotifyId == (uint64)EOS_INVALID_NOTIFICATIONID && PeerClosedNotifyId == (uint64)EOS_INVALID_NOTIFICATIONID)
+	{
+		PeerNotifyId = PeerClosedNotifyId = 0;
+		delete static_cast<RixePeer::FWeak*>(PeerNotifyCtx);
+		PeerNotifyCtx = nullptr;
+	}
+}
+
+void URixeOnlineSubsystem::UnregisterPeerNotify()
+{
+	if (PeerNotifyId != 0 || PeerClosedNotifyId != 0)
+	{
+		const EOS_HPlatform Platform = static_cast<EOS_HPlatform>(GetPlatformHandle());
+		if (EOS_HP2P P2P = Platform ? EOS_Platform_GetP2PInterface(Platform) : nullptr)
+		{
+			if (PeerNotifyId != 0 && PeerNotifyId != (uint64)EOS_INVALID_NOTIFICATIONID)
+			{
+				EOS_P2P_RemoveNotifyPeerConnectionEstablished(P2P, (EOS_NotificationId)PeerNotifyId);
+			}
+			if (PeerClosedNotifyId != 0 && PeerClosedNotifyId != (uint64)EOS_INVALID_NOTIFICATIONID)
+			{
+				EOS_P2P_RemoveNotifyPeerConnectionClosed(P2P, (EOS_NotificationId)PeerClosedNotifyId);
+			}
+		}
+		PeerNotifyId = PeerClosedNotifyId = 0;
+	}
+	delete static_cast<RixePeer::FWeak*>(PeerNotifyCtx);
+	PeerNotifyCtx = nullptr;
+}
+
+void URixeOnlineSubsystem::OnPeerLinkEvent(const FString& RemoteProductUserId, bool bLinkClosed)
+{
+	UGameInstance* GI = GetGameInstance();
+	if (!GI || RemoteProductUserId.IsEmpty())
+	{
+		return;
+	}
+	// Link closed: the game connection can never send again; silent for 2 s already means no live game traffic.
+	// Reconnected: EOS also reports a direct/relay switch, e.g. right after connecting while the client loads the
+	// map and sends nothing; a crashed player's connection was already silent 15 s before the event: require that,
+	// and that it is still silent 8 s after it.
+	const double Now = FPlatformTime::Seconds();
+	const double SilentSince = bLinkClosed ? Now - 2.0 : Now - 15.0;
+	FTimerHandle Handle;
+	GI->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [this, RemoteProductUserId, SilentSince, bLinkClosed]()
+	{
+		UGameInstance* G = GetGameInstance();
+		UWorld* W = G ? G->GetWorld() : nullptr;
+		UNetDriver* Driver = W ? W->GetNetDriver() : nullptr;
+		if (!Driver || !Driver->IsServer())
+		{
+			return;
+		}
+		TArray<UNetConnection*> Stale;
+		for (UNetConnection* Conn : Driver->ClientConnections)
+		{
+			if (Conn && Conn->GetConnectionState() == USOCK_Open && Conn->LastReceiveRealtime < SilentSince
+				&& Conn->LowLevelGetRemoteAddress().Contains(RemoteProductUserId, ESearchCase::IgnoreCase))
+			{
+				Stale.Add(Conn);
+			}
+		}
+		for (UNetConnection* Conn : Stale)
+		{
+			UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P: player %s: %s; closing their silent game connection."), *Redact(RemoteProductUserId),
+				bLinkClosed ? TEXT("EOS closed the P2P link") : TEXT("EOS reconnected the peer but the game connection stays silent (new game session)"));
+			Conn->Close();
+		}
+	}), bLinkClosed ? 0.1f : 8.0f, false);
 }
 
 void* URixeOnlineSubsystem::GetConnectHandle() const
