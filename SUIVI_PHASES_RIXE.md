@@ -2146,5 +2146,6 @@ All EOS runs: 0 Blueprint runtime error / Accessed None / fatal error; client al
 - mm2 (PC created first because the VM booted late; default 30 s countdown on the PC): **PASSED** in the other direction — the PC hosted over EOS P2P and the VM joined it and was welcomed. The merge case was not exercised in this run.
 - mm3 (`--simultaneous`): **PASSED** — both created a lobby (14:55:15 and 14:55:19); 6 s later the PC logged `another lone lobby exists, moving to it`, joined the VM's lobby (2/12) and closed its own; launch, code, PC welcomed.
 - P2P off: `/jouer` answered `Le matchmaking public (prototype) demande le transport EOS P2P (rixe.net.EOSP2P=1).`
+- IP regression on the same `dev-f4a820e` build with the local EOS settings switched off (`net_conditions_test.py --tag reg4`, two local processes, direct IP): **PASSED**; the settings file was put back afterwards.
 
 **Limits / not verified:** only 2 players (one PC + one VM on the same host), no 3+ player lobby, no 12-player immediate launch, no owner leaving before the launch (host migration), no region/latency/NAT-type rules, no backfill of a launched match, no lobby UI (members do not see the countdown, only the owner's chat notes); the prototype must not be exposed publicly before the security, licence, stability and capacity checks of spec 27.
