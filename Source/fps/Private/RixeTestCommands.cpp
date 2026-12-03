@@ -13,6 +13,8 @@
 //   rixe.test.accept          player: waits for an invitation, then accepts it (/accepter).
 //   rixe.test.report [S]      every S s (default 5) logs the map, the local pawn and the widgets on screen; a host
 //                             also logs every player's pawn and team (checks what survives a match restart).
+//   rixe.test.rename N NAME  player: once in a match, asks N times (one per second) to be renamed NAME1, NAME2...
+//                             (checks the server's name rules; NAME may contain ':', never ',').
 //   rixe.test.chat [delay] /cmd  runs a chat command (for example /epic, /amis) after the EOS login has finished
 //                             and delay more seconds, and logs the note the player would see.
 #include "CoreMinimal.h"
@@ -388,6 +390,35 @@ static void Report(const TArray<FString>& Args, UWorld* World)
 static FAutoConsoleCommandWithWorldAndArgs ReportCmd(TEXT("rixe.test.report"),
 	TEXT("Test only: log the map, local pawn, team and on-screen widgets (host: all players) every S s. Args: [S]"),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Report));
+
+static void Rename(const TArray<FString>& Args, UWorld* World)
+{
+	if (Args.Num() < 2)
+	{
+		UE_LOG(LogRixeTest, Warning, TEXT("Usage: rixe.test.rename N NAME"));
+		return;
+	}
+	const int32 Count = FMath::Clamp(FCString::Atoi(*Args[0]), 1, 100);
+	const FString Name = Args[1];
+	int32 Sent = 0;
+	Every(World, [Count, Name, Sent](UGameInstance* GI) mutable
+	{
+		const UWorld* W = GI->GetWorld();
+		APlayerController* PC = GI->GetFirstLocalPlayerController();
+		if (!W || W->GetNetMode() != NM_Client || !PC || !PC->PlayerState || !PC->GetPawn())
+		{
+			return false;
+		}
+		++Sent;
+		PC->SetName(FString::Printf(TEXT("%s%d"), *Name, Sent));
+		UE_LOG(LogRixeTest, Log, TEXT("rixe.test.rename: request %d sent"), Sent);
+		return Sent >= Count;
+	});
+}
+
+static FAutoConsoleCommandWithWorldAndArgs RenameCmd(TEXT("rixe.test.rename"),
+	TEXT("Test only: once in a match, ask N times to be renamed NAME<i>. Args: N NAME"),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Rename));
 
 static FAutoConsoleCommandWithWorldAndArgs RehostCmd(TEXT("rixe.test.rehost"),
 	TEXT("Test only: leave the hosted match after S seconds, host again G seconds later and create a new code. Args: S [G]"),
