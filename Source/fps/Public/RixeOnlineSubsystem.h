@@ -44,6 +44,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RIXE|EOS")
 	void LoginAnonymous(const FString& DisplayName);
 
+	/**
+	 * Start-up with the optional Epic account (DECISIONS_ONLINE_MODES_2026-12-03): EOS Connect login with an Epic
+	 * ID token instead of the device id. The product user is the one linked to the Epic account (created on first use).
+	 */
+	void LoginWithEpicIdToken(const FString& Jwt);
+
 	UFUNCTION(BlueprintPure, Category = "RIXE|EOS")
 	ERixeEOSLoginState GetLoginState() const { return State; }
 
@@ -122,6 +128,11 @@ private:
 	FString ProductUserId;
 	FString LastError;
 	FString PendingDisplayName;
+	/** Epic ID token for the Connect login in progress (empty: device id). Cleared once used. */
+	FString PendingEpicToken;
+	bool bLoggedInWithEpic = false;
+	/** Start-up: waiting for the silent Epic sign-in before the Connect login. */
+	bool bWaitingForEpic = false;
 	bool bAutoLoginScheduled = false;
 	bool bP2PActive = false;
 	/** EOS P2P "connection established" notification (host side stale-session cleanup) and its weak pointer. */

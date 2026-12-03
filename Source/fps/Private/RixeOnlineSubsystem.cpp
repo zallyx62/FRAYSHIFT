@@ -1,5 +1,6 @@
 // RIXE phase 3: anonymous EOS identity (EOS Connect with a device id).
 #include "RixeOnlineSubsystem.h"
+#include "RixeEpicAccountSubsystem.h"
 
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -237,10 +238,50 @@ void URixeOnlineSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		bAutoLoginScheduled = true;
 		GI->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
 		{
-			if (State == ERixeEOSLoginState::NotLoggedIn)
+			if (State != ERixeEOSLoginState::NotLoggedIn)
+			{
+				return;
+			}
+			URixeEpicAccountSubsystem* Epic = GetGameInstance() ? GetGameInstance()->GetSubsystem<URixeEpicAccountSubsystem>() : nullptr;
+			if (!Epic || !URixeEpicAccountSubsystem::IsPreferred())
 			{
 				LoginAnonymous(TEXT("Joueur RIXE"));
+				return;
 			}
+			// The player chose the optional Epic account earlier: silent sign-in first, anonymous on any failure
+			// or if EOS has not answered within 20 s.
+			State = ERixeEOSLoginState::LoggingIn;
+			bWaitingForEpic = true;
+			FTimerHandle Fallback;
+			GetGameInstance()->GetTimerManager().SetTimer(Fallback, FTimerDelegate::CreateWeakLambda(this, [this]()
+			{
+				if (bWaitingForEpic && State == ERixeEOSLoginState::LoggingIn)
+				{
+					bWaitingForEpic = false;
+					State = ERixeEOSLoginState::NotLoggedIn;
+					UE_LOG(LogRixeEOS, Log, TEXT("Epic account sign-in took too long at start-up: anonymous identity."));
+					LoginAnonymous(TEXT("Joueur RIXE"));
+				}
+			}), 20.0f, false);
+			Epic->SilentSignIn([WeakThis = TWeakObjectPtr<URixeOnlineSubsystem>(this)](bool bOk, const FString& Jwt)
+			{
+				URixeOnlineSubsystem* Self = WeakThis.Get();
+				if (!Self || !Self->bWaitingForEpic || Self->State != ERixeEOSLoginState::LoggingIn)
+				{
+					return;	// the time-out already fell back to the anonymous identity
+				}
+				Self->bWaitingForEpic = false;
+				Self->State = ERixeEOSLoginState::NotLoggedIn;
+				if (bOk && !Jwt.IsEmpty())
+				{
+					Self->LoginWithEpicIdToken(Jwt);
+				}
+				else
+				{
+					UE_LOG(LogRixeEOS, Log, TEXT("Epic account not available at start-up: anonymous identity."));
+					Self->LoginAnonymous(TEXT("Joueur RIXE"));
+				}
+			});
 		}));
 	}
 }
@@ -585,6 +626,19 @@ void URixeOnlineSubsystem::LoginAnonymous(const FString& DisplayName)
 	EOS_Connect_CreateDeviceId(Connect, &Options, new RixeEOS::FWeakSub(this), &RixeEOS::OnCreateDeviceId);
 }
 
+void URixeOnlineSubsystem::LoginWithEpicIdToken(const FString& Jwt)
+{
+	if (State == ERixeEOSLoginState::LoggingIn || State == ERixeEOSLoginState::LoggedIn || Jwt.IsEmpty())
+	{
+		return;
+	}
+	State = ERixeEOSLoginState::LoggingIn;
+	PendingEpicToken = Jwt;
+	PendingDisplayName = TEXT("Joueur RIXE");
+	UE_LOG(LogRixeEOS, Log, TEXT("EOS login with the Epic account."));
+	ConnectLogin();
+}
+
 void URixeOnlineSubsystem::HandleCreateDeviceId(int32 ResultCode)
 {
 	const EOS_EResult Result = static_cast<EOS_EResult>(ResultCode);
@@ -607,11 +661,13 @@ void URixeOnlineSubsystem::ConnectLogin()
 	}
 
 	const FTCHARToUTF8 NameUtf8(*PendingDisplayName);
+	const FTCHARToUTF8 EpicUtf8(*PendingEpicToken);
+	const bool bEpic = !PendingEpicToken.IsEmpty();
 
 	EOS_Connect_Credentials Credentials = {};
 	Credentials.ApiVersion = EOS_CONNECT_CREDENTIALS_API_LATEST;
-	Credentials.Token = nullptr;	// must be null for device id credentials
-	Credentials.Type = EOS_EExternalCredentialType::EOS_ECT_DEVICEID_ACCESS_TOKEN;
+	Credentials.Token = bEpic ? EpicUtf8.Get() : nullptr;	// must be null for device id credentials
+	Credentials.Type = bEpic ? EOS_EExternalCredentialType::EOS_ECT_EPIC_ID_TOKEN : EOS_EExternalCredentialType::EOS_ECT_DEVICEID_ACCESS_TOKEN;
 
 	EOS_Connect_UserLoginInfo LoginInfo = {};
 	LoginInfo.ApiVersion = EOS_CONNECT_USERLOGININFO_API_LATEST;
@@ -621,8 +677,10 @@ void URixeOnlineSubsystem::ConnectLogin()
 	EOS_Connect_LoginOptions Options = {};
 	Options.ApiVersion = EOS_CONNECT_LOGIN_API_LATEST;
 	Options.Credentials = &Credentials;
-	Options.UserLoginInfo = &LoginInfo;
+	Options.UserLoginInfo = bEpic ? nullptr : &LoginInfo;	// display name: device id only
 
+	bLoggedInWithEpic = bEpic;
+	PendingEpicToken.Reset();	// the token is not kept once sent
 	EOS_Connect_Login(Connect, &Options, new RixeEOS::FWeakSub(this), &RixeEOS::OnConnectLogin);
 }
 
@@ -643,7 +701,7 @@ void URixeOnlineSubsystem::HandleConnectLogin(int32 ResultCode, void* LocalUserI
 			Finish(false, TEXT("EOS unavailable during account creation"));
 			return;
 		}
-		UE_LOG(LogRixeEOS, Log, TEXT("Anonymous login: first use, creating the EOS product user."));
+		UE_LOG(LogRixeEOS, Log, TEXT("%s login: first use, creating the EOS product user."), bLoggedInWithEpic ? TEXT("Epic account") : TEXT("Anonymous"));
 		EOS_Connect_CreateUserOptions Options = {};
 		Options.ApiVersion = EOS_CONNECT_CREATEUSER_API_LATEST;
 		Options.ContinuanceToken = static_cast<EOS_ContinuanceToken>(ContinuanceToken);
@@ -677,7 +735,9 @@ void URixeOnlineSubsystem::Finish(bool bSuccess, const FString& Message)
 	LastError = bSuccess ? FString() : Message;
 	if (bSuccess)
 	{
-		UE_LOG(LogRixeEOS, Log, TEXT("Anonymous login OK, product user %s."), *Redact(ProductUserId));
+		// The "Anonymous login OK" line is kept for both identities: test tools wait for it.
+		UE_LOG(LogRixeEOS, Log, TEXT("Anonymous login OK, product user %s%s."), *Redact(ProductUserId),
+			bLoggedInWithEpic ? TEXT(" (Epic account)") : TEXT(""));
 		EnableP2P();
 	}
 	else
