@@ -12,6 +12,15 @@ void ARixePlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	DOREPLIFETIME(ARixePlayerState, RixeProductUserId);
 }
 
+void ARixePlayerState::CopyProperties(APlayerState* PlayerState)
+{
+	Super::CopyProperties(PlayerState);
+	if (ARixePlayerState* Next = Cast<ARixePlayerState>(PlayerState))
+	{
+		Next->RixeProductUserId = RixeProductUserId;
+	}
+}
+
 bool ARixePlayerState::IsValidProductUserId(const FString& Id)
 {
 	if (Id.Len() != 32)

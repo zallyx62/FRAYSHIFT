@@ -56,9 +56,10 @@ PROFILES = {
 }
 PROCESS_SUSPEND_RESUME = 0x0800
 # The test host plays short matches (SHORT_MATCH, to 20: about 60 s against bots) so a
-# match restart comes soon after --play; a restart closes every connection, so the
-# engine's 60 s time-out can never fire on loopback: the test host also uses a
-# shorter one (command-line ini override, Development builds only).
+# match restart comes soon after --play; the freeze starts right after one, so that the
+# next restart does not come before the time-out. The engine's 60 s time-out is as long as
+# a match against bots, so the test host also uses a shorter one (command-line ini
+# override, Development builds only).
 TIMEOUT_INI = "-ini:Engine:[/Script/OnlineSubsystemUtils.IpNetDriver]:ConnectionTimeout={}"
 # Standard matches go to 100 eliminations or 10 minutes (owner decision of 3 Dec 2026). This test needs
 # match restarts, so its host plays to 20 instead (test-only override, Development builds only).
@@ -199,14 +200,14 @@ def main() -> int:
         if not wait_for(lambda: count(b_log, "Welcomed by server") >= 1, args.timeout, b):
             raise RuntimeError("client B was not welcomed")
         time.sleep(args.play)
-        # Freeze right after a match start, once A is back in, so no match restart
-        # closes A's connection before the time-out can fire.
-        listens = count(host_log, r"listening on port 7777")
-        welcomes = count(a_log, "Welcomed by server")
-        if not wait_for(lambda: count(host_log, r"listening on port 7777") > listens, args.timeout, a):
+        # Freeze right after a match start, once A has followed it, so the next match restart
+        # does not happen before the time-out can fire.
+        restarts = count(host_log, r"ProcessServerTravel")
+        followed = count(a_log, "----SeamlessTravel finished")
+        if not wait_for(lambda: count(host_log, r"ProcessServerTravel") > restarts, args.timeout, a):
             raise RuntimeError("no match restart seen before the freeze")
-        if not wait_for(lambda: count(a_log, "Welcomed by server") > welcomes, 60, a):
-            raise RuntimeError("client A did not rejoin after the match restart")
+        if not wait_for(lambda: count(a_log, "----SeamlessTravel finished") > followed, 60, a):
+            raise RuntimeError("client A did not follow the match restart")
         # A client still loading when the host restarts the match is dropped ("Host closed
         # the connection") and does not come back by itself: relaunch B once if that happened.
         if lines(b_log, LOST):

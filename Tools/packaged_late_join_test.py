@@ -11,7 +11,7 @@ Scenario, on a packaged Development build:
      seconds, long enough to cross at least one match restart (server travel).
 
 The report gives, for every join the host accepted, how many seconds after
-the start of the current match (the last "listening on port 7777") it came,
+the start of the current match (the last "Match rules:" line) it came,
 so a join right after a restart can be told apart from a real late join.
 
 Checks (from the logs):
@@ -75,13 +75,13 @@ def stamp(line: str) -> float | None:
 
 
 def joins_into_match(host_log: Path) -> list[float]:
-    """For each accepted join, seconds since the host last started listening (match start)."""
+    """For each accepted join, seconds since the current match started (its "Match rules:" line)."""
     out, start = [], None
     for ln in text(host_log).splitlines():
         t = stamp(ln)
         if t is None:
             continue
-        if "listening on port 7777" in ln:
+        if "Match rules: first team to" in ln:
             start = t
         elif "Join succeeded" in ln and start is not None:
             out.append(round((t - start) % 86400, 1))

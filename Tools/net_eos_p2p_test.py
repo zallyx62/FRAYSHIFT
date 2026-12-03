@@ -17,7 +17,8 @@ read the same file. Credentials stay on this PC, outside the repository.
 
 Checks (log based): the host logs `EOS P2P transport on`, `Create code: host transport EOS P2P`
 and `code ready`; the client joins with the code from the shared file and is welcomed; after
-the host's next match restart (server travel) the client must be welcomed again; a fresh client
+the host's next match restart (seamless travel) the client must follow it into the next match
+without a new welcome; a fresh client
 then joins with the same code (reconnect); after --play seconds the host is stopped and that
 client must report it and stay alive.
 """
@@ -32,7 +33,7 @@ from pathlib import Path
 
 MAP = "/Game/Variant_Shooter/Lvl_ArenaShooter"
 # The host plays to 20 (test-only override; standard matches go to 100 or 10 minutes) so a match restart
-# comes within --timeout: the reconnect after a server travel is what this test checks.
+# comes within --timeout: following the host across that server travel is what this test checks.
 HOST_CMDLINE = (f'{MAP} -nullrhi -nosound -unattended -ExecCmds="rixe.test.host 30" '
                 '-ini:Engine:[ConsoleVariables]:rixe.match.ScoreLimit=20 '
                 '-LogCmds="LogSocketSubsystemEOS Verbose" -log=vm_host.log')
@@ -77,7 +78,7 @@ def main() -> int:
         old.unlink(missing_ok=True)
     steps: list[str] = []
     client = client2 = None
-    restart_rejoined = reconnect_welcomed = alive_after_host = False
+    restart_followed = reconnect_welcomed = alive_after_host = False
     marks: dict[str, float] = {}
 
     def start_client(log: Path) -> subprocess.Popen:
@@ -98,14 +99,14 @@ def main() -> int:
         if not wait_for(lambda: welcomes(client_log) >= 1, args.timeout, client):
             raise RuntimeError("the client was not welcomed")
 
-        # Match restart over EOS P2P: the host's server travel closes every connection and the
-        # client must reconnect to EOS:<host> and be welcomed again.
+        # Match restart over EOS P2P: seamless travel, so the client must follow the host into the
+        # next match on the same connection (no new welcome).
         travels = text(host_log).count("ProcessServerTravel")
         if not wait_for(lambda: text(host_log).count("ProcessServerTravel") > travels, args.timeout, client):
             raise RuntimeError("no match restart seen on the host")
-        restart_rejoined = wait_for(lambda: welcomes(client_log) >= 2, 120, client)
-        if not restart_rejoined:
-            steps.append("the client was not welcomed again after the match restart")
+        restart_followed = wait_for(lambda: "----SeamlessTravel finished" in text(client_log), 120, client)
+        if not restart_followed:
+            steps.append("the client did not follow the match restart")
 
         # Reconnect: a fresh client process joins with the same code.
         subprocess.run(["taskkill", "/PID", str(client.pid), "/T", "/F"], capture_output=True)
@@ -141,7 +142,8 @@ def main() -> int:
         "client_p2p_on": "EOS P2P transport on" in cl,
         "client_joined_code": "Join with code" in cl,
         "client_welcomed": "Welcomed by server" in cl,
-        "restart_rejoined": restart_rejoined,
+        "restart_followed": restart_followed,
+        "restart_without_reconnect": welcomes(client_log) == 1,
         "reconnect_welcomed": reconnect_welcomed,
         "client_alive_after_host": alive_after_host,
         "host_short_match": "Match rules: first team to 20," in host,

@@ -11,6 +11,8 @@
 //   rixe.test.rehost S [G]    host: S s after the command, leaves to the offline map; G s later (default 15)
 //                             hosts again and creates a new code (tests that a group follows its leader again).
 //   rixe.test.accept          player: waits for an invitation, then accepts it (/accepter).
+//   rixe.test.report [S]      every S s (default 5) logs the map, the local pawn and the widgets on screen; a host
+//                             also logs every player's pawn and team (checks what survives a match restart).
 //   rixe.test.chat [delay] /cmd  runs a chat command (for example /epic, /amis) after the EOS login has finished
 //                             and delay more seconds, and logs the note the player would see.
 #include "CoreMinimal.h"
@@ -20,16 +22,22 @@
 #include "RixePrivateCodeSubsystem.h"
 #include "RixeInviteSubsystem.h"
 #include "RixePartySubsystem.h"
+#include "Blueprint/UserWidget.h"
+#include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Containers/Ticker.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
 #include "HAL/FileManager.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "UObject/Package.h"
+#include "UObject/UnrealType.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRixeTest, Log, All);
 
@@ -312,6 +320,74 @@ static void Rehost(const TArray<FString>& Args, UWorld* World)
 		return true;
 	}), 1.0f);
 }
+
+/** The Blueprint team variable of a pawn (0 red, 1 blue), or -1. */
+static int32 TeamOf(const APawn* Pawn)
+{
+	const FByteProperty* Prop = Pawn ? FindFProperty<FByteProperty>(Pawn->GetClass(), TEXT("Team Byte")) : nullptr;
+	return Prop ? Prop->GetPropertyValue_InContainer(Pawn) : -1;
+}
+
+static void ReportOnce(UWorld* W)
+{
+	TArray<UUserWidget*> Widgets;
+	UWidgetBlueprintLibrary::GetAllWidgetsOfClass(W, Widgets, UUserWidget::StaticClass(), true);
+	TMap<FString, int32> Counts;
+	for (const UUserWidget* Widget : Widgets)
+	{
+		++Counts.FindOrAdd(Widget->GetClass()->GetName());
+	}
+	Counts.KeySort(TLess<FString>());
+	TArray<FString> Parts;
+	for (const TPair<FString, int32>& Pair : Counts)
+	{
+		Parts.Add(FString::Printf(TEXT("%s=%d"), *Pair.Key, Pair.Value));
+	}
+	const APlayerController* Local = W->GetGameInstance()->GetFirstLocalPlayerController();
+	const TCHAR* Mode = W->GetNetMode() == NM_Client ? TEXT("client") : (W->GetNetMode() == NM_ListenServer ? TEXT("host") : TEXT("alone"));
+	UE_LOG(LogRixeTest, Log, TEXT("Report: world=%u mode=%s map=%s time=%.0f pawn=%s team=%d widgets[%s]"),
+		W->GetUniqueID(), Mode, *W->GetMapName(), W->GetTimeSeconds(),
+		Local && Local->GetPawn() ? *Local->GetPawn()->GetClass()->GetName() : TEXT("none"),
+		TeamOf(Local ? Local->GetPawn() : nullptr), *FString::Join(Parts, TEXT(" ")));
+	if (W->GetNetMode() == NM_Client)
+	{
+		return;
+	}
+	TArray<FString> Players;
+	for (FConstPlayerControllerIterator It = W->GetPlayerControllerIterator(); It; ++It)
+	{
+		const APlayerController* PC = It->Get();
+		if (PC)
+		{
+			Players.Add(FString::Printf(TEXT("%s:%s:team%d"), PC->PlayerState ? *PC->PlayerState->GetPlayerName() : TEXT("?"),
+				PC->GetPawn() ? TEXT("pawn") : TEXT("nopawn"), TeamOf(PC->GetPawn())));
+		}
+	}
+	UE_LOG(LogRixeTest, Log, TEXT("Report: players=%d [%s]"), Players.Num(), *FString::Join(Players, TEXT(" ")));
+}
+
+static void Report(const TArray<FString>& Args, UWorld* World)
+{
+	const float Interval = Args.Num() > 0 ? FMath::Max(1.f, FCString::Atof(*Args[0])) : 5.f;
+	TWeakObjectPtr<UGameInstance> WeakGI = World ? World->GetGameInstance() : nullptr;
+	FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([WeakGI](float)
+	{
+		UGameInstance* GI = WeakGI.Get();
+		if (!GI)
+		{
+			return false;
+		}
+		if (UWorld* W = GI->GetWorld())
+		{
+			ReportOnce(W);
+		}
+		return true;
+	}), Interval);
+}
+
+static FAutoConsoleCommandWithWorldAndArgs ReportCmd(TEXT("rixe.test.report"),
+	TEXT("Test only: log the map, local pawn, team and on-screen widgets (host: all players) every S s. Args: [S]"),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Report));
 
 static FAutoConsoleCommandWithWorldAndArgs RehostCmd(TEXT("rixe.test.rehost"),
 	TEXT("Test only: leave the hosted match after S seconds, host again G seconds later and create a new code. Args: S [G]"),

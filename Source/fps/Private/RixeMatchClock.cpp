@@ -3,6 +3,7 @@
 
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
+#include "GameFramework/GameModeBase.h"
 #include "EngineUtils.h"
 #include "TimerManager.h"
 #include "Fonts/FontMeasure.h"
@@ -15,6 +16,11 @@
 #include "UObject/UnrealType.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRixeMatch, Log, All);
+
+// A match restart is a server travel to the same map. Seamless travel keeps every client connected through it:
+// no new join, and over EOS P2P no drop and retry (SUIVI 68). 0 goes back to the reconnecting restart.
+static TAutoConsoleVariable<int32> CVarRixeMatchSeamlessRestart(TEXT("rixe.match.SeamlessRestart"), 1,
+	TEXT("Host: 1 = players stay connected when a match restarts (seamless travel), 0 = they reconnect."), ECVF_Default);
 
 #if !UE_BUILD_SHIPPING
 // Test-only overrides (multi-client tools need a short match); compiled out of Shipping so the official build
@@ -130,6 +136,13 @@ bool ARixeGameState::StartClock()
 	}
 	ForceNetUpdate();
 	UE_LOG(LogRixeMatch, Log, TEXT("Match rules: first team to %d, time limit %d s."), Limit, FMath::RoundToInt32(Seconds));
+	// Read by the game mode when the match rules restart the match.
+	if (AGameModeBase* Mode = GetWorld()->GetAuthGameMode())
+	{
+		Mode->bUseSeamlessTravel = CVarRixeMatchSeamlessRestart.GetValueOnGameThread() != 0;
+		UE_LOG(LogRixeMatch, Log, TEXT("Match restart: players %s."),
+			Mode->bUseSeamlessTravel ? TEXT("stay connected (seamless travel)") : TEXT("reconnect"));
+	}
 	return true;
 }
 
