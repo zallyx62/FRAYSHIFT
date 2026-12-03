@@ -30,8 +30,17 @@ if (Test-Path $rootsSst) {
     "roots imported=$n" | Out-File $trace -Append -Encoding utf8
 }
 
-# Allow the game port in the VM's own firewall (the sandbox is thrown away on close).
+# Allow the game in the VM's own firewall (the sandbox is thrown away on close). A port rule alone was not
+# enough on 3 Dec 2026: Windows may add a block rule for a new program that listens (unanswered firewall
+# prompt), and block rules win over allow rules, so direct IP joins to the VM timed out. The disposable VM's
+# firewall is switched off; the PC's own firewall is not touched.
 New-NetFirewallRule -DisplayName "RIXE test UDP 7777" -Direction Inbound -Protocol UDP -LocalPort 7777 -Action Allow -Profile Any | Out-Null
+try {
+    Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled False
+    "vm firewall=off" | Out-File $trace -Append -Encoding utf8
+} catch {
+    "vm firewall=unchanged ($($_.Exception.Message))" | Out-File $trace -Append -Encoding utf8
+}
 
 $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike "127.*" -and $_.IPAddress -notlike "169.254.*" } | Select-Object -First 1).IPAddress
 "ip=$ip" | Out-File $trace -Append -Encoding utf8
