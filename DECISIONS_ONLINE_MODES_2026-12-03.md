@@ -8,6 +8,7 @@ Owner's words (translated): "I'd like both. They can connect without an Epic Gam
 
 - **Without an Epic account (default, unchanged):** EOS Connect device-id login (anonymous). The player can play, host, join by private code, block and report. No friends list and no presence: EOS Friends and Presence only exist for Epic accounts.
 - **With an Epic account (optional, opt-in):** the player may sign in with Epic Account Services (EAS). This adds the Epic friends list, presence (online, in a match, joinable) and joining a friend.
+- The choice applies to the whole game (every mode, menu and online feature), not to one mode. The player chooses at any time; an Epic account is never forced.
 - Signing in with Epic must never be required to play, host or join by code (spec section 40: "ne pas exiger de compte tiers").
 - When a player who already played anonymously signs in with Epic for the first time, their existing EOS product user id is kept (Connect account link), so blocks, reports and future progression keep the same identity. If the Epic account is already linked to another product user, that product user is used.
 - Failure of the Epic sign-in (cancelled, EAS not configured, no overlay, offline) falls back to the anonymous identity, with a clear message.
@@ -17,18 +18,18 @@ Owner's words (translated): "I'd like both. They can connect without an Epic Gam
 
 Owner's words (translated): "For the different game modes, look up on the internet what the standard is, for example what a Domination usually is, and do the same."
 
-Reference: Call of Duty core multiplayer (the spec's stated inspiration, sections 1 and 26), cross-checked where possible. The values are **starting values**, to be adjusted after real tests. They only apply to a mode once that mode exists: this record does not move any mode of sections 48–89 forward in the roadmap.
+References requested by the owner: Call of Duty, XDefiant and Apex Legends (their arena modes, not the battle royale). Call of Duty is the spec's stated inspiration (sections 1 and 26); XDefiant and Apex confirm the 6v6 core size. The values are **starting values**, to be adjusted after real tests. They only apply to a mode once that mode exists: this record does not move any mode of sections 48–89 forward in the roadmap.
 
 | RIXE mode (spec) | Standard format | Players | Common win condition (reference) | Source quality |
 |---|---|---|---|---|
-| Team deathmatch (current arena) | 6v6 | 12 | 100 kills (MW3 2023) or 75 (MW 2019), 10 min | Found (sources 1, 2) |
-| Domination (51) | 6v6, 3 zones | 12 | 200 points, holding 2 of 3 zones | Found (sources 2, 3) |
+| Team deathmatch (current arena) | 6v6 | 12 | CoD: 100 kills (MW3 2023) or 75 (MW 2019), 10 min; Apex TDM: 50 kills, 10 min | Found (sources 1, 2, 8) |
+| Domination (51) | 6v6, 3 zones | 12 | 200 points (CoD), holding 2 of 3 zones; XDefiant Domination 6v6, 3 flags; Apex Control 9v9, 3 zones | Found (sources 2, 3, 7, 8) |
 | Search and destroy (49) | 6v6, one life per round, 2 sites | 12 | First to 6 rounds (common setting) | Team size found (source 4); round count not verified |
 | Capture the flag (53) | 6v6 | 12 | 3 captures (common setting) | Not verified |
 | Gunfight (59) | 2v2 | 4 | First to 6 rounds | Team size found (source 5); round count not verified |
 | Gun game (52) | Free-for-all | 8 | Finish the weapon sequence | Not verified |
 | One in the chamber (54) | Free-for-all | 8 | 3 lives, most points wins | Rules found (source 6); size not verified |
-| Prime (58, bounty-style FFA) | Free-for-all | 8 | Score limit, 10 min | Not verified |
+| Prime (58, bounty-style FFA) | Free-for-all | 8 | Score limit, 10 min (XDefiant Hot Shot is the team version, 6v6) | Size not verified; Hot Shot found (source 7) |
 | Infection (57) | 1 infected vs the rest | 12–18 | Survivors win if one survives the timer | Rules found (source 3); size not verified |
 | Paint / surface conquest (82) | 6v6 | 12 | Most surface at the end of the timer | No direct standard (closest: Splatoon Turf War 4v4) |
 | Timed parkour (48) | Solo, others optional | 1–8 | Best time | No standard |
@@ -47,5 +48,8 @@ Notes:
 4. ExpertBeacon, "The Ultimate Guide To Call Of Duty Party Sizes": https://expertbeacon.com/what-is-the-max-party-size-in-cod/
 5. Medium / DreamTeam, "Call Of Duty Modern Warfare: Multiplayer Modes In 2020": https://medium.com/dreamteam-media/call-of-duty-modern-warfare-multiplayer-modes-in-2020-4472cbffe761
 6. Activision blog, "Mode Recon: One in the Chamber" (18 June 2020): https://blog.activision.com/call-of-duty/2020-06/Mode-Recon-One-in-the-Chamber
+
+7. Siege.gg, "XDefiant game modes list" and esports.gg, "How many people can play in an XDefiant match?" (every XDefiant match is 6v6): https://siege.gg/news/xdefiant-game-modes-list , https://esports.gg/guides/xdefiant/how-many-players-are-in-an-xdefiant-match
+8. EA Help, "Every Apex Legends game mode and how they work" and esports.gg TDM guide (TDM 6v6, 50 kills, 10 min; Control 9v9): https://help.ea.com/en/articles/apex-legends/game-modes/ , https://esports.gg/guides/apex-legends/the-quintessential-guide-to-team-deathmatch-in-apex-legends
 
 Several official pages (callofduty.com mode guides, the Call of Duty wiki) could not be fetched during the research; values marked "not verified" come from common practice and must be checked before they are presented as facts.
