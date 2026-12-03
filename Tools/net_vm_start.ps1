@@ -23,6 +23,12 @@ foreach ($dll in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
     if ((Test-Path $src) -and -not (Test-Path (Join-Path $bin $dll))) { Copy-Item $src $bin }
 }
 
+# A fresh sandbox has an almost empty root certificate store and the EOS SDK's web sockets do not
+# fetch missing roots ("SSL error: unable to get local issuer certificate"): hand the VM this PC's
+# trusted root certificates (public certificates only; the sandbox is thrown away on close).
+$rootsSst = Join-Path $logs "vm_roots.sst"
+Get-ChildItem Cert:\LocalMachine\Root | Export-Certificate -FilePath $rootsSst -Type SST -Force | Out-Null
+
 # Windows 10 maps folders to the sandbox user's desktop under their own name.
 $hostCmd = "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\WDAGUtilityAccount\Desktop\$(Split-Path $tools -Leaf)\net_vm_host.ps1"
 # Host arguments go through a file: powershell -File reads a value starting with "-" as a parameter name.
