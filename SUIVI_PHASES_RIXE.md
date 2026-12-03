@@ -2073,3 +2073,44 @@ All EOS runs: 0 Blueprint runtime error / Accessed None / fatal error; client al
 - The account portal falls back to the browser (no EOS overlay: the game is not started through the EOS bootstrapper).
 - `/epic off` and the 20 s start-up fallback are not run yet.
 - The EOS P2P path with an Epic identity is not run (anonymous P2P: SUIVI 67–68).
+
+## 71. Phase 3 item 1 — invitations to a private match (EOS Custom Invites): VM host invites PC player, PASSED (3 December 2026)
+
+**Scope:** spec 12 phase 3 item 1 (invitations), spec 4 and 27 (invitations, join a friend), spec 17 and 41 (anti-spam, no repeated invitations after a refusal, blocks respected). Builds on section 70. Phase 3 stays **Non vérifiée**.
+
+**Change (code `3ce1935`):**
+- New `URixeInviteSubsystem` (C++ GameInstance subsystem, EOS Custom Invites on the EOS product user, so the receiver needs no Epic account). Host: `/inviter NAME` (Epic friend, mapped to their RIXE product user with `EOS_Connect_QueryExternalAccountMappings`) sends the current private code. Player: the invitation appears in the chat box; `/accepter` joins through the normal code path; `/refuser` drops it and ignores that sender for 10 min. Invitations expire after 2 min. Blocked senders (`/block`) are dropped silently. Limits: one invitation per target per 60 s, 10 per minute. The payload from the other player is validated (well-formed code, name reduced to 24 safe characters).
+- `URixePrivateCodeSubsystem::ShowLocalNote` (public): asynchronous results (invitations, the end of `/epic`) are shown in the chat box. Chat routing: `/inviter`, `/accepter`, `/refuser` before the Epic commands.
+- Test-only commands `rixe.test.writepuid`, `rixe.test.invite`, `rixe.test.accept`; new `Tools/net_eos_invite_test.py`.
+- `Tools/net_vm_host.ps1`: the disposable VM's firewall is switched off (`vm firewall=off` in the trace). With only the port rule, direct IP joins from the PC to the VM timed out on 3 Dec (a direct client without invitation failed too; ping worked); the PC's firewall is not touched.
+
+**Evidence:**
+- `Build.bat fpsEditor` `Result: Succeeded`; `CompileAllBlueprints` `0 errors and 0 warnings and 0 blueprints that failed to load`; packaged `dev-3ce1935` `BUILD SUCCESSFUL` (local, EOS settings via `eos_local_config.py`, not distributed).
+- inv1 (VM firewall on): invitation sent (`EOS_Success`), received and accepted; the join then timed out on the direct IP path (the VM firewall issue above). FAILED, not caused by the invitation.
+- inv2 (VM firewall off): `host_code=True host_invite_sent=True host_eos_send_ok=True client_listening=True client_received=True client_accepted=True client_welcomed=True no_script_errors=True` **PASSED**: sent 12:35:54, received 12:35:55, accepted, welcomed 12:35:58 (UTC).
+- The client policy `FRAYSHIFT-GameClient` (GameClient preset) does not list Custom Invites, but EOS accepted the send; the policy was left unchanged.
+
+**Limits / not verified:**
+- `/inviter NAME` with a real Epic friend is not run (the owner's Epic account has no friends); the test used the product user id directly (`rixe.test.invite`).
+- `/refuser`, the 10 min mute, block filtering, expiry and the rate limits are implemented but not run.
+- One physical PC plus a Windows Sandbox VM (Hyper-V NAT), IP transport (EOS P2P off).
+
+## 72. Phase 3 item 3 — private group: create, invite, follow the leader into a match, follow again after leaving: PASSED (3 December 2026)
+
+**Scope:** spec 12 phase 3 item 3 (private path end to end: group creation, invitation, join, launching a match, return, group continuity). Builds on sections 70–71. Phase 3 stays **Non vérifiée**.
+
+**Change (code `66c9c84`):**
+- New `URixePartySubsystem` (C++ GameInstance subsystem) on an EOS lobby separate from the match (`rixe-party:1` bucket, join by id only, never listed, 6 players max = standard team size, host migration on). `/groupe` creates the group or shows it (members, leader, match in progress); `/groupe quitter` leaves it.
+- In a group, `/inviter NAME` invites into the group (payload `rixe1p:<group id>:<name>`, validated on receipt); `/accepter` joins it; a group led by a blocked player is left at once.
+- The leader's private code (while hosting) is published to the group (`RIXEMATCH` attribute, members only); members not in a match follow through the normal code path (expiry, version, seats, block checks unchanged). Members already in a match are not pulled out; a given code is followed once. The group lives with the game instance: it survives match restarts and returning to the menu.
+- Test-only commands `rixe.test.invite party`, `rixe.test.rehost S [G]`; new `Tools/net_eos_party_test.py`.
+
+**Evidence:**
+- `Build.bat fpsEditor` `Result: Succeeded`; `CompileAllBlueprints` `0 errors and 0 warnings and 0 blueprints that failed to load`; packaged `dev-66c9c84` `BUILD SUCCESSFUL` (local EOS settings, not distributed).
+- party1 (leader in a Windows Sandbox VM, player on the PC, both anonymous EOS identities, IP transport): **PASSED** — `leader_group_created leader_invite_sent leader_code_published_twice leader_rehosted client_group_joined client_followed_match1 client_followed_match2 client_alive no_script_errors` all True; `follows=2 welcomes=4`.
+  Timeline (UTC): group created 13:22:13; invitation received 13:22:14 and accepted; group joined and match followed 13:22:15; welcomed 13:22:18; welcomed again after two match restarts (13:23:20, 13:24:24); the leader left at 13:24:40 (player dropped, "Host closed the connection"); the leader hosted again with a new code at 13:24:57; the player followed and was welcomed at 13:25:01 without a new invitation.
+
+**Limits / not verified:**
+- No group UI: chat commands and chat-box notes only. Member names are not listed (count only).
+- Leader migration (the leader quits the game), the group full (7th player), a blocked leader and `/groupe quitter` are implemented but not run.
+- One PC plus a VM on the same host; EOS P2P transport off in this run; the player returns to the offline map when the leader stops hosting (there is no separate group lobby screen).
