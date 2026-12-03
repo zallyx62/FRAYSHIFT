@@ -42,6 +42,9 @@ import time
 from pathlib import Path
 
 MAP = "/Game/Variant_Shooter/Lvl_ArenaShooter"
+# Standard matches go to 100 eliminations or 10 minutes (owner decision of 3 Dec 2026). This test needs
+# match restarts, so its host plays to 20 instead (test-only override, Development builds only).
+SHORT_MATCH = "-ini:Engine:[ConsoleVariables]:rixe.match.ScoreLimit=20"
 SCRIPT_ERRORS = re.compile(r"Blueprint Runtime Error|Accessed None")
 NET_ERRORS = re.compile(r"NetworkFailure|TravelFailure|Connection TIMED OUT")
 WINDOW = ["-windowed", "-ResX=640", "-ResY=360"]
@@ -132,7 +135,8 @@ def main() -> int:
         return subprocess.Popen([str(exe), "fps", "127.0.0.1", *WINDOW, "-WinX=660", "-WinY=0", f"-log={log.name}"])
 
     steps: list[str] = []
-    host = subprocess.Popen([str(exe), "fps", f"{MAP}?listen", *WINDOW, "-WinX=0", "-WinY=0", f"-log={host_log.name}"])
+    host = subprocess.Popen([str(exe), "fps", f"{MAP}?listen", *WINDOW, "-WinX=0", "-WinY=0", SHORT_MATCH,
+                             f"-log={host_log.name}"])
     a = b = None
     a_lines_at_kill = 0
     try:
@@ -193,7 +197,10 @@ def main() -> int:
         print("  (expected) " + ln[:200])
     for s in steps:
         print("STEP FAILED: " + s)
+    short_match = "Match rules: first team to 20," in text(host_log)
+    print(f"short_match_override={short_match}")
     ok = (not steps and host_alive and listens >= 1 and joins >= 2 and welcomes_a >= 1 and welcomes_b >= 1
+          and short_match and travels >= 1
           and not script_bad and not client_net_bad and not host_net_bad)
     print("PASSED" if ok else "FAILED", f"(logs: {host_log}, {a_log}, {b_log})")
     return 0 if ok else 1

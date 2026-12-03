@@ -38,7 +38,18 @@ References requested by the owner: Call of Duty, XDefiant and Apex Legends (thei
 Notes:
 - Spec section 3 keeps "up to 10 v 10 when performance and stability allow" as a ceiling target. 6v6 is the standard size for the core modes; a larger playlist (for example 10v10) stays possible later, after the 20-pawn performance budgets of SUIVI section 64 are met.
 - Bots fill the free seats according to the playlist (spec 28.1); humans count toward the sizes above, bots do not reduce the human seats.
-- Score limit of the current arena: the owner decision of 24 November 2026 (`UNREAL.md`, score limit 20) is **not** changed by this record. Moving to the standard 100 kills / 10 minutes is listed as the next step and needs the match timer and test tools to follow; it will be recorded when done.
+- Score limit of the current arena: changed by section 3 below (100 instead of 20).
+
+## 3. Team deathmatch: first team to 100, or the higher score after 10 minutes
+
+Owner's words (3 December 2026, afternoon, translated from a dictated message): "The standard score: per team, [100] eliminations. So no longer 20 but 100. And do what you think is best." The dictation reads "sans élimination"; with "so no longer 20 but 100" it is taken as "cent éliminations" (100 eliminations per team). This replaces the owner decision of 24 November 2026 (score limit 20).
+
+- **Score limit (owner decision):** the first team to reach **100** eliminations wins. A team point is still scored only when an enemy eliminates a player of the other team (`DECISIONS_GAMEPLAY_2026-11-25.md`).
+- **Time limit (RIXE choice, under "do what you think is best"):** **10 minutes**, the standard of the references above (Call of Duty: 100 kills or 10 min; Apex TDM: 10 min). When the time runs out, the team with the higher score wins.
+- **Equal scores when the time runs out (RIXE choice):** an official **draw** (banner "ÉGALITÉ"), then the match restarts as after a victory. No overtime for now: spec section 70 allows a mode to declare a draw and forbids a random winner; an overtime rule stays possible later under section 70 (off in ranked until proven).
+- The clock is run and checked by the host (server), never by a client (spec 70.15). The time left and the score to reach are shown at the top of the screen.
+- Test builds only: a test host may shorten the match (`rixe.match.ScoreLimit`, `rixe.match.TimeLimit`, not present in Shipping builds), so the network tests that need match restarts keep running in minutes. Official builds always play the values above.
+- These are starting values, to be adjusted after real tests, like the sizes of section 2.
 
 ## Sources (consulted 3 December 2026)
 

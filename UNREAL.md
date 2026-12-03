@@ -28,8 +28,10 @@ Base project: "First Person" template, "Arena Shooter" variant (Blueprint).
   - `MI_Rixe_Gold`: metal elements of the central area.
 - **Lighting:** low sun (3900 K), red and blue team lights near the spawn points, warm light in the centre.
 - **Post-processing:** bloom, colour grading (cool shadows, warm highlights), vignette, light grain, light chromatic aberration, reduced motion blur.
-- **Match rules** (`Content/Rixe/Blueprints/BP_RixeMatchRules`, placed in the arena): the first team to reach `ScoreLimit` (20 by default, editable on the actor) wins, the victory is shown, then the match restarts after 6 seconds.
-  - **Update 24 Nov 2026 (commit `aeaf808`):** the placed instance in `Lvl_ArenaShooter` had overridden `ScoreLimit` to 75. Owner decision (24 Nov 2026): keep the base value. The override was reset, so the arena now uses the class default of **20**. The actor is also no longer spatially loaded (`bIsSpatiallyLoaded=false`, commit `34eeea3`), so match rules are always present in World Partition.
+- **Match rules** (`Content/Rixe/Blueprints/BP_RixeMatchRules`, placed in the arena): the first team to reach `ScoreLimit` (**100** by default since 3 Dec 2026, editable on the actor) wins, the victory is shown, then the match restarts after 6 seconds.
+  - **Match clock (3 Dec 2026, `DECISIONS_ONLINE_MODES_2026-12-03.md` section 3, SUIVI section 75):** `BP_RixeGameState` now derives from the C++ `ARixeGameState` (`Source/fps/Public/RixeMatchClock.h`). On the server it finds the map's rules actor (int `ScoreLimit` + function `RestartMatch`), publishes the replicated `MatchScoreLimit` and `MatchEndTime` (`MatchTimeLimit` 600 s on the class defaults) and logs `Match rules: first team to 100, time limit 600 s.`. A one-shot timer at the end time sets `WinningTeam` (1 red, 2 blue, **3 draw** on equal scores; 0 = match running), sets the rules' `bMatchOver`, logs `Match time up: red R, blue B, <result>.` and calls the rules' `RestartMatch` 6 s later. Every gate that tests `WinningTeam != 0` (scoring, respawn, actions, bot director) treats the draw as a finished match. `WBP_RixeHUD` shows the end banner through `URixeMatchLibrary::EndBannerText` (`VICTOIRE DE L'ÉQUIPE ROUGE/BLEUE`, `ÉGALITÉ`). The C++ overlay `URixeMatchClockWidget` (local player subsystem, like the crosshair) paints the time left and `OBJECTIF 100` at the top centre, hidden once the match is over.
+  - **Test overrides (non-Shipping only):** `rixe.match.ScoreLimit` and `rixe.match.TimeLimit` (seconds) apply to the next match a host starts; tools pass them as `-ini:Engine:[ConsoleVariables]:rixe.match.ScoreLimit=20`. The restart-based tools (`packaged_listen_restart_test.py`, `packaged_late_join_test.py`, `net_conditions_test.py`, `net_eos_p2p_test.py`) use 20 so a match restart still comes about every minute; `Tools/match_rules_test.py` checks the standard rules and the end on time.
+  - **Update 24 Nov 2026 (commit `aeaf808`):** the placed instance in `Lvl_ArenaShooter` had overridden `ScoreLimit` to 75. Owner decision (24 Nov 2026): keep the base value. The override was reset, so the arena uses the class default (20 then, 100 since 3 Dec 2026). The actor is also no longer spatially loaded (`bIsSpatiallyLoaded=false`, commit `34eeea3`), so match rules are always present in World Partition.
 - **Saved settings** (`Content/Rixe/Blueprints`):
   - `BP_RixeGameInstance` (the project's game instance) keeps the sensitivity, the field of view, the master volume and the inversion of the vertical axis; it loads them at startup and saves them in the save slot `RixeReglages`;
   - `BP_RixeSaveSettings` is the matching save object;
@@ -126,7 +128,7 @@ The prototype counts the eliminations of each team (`TeamScores`): the Red score
 
 ## Game interface (`Content/Rixe/UI/WBP_RixeHUD`)
 
-Red | Blue score at the top, victory banner, chat at the bottom left, key help, microphone indicator. Outlined text to stay readable on a light background.
+Red | Blue score at the top, the time left and the score to reach under it (C++ overlay, 3 Dec 2026), end banner (victory or draw), chat at the bottom left, key help, microphone indicator. Outlined text to stay readable on a light background.
 
 ## Customisable crosshair (C++, spec section 21)
 

@@ -1,0 +1,113 @@
+// RIXE team deathmatch standard (owner decision of 3 Dec 2026): first team to 100 eliminations, or the higher
+// score after 10 minutes; equal scores at the end of the time are an official draw (spec 70: no random winner).
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Blueprint/UserWidget.h"
+#include "GameFramework/GameStateBase.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "Subsystems/LocalPlayerSubsystem.h"
+#include "RixeMatchClock.generated.h"
+
+/**
+ * C++ parent of BP_RixeGameState: the server-run match clock.
+ *
+ * The score, WinningTeam (0 = running, 1 = red, 2 = blue, 3 = draw) and the chat log stay Blueprint variables of
+ * BP_RixeGameState; the score limit, the score-limit victory and the restart stay in BP_RixeMatchRules (placed in
+ * the map). When the match starts, the server finds that rules actor, applies the test overrides, publishes the
+ * score limit and the end time, then ends the match when the time runs out: the higher score wins, equal scores
+ * are a draw, and the rules' RestartMatch runs 6 s later, exactly as after a score-limit victory.
+ */
+UCLASS()
+class FPS_API ARixeGameState : public AGameStateBase
+{
+	GENERATED_BODY()
+
+public:
+	/** Match length in seconds (0 = no time limit). Standard team deathmatch: 600. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "RIXE|Match")
+	double MatchTimeLimit = 600.0;
+
+	/** Server world time (GetServerWorldTimeSeconds) at which the match time runs out; 0 = no time limit. */
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "RIXE|Match")
+	double MatchEndTime = 0.0;
+
+	/** Score that wins the match, for display (the rule itself is BP_RixeMatchRules.ScoreLimit). */
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "RIXE|Match")
+	int32 MatchScoreLimit = 0;
+
+	/** Seconds left (rounded up), or -1 without a time limit. */
+	UFUNCTION(BlueprintPure, Category = "RIXE|Match")
+	int32 GetRemainingSeconds() const;
+
+	/** Reads the Blueprint WinningTeam variable (0 when the match is running or the variable is missing). */
+	int32 GetWinningTeam() const;
+
+	virtual void BeginPlay() override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+private:
+	void ServerTick();
+	bool StartClock();
+	void OnTimeUp();
+	void EndOnTime();
+	void RestartAfterTimeUp();
+	int32 ReadInt(const UObject* Obj, FName Name, bool& bFound) const;
+
+	FTimerHandle TickHandle;
+	FTimerHandle EndHandle;
+	FTimerHandle RestartHandle;
+	TWeakObjectPtr<AActor> Rules;
+	bool bTimeUp = false;
+	int32 StartAttempts = 0;
+};
+
+/** Match helpers shared by the game state, the overlay and WBP_RixeHUD. */
+UCLASS()
+class FPS_API URixeMatchLibrary : public UBlueprintFunctionLibrary
+{
+	GENERATED_BODY()
+
+public:
+	/** End-of-match banner for a WinningTeam value (empty while the match runs). */
+	UFUNCTION(BlueprintPure, Category = "RIXE|Match")
+	static FString EndBannerText(int32 WinningTeam);
+
+	/** Result when the time runs out: 1 = red wins, 2 = blue wins, 3 = draw (equal scores). */
+	static int32 TimeUpResult(int32 RedScore, int32 BlueScore);
+
+	/** The rules' score limit (at least 1), or the test override rixe.match.ScoreLimit (non-Shipping builds only). */
+	static int32 ResolveScoreLimit(int32 RulesValue);
+
+	/** The time limit in seconds (0 = none), or the test override rixe.match.TimeLimit (non-Shipping builds only). */
+	static double ResolveTimeLimit(double DefaultSeconds);
+
+	/** "9:41" style text for a number of seconds (negative = empty). */
+	static FString FormatClock(int32 Seconds);
+};
+
+/** Non-interactive overlay: the time left and the score limit, at the top centre of the screen. */
+UCLASS()
+class FPS_API URixeMatchClockWidget : public UUserWidget
+{
+	GENERATED_BODY()
+
+protected:
+	virtual void NativeConstruct() override;
+	virtual int32 NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
+		FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
+};
+
+/** Adds the match clock overlay to each local player's screen (same pattern as the crosshair overlay). */
+UCLASS()
+class FPS_API URixeMatchClockSubsystem : public ULocalPlayerSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual void PlayerControllerChanged(APlayerController* NewPlayerController) override;
+
+private:
+	UPROPERTY(Transient)
+	TObjectPtr<URixeMatchClockWidget> Widget;
+};
