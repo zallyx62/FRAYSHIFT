@@ -2110,7 +2110,9 @@ All EOS runs: 0 Blueprint runtime error / Accessed None / fatal error; client al
 - party1 (leader in a Windows Sandbox VM, player on the PC, both anonymous EOS identities, IP transport): **PASSED** — `leader_group_created leader_invite_sent leader_code_published_twice leader_rehosted client_group_joined client_followed_match1 client_followed_match2 client_alive no_script_errors` all True; `follows=2 welcomes=4`.
   Timeline (UTC): group created 13:22:13; invitation received 13:22:14 and accepted; group joined and match followed 13:22:15; welcomed 13:22:18; welcomed again after two match restarts (13:23:20, 13:24:24); the leader left at 13:24:40 (player dropped, "Host closed the connection"); the leader hosted again with a new code at 13:24:57; the player followed and was welcomed at 13:25:01 without a new invitation.
 
+- party2 (same build and code, `rixe.net.EOSP2P=1` on both machines, `Create code: host transport EOS P2P`): **PASSED**, all checks True, `follows=2 welcomes=3`. The player joined over EOS P2P, rejoined after a match restart with the client retry of SUIVI 68 (`retry 1/3`), and followed the leader into the second match after the leader left and hosted again.
+
 **Limits / not verified:**
 - No group UI: chat commands and chat-box notes only. Member names are not listed (count only).
 - Leader migration (the leader quits the game), the group full (7th player), a blocked leader and `/groupe quitter` are implemented but not run.
-- One PC plus a VM on the same host; EOS P2P transport off in this run; the player returns to the offline map when the leader stops hosting (there is no separate group lobby screen).
+- One PC plus a VM on the same host (Hyper-V NAT); the player returns to the offline map when the leader stops hosting (there is no separate group lobby screen).
