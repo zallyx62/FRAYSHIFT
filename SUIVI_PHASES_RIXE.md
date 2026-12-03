@@ -1987,3 +1987,41 @@ These targets are engineering starting points, not owner-approved product rules.
 - Voice and EOS anti-cheat untouched.
 
 **Next verifiable action:** a real second PC on another network (section 58 procedure, now scriptable with `rixe.test.host` / `rixe.test.join`); add P2P server-travel and reconnect steps to `net_eos_p2p_test.py`.
+
+## 68. Phase 3 — EOS P2P: rejoin after a match restart and reconnect of the same player (3 December 2026)
+
+**Scope:** follow-up of section 67 (owner priority 4; owner authorisation in chat, 3 Dec 2026, to work end to end autonomously). Branch `claude/phase3-eos-p2p-restart-reconnect`; code commits `52bf443`, `a396d87`, `6c45652`, final `bd403be`. Only active with `rixe.net.EOSP2P=1` (default 0). Phase 3 stays **Non vérifiée**.
+
+**Findings** (VM host + PC client, `net_eos_p2p_test.py` extended with a match-restart rejoin and a reconnect of a new client process with the same code):
+1. **Every match restart dropped every EOS P2P client** (eos6, before any fix): on the server travel the client reconnects to `EOS:<host>` at once; during its map load the host closes its old P2P socket "with all peers", which kills the fresh connection (client: `Unable to send data to closed connection`, then `ConnectionLost` ~6 s later, offline map). Matches against bots restart about every 60–70 s. The IP path is not affected (its handshake retries until the new listener is up).
+2. **A player who rejoins at once after his game process ended was not let back in** (eos8): same EOS product user, so the same net address `EOS:<puid>`; the host's old game connection swallowed the new handshake (`LogHandshake: Rejecting handshake packet with invalid session id (0 vs 1)`) until the next match restart or the 60 s time-out, and the failed first join was not retried.
+3. EOS does not always report a reconnection of that peer (eos9): it may time the old P2P link out after ~30 s while the host's stale game connection keeps failing to send.
+
+**Change (`URixeOnlineSubsystem`, EOS P2P only):**
+- Client: a failed *pending* connection to an EOS host is retried, 3 tries 3 s apart, when it reconnects to the host already played with (match restart) or when the host side closed the EOS link while connecting (`ConnectionLost`). Refusals, time-outs and drops during play are not retried. The retry URL brackets the host (`[EOS:<id>]`): `FURL::ToString` writes `EOS:<id>/Map`, which parses back as a protocol (`Invalid URL`, eos7).
+- Host: listens for EOS P2P link events. Link closed by EOS (not by the host itself) → that peer's game connection is closed if already silent for 2 s. Peer reconnected (`EOS_CET_Reconnection`) → closed if it stays silent 8 s. A live client keeps sending and is never touched; the engine time-out is unchanged.
+- `fps.Build.cs`: `NetCore` dependency (`UNetConnection::Close`).
+
+**Build and checks (this PC, editor closed):**
+- Each code commit: `Build.bat fpsEditor Win64 Development` `Result: Succeeded`; `CompileAllBlueprints` `0 errors and 0 warnings and 0 blueprints that failed to load`.
+- `RunUAT BuildCookRun` Development: `dev-52bf443` (full cook) and `dev-a396d87`, `dev-6c45652`, `dev-bd403be` (`-skipcook`, content unchanged): `BUILD SUCCESSFUL` (local, not distributed).
+- Direct IP regression (`net_conditions_test.py`, no EOS settings): PASSED on `52bf443`, `a396d87`, `6c45652` and `bd403be` (`reg2`). One `bd403be` run (`reg`) FAILED: client A2 was welcomed at the instant the host started a match restart and was dropped (`Host closed the connection`), the known IP behaviour of section 63, with EOS not active; the rerun passed.
+
+| Run | Code | Result | What it showed |
+|---|---|---|---|
+| eos6 | `dc2e115` (no fix), ForceRelays | FAILED | not re-welcomed after the match restart |
+| eos7 | `52bf443` | FAILED | retry fired, URL invalid |
+| eos8 | `a396d87` | FAILED (reconnect) | rejoin after restart OK (retry 1/3, welcomed 4 s after the failure); same-player reconnect blocked by the stale connection |
+| eos9 | `6c45652` | PASSED | reconnect only after the next match restart wiped the stale connection (timing) |
+| eos10 | `bd403be` | **PASSED** | rejoin after restart OK; host closed the stale connection (`EOS closed the P2P link`); reconnect in 76 s |
+| eos11 | `bd403be` | **PASSED** | same; reconnect in 75.6 s |
+
+All EOS runs: 0 Blueprint runtime error / Accessed None / fatal error; client alive after the host stopped (from eos8 on).
+
+**Limits / not verified:**
+- Over EOS P2P, each match restart still costs the client ~10–15 s on the offline map (host map load, ~6 s until its socket gives up, 3 s retry), against ~2–5 s on IP. Seamless travel would remove the reconnect (gameplay change, not done; owner decision).
+- Same EOS user reconnecting after a crash: automatic but ~75 s, mostly EOS P2P session time-outs (old link ~30 s on the host, the new process's first request ~45 s). Before: never automatic.
+- One physical PC (Hyper-V NAT), idle clients, log-based checks; what players see during the retries is not checked on screen.
+- The IP-path drop of a player joining during a match restart (section 63) is unchanged (owner decision pending).
+
+**Next verifiable action:** owner decisions (seamless travel, IP auto-rejoin); real second PC on another network.
