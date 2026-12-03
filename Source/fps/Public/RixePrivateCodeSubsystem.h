@@ -77,6 +77,12 @@ public:
 	/** EOS lobby id for a normalized code (a hash: the code is never published). */
 	static FString LobbyIdForCode(const FString& Code);
 
+	/** True when ProductUserId is on the local block list (URixeSafetySubsystem). */
+	static bool IsBlockedId(const UGameInstance* GI, const FString& ProductUserId);
+
+	/** Shows an asynchronous message in this game instance's chat box (WBP_RixeHUD.RixeLocalNote). */
+	static void ShowLocalNote(const UGameInstance* GI, const FString& Note);
+
 private:
 	void* GetLobbyHandle() const;
 	void* GetLocalUser() const;
@@ -91,7 +97,6 @@ private:
 	void ConfirmJoin();
 	void RegisterMemberNotify();
 	void UnregisterMemberNotify();
-	static bool IsBlockedId(const UGameInstance* GI, const FString& ProductUserId);
 
 	FString CurrentCode;
 	FString CurrentLobbyId;

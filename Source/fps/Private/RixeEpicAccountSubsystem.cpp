@@ -497,6 +497,10 @@ void URixeEpicAccountSubsystem::FinishSignIn(bool bSuccess, const FString& Messa
 		EpicAccountId.Reset();
 	}
 	UE_LOG(LogRixeEpic, Log, TEXT("Epic account: %s"), *Message);
+	if (bInteractive)
+	{
+		URixePrivateCodeSubsystem::ShowLocalNote(GetGameInstance(), Message);	// the result arrives after the /epic note
+	}
 	if (SilentDone)
 	{
 		TFunction<void(bool, const FString&)> Done = MoveTemp(SilentDone);
@@ -825,7 +829,7 @@ void URixeEpicAccountSubsystem::SetShareCodeWithFriends(bool bShare)
 	UpdatePresence();
 }
 
-bool URixeEpicAccountSubsystem::JoinFriend(const FString& Name, FString& OutNote)
+bool URixeEpicAccountSubsystem::FindFriend(const FString& Name, FString& OutAccountId, FString& OutDisplayName, FString& OutNote) const
 {
 	if (State != ERixeEpicState::SignedIn)
 	{
@@ -851,6 +855,18 @@ bool URixeEpicAccountSubsystem::JoinFriend(const FString& Name, FString& OutNote
 			: FString::Printf(TEXT("Plusieurs amis commencent par \"%s\" : precise le nom."), *Name);
 		return false;
 	}
+	OutAccountId = Matches[0]->AccountId;
+	OutDisplayName = Matches[0]->DisplayName;
+	return true;
+}
+
+bool URixeEpicAccountSubsystem::JoinFriend(const FString& Name, FString& OutNote)
+{
+	FString FriendId, FriendName;
+	if (!FindFriend(Name, FriendId, FriendName, OutNote))
+	{
+		return false;
+	}
 	EOS_HPlatform P = static_cast<EOS_HPlatform>(Platform());
 	EOS_HPresence Presence = P ? EOS_Platform_GetPresenceInterface(P) : nullptr;
 	char Join[EOS_PRESENCEMODIFICATION_JOININFO_MAX_LENGTH + 1] = {};
@@ -858,15 +874,15 @@ bool URixeEpicAccountSubsystem::JoinFriend(const FString& Name, FString& OutNote
 	EOS_Presence_GetJoinInfoOptions J = {};
 	J.ApiVersion = EOS_PRESENCE_GETJOININFO_API_LATEST;
 	J.LocalUserId = RixeEpic::AccountId(EpicAccountId);
-	J.TargetUserId = RixeEpic::AccountId(Matches[0]->AccountId);
+	J.TargetUserId = RixeEpic::AccountId(FriendId);
 	const FString Code = (Presence && EOS_Presence_GetJoinInfo(Presence, &J, Join, &Len) == EOS_EResult::EOS_Success) ? FString(UTF8_TO_TCHAR(Join)) : FString();
 	if (!URixePrivateCodeSubsystem::LooksLikeCode(Code))
 	{
-		OutNote = FString::Printf(TEXT("%s n'heberge pas de partie ouverte a ses amis."), *Matches[0]->DisplayName);
+		OutNote = FString::Printf(TEXT("%s n'heberge pas de partie ouverte a ses amis."), *FriendName);
 		return false;
 	}
 	HandleJoinAccepted(Code);
-	OutNote = FString::Printf(TEXT("Connexion a la partie de %s..."), *Matches[0]->DisplayName);
+	OutNote = FString::Printf(TEXT("Connexion a la partie de %s..."), *FriendName);
 	return true;
 }
 

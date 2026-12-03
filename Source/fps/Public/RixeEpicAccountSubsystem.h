@@ -94,6 +94,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RIXE|Epic")
 	bool JoinFriend(const FString& Name, FString& OutNote);
 
+	/** Finds an Epic friend by display name (exact, else unique prefix). False with a player message otherwise. */
+	bool FindFriend(const FString& Name, FString& OutAccountId, FString& OutDisplayName, FString& OutNote) const;
+
 	/** Whether the private code of a hosted match is shared with Epic friends (default on). */
 	UFUNCTION(BlueprintCallable, Category = "RIXE|Epic")
 	void SetShareCodeWithFriends(bool bShare);
