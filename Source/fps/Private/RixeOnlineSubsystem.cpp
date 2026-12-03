@@ -382,7 +382,13 @@ void URixeOnlineSubsystem::HandleNetworkFailure(UWorld* /*World*/, UNetDriver* N
 	++ReconnectTries;
 	UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P: reconnect to the host after a match change failed (%s); retry %d/3 in 3 s."),
 		ENetworkFailure::ToString(Type), ReconnectTries);
-	const FString Url = Target.ToString();
+	// FURL::ToString writes "EOS:<id>/Map?..." and FURL would parse "EOS:" back as a protocol (invalid URL):
+	// bracket the host, as the private-code join does ("[EOS:<id>]").
+	FString Url = Target.ToString();
+	if (Url.StartsWith(Target.Host))
+	{
+		Url = TEXT("[") + Target.Host + TEXT("]") + Url.Mid(Target.Host.Len());
+	}
 	GI->GetTimerManager().SetTimer(ReconnectHandle, FTimerDelegate::CreateWeakLambda(this, [this, Url]()
 	{
 		UGameInstance* G = GetGameInstance();
