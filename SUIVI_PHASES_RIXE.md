@@ -2094,3 +2094,23 @@ All EOS runs: 0 Blueprint runtime error / Accessed None / fatal error; client al
 - `/inviter NAME` with a real Epic friend is not run (the owner's Epic account has no friends); the test used the product user id directly (`rixe.test.invite`).
 - `/refuser`, the 10 min mute, block filtering, expiry and the rate limits are implemented but not run.
 - One physical PC plus a Windows Sandbox VM (Hyper-V NAT), IP transport (EOS P2P off).
+
+## 72. Phase 3 item 3 — private group: create, invite, follow the leader into a match, follow again after leaving: PASSED (3 December 2026)
+
+**Scope:** spec 12 phase 3 item 3 (private path end to end: group creation, invitation, join, launching a match, return, group continuity). Builds on sections 70–71. Phase 3 stays **Non vérifiée**.
+
+**Change (code `66c9c84`):**
+- New `URixePartySubsystem` (C++ GameInstance subsystem) on an EOS lobby separate from the match (`rixe-party:1` bucket, join by id only, never listed, 6 players max = standard team size, host migration on). `/groupe` creates the group or shows it (members, leader, match in progress); `/groupe quitter` leaves it.
+- In a group, `/inviter NAME` invites into the group (payload `rixe1p:<group id>:<name>`, validated on receipt); `/accepter` joins it; a group led by a blocked player is left at once.
+- The leader's private code (while hosting) is published to the group (`RIXEMATCH` attribute, members only); members not in a match follow through the normal code path (expiry, version, seats, block checks unchanged). Members already in a match are not pulled out; a given code is followed once. The group lives with the game instance: it survives match restarts and returning to the menu.
+- Test-only commands `rixe.test.invite party`, `rixe.test.rehost S [G]`; new `Tools/net_eos_party_test.py`.
+
+**Evidence:**
+- `Build.bat fpsEditor` `Result: Succeeded`; `CompileAllBlueprints` `0 errors and 0 warnings and 0 blueprints that failed to load`; packaged `dev-66c9c84` `BUILD SUCCESSFUL` (local EOS settings, not distributed).
+- party1 (leader in a Windows Sandbox VM, player on the PC, both anonymous EOS identities, IP transport): **PASSED** — `leader_group_created leader_invite_sent leader_code_published_twice leader_rehosted client_group_joined client_followed_match1 client_followed_match2 client_alive no_script_errors` all True; `follows=2 welcomes=4`.
+  Timeline (UTC): group created 13:22:13; invitation received 13:22:14 and accepted; group joined and match followed 13:22:15; welcomed 13:22:18; welcomed again after two match restarts (13:23:20, 13:24:24); the leader left at 13:24:40 (player dropped, "Host closed the connection"); the leader hosted again with a new code at 13:24:57; the player followed and was welcomed at 13:25:01 without a new invitation.
+
+**Limits / not verified:**
+- No group UI: chat commands and chat-box notes only. Member names are not listed (count only).
+- Leader migration (the leader quits the game), the group full (7th player), a blocked leader and `/groupe quitter` are implemented but not run.
+- One PC plus a VM on the same host; EOS P2P transport off in this run; the player returns to the offline map when the leader stops hosting (there is no separate group lobby screen).
