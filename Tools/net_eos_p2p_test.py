@@ -75,6 +75,7 @@ def main() -> int:
     steps: list[str] = []
     client = client2 = None
     restart_rejoined = reconnect_welcomed = alive_after_host = False
+    marks: dict[str, float] = {}
 
     def start_client(log: Path) -> subprocess.Popen:
         return subprocess.Popen(f'"{exe}" ' + CLIENT.format(log=log.name))
@@ -105,8 +106,12 @@ def main() -> int:
 
         # Reconnect: a fresh client process joins with the same code.
         subprocess.run(["taskkill", "/PID", str(client.pid), "/T", "/F"], capture_output=True)
+        t_reconnect = time.time()
+        travels_before = text(host_log).count("ProcessServerTravel")
         client2 = start_client(client2_log)
         reconnect_welcomed = wait_for(lambda: welcomes(client2_log) >= 1, args.timeout, client2)
+        marks["reconnect_s"] = round(time.time() - t_reconnect, 1)
+        marks["restarts_during_reconnect"] = text(host_log).count("ProcessServerTravel") - travels_before
         if not reconnect_welcomed:
             raise RuntimeError("the reconnecting client was not welcomed")
         time.sleep(args.play)
@@ -139,6 +144,9 @@ def main() -> int:
     }
     cl = cl + cl2
     print(" ".join(f"{k}={v}" for k, v in checks.items()))
+    print(f"reconnect_s={marks.get('reconnect_s')} restarts_during_reconnect={marks.get('restarts_during_reconnect')} "
+          f"host_stale_closed={host.count('closing their silent game connection')} "
+          f"client_retries={(cl).count('retry ')}")
     for ln in [ln for ln in (host + cl).splitlines() if re.search(r"EOS P2P transport|Create code|Join with code|"
                                                                   r"rixe.test|RelayControl|Welcomed", ln)][:12]:
         print("  " + ln[:200])

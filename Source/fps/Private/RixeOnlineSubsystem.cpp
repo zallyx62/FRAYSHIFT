@@ -117,19 +117,33 @@ namespace RixePeer
 {
 	using FWeak = TWeakObjectPtr<URixeOnlineSubsystem>;
 
+	static void Notify(void* ClientData, EOS_ProductUserId Remote, bool bClosed)
+	{
+		URixeOnlineSubsystem* Self = ClientData ? static_cast<FWeak*>(ClientData)->Get() : nullptr;
+		char Buffer[EOS_PRODUCTUSERID_MAX_LENGTH + 1] = {};
+		int32_t Len = sizeof(Buffer);
+		if (Self && EOS_ProductUserId_ToString(Remote, Buffer, &Len) == EOS_EResult::EOS_Success)
+		{
+			Self->OnPeerLinkEvent(UTF8_TO_TCHAR(Buffer), bClosed);
+		}
+	}
+
 	static void EOS_CALL OnEstablished(const EOS_P2P_OnPeerConnectionEstablishedInfo* Data)
 	{
 		if (!Data || Data->ConnectionType != EOS_EConnectionEstablishedType::EOS_CET_Reconnection)
 		{
 			return;
 		}
-		URixeOnlineSubsystem* Self = Data->ClientData ? static_cast<FWeak*>(Data->ClientData)->Get() : nullptr;
-		char Buffer[EOS_PRODUCTUSERID_MAX_LENGTH + 1] = {};
-		int32_t Len = sizeof(Buffer);
-		if (Self && EOS_ProductUserId_ToString(Data->RemoteUserId, Buffer, &Len) == EOS_EResult::EOS_Success)
+		Notify(Data->ClientData, Data->RemoteUserId, false);
+	}
+
+	static void EOS_CALL OnClosed(const EOS_P2P_OnRemoteConnectionClosedInfo* Data)
+	{
+		if (!Data || Data->Reason == EOS_EConnectionClosedReason::EOS_CCR_ClosedByLocalUser)
 		{
-			Self->OnPeerReconnected(UTF8_TO_TCHAR(Buffer));
+			return;	// our own close (match change, shutdown): the game connection is going away already
 		}
+		Notify(Data->ClientData, Data->RemoteUserId, true);
 	}
 }
 
@@ -450,9 +464,14 @@ void URixeOnlineSubsystem::RegisterPeerNotify()
 	Opt.SocketId = nullptr;	// every socket: the game connection is looked up by the peer's id
 	PeerNotifyCtx = new RixePeer::FWeak(this);
 	PeerNotifyId = (uint64)EOS_P2P_AddNotifyPeerConnectionEstablished(P2P, &Opt, PeerNotifyCtx, &RixePeer::OnEstablished);
-	if (PeerNotifyId == (uint64)EOS_INVALID_NOTIFICATIONID)
+	EOS_P2P_AddNotifyPeerConnectionClosedOptions ClosedOpt = {};
+	ClosedOpt.ApiVersion = EOS_P2P_ADDNOTIFYPEERCONNECTIONCLOSED_API_LATEST;
+	ClosedOpt.LocalUserId = Opt.LocalUserId;
+	ClosedOpt.SocketId = nullptr;
+	PeerClosedNotifyId = (uint64)EOS_P2P_AddNotifyPeerConnectionClosed(P2P, &ClosedOpt, PeerNotifyCtx, &RixePeer::OnClosed);
+	if (PeerNotifyId == (uint64)EOS_INVALID_NOTIFICATIONID && PeerClosedNotifyId == (uint64)EOS_INVALID_NOTIFICATIONID)
 	{
-		PeerNotifyId = 0;
+		PeerNotifyId = PeerClosedNotifyId = 0;
 		delete static_cast<RixePeer::FWeak*>(PeerNotifyCtx);
 		PeerNotifyCtx = nullptr;
 	}
@@ -460,29 +479,38 @@ void URixeOnlineSubsystem::RegisterPeerNotify()
 
 void URixeOnlineSubsystem::UnregisterPeerNotify()
 {
-	if (PeerNotifyId != 0)
+	if (PeerNotifyId != 0 || PeerClosedNotifyId != 0)
 	{
 		const EOS_HPlatform Platform = static_cast<EOS_HPlatform>(GetPlatformHandle());
 		if (EOS_HP2P P2P = Platform ? EOS_Platform_GetP2PInterface(Platform) : nullptr)
 		{
-			EOS_P2P_RemoveNotifyPeerConnectionEstablished(P2P, (EOS_NotificationId)PeerNotifyId);
+			if (PeerNotifyId != 0 && PeerNotifyId != (uint64)EOS_INVALID_NOTIFICATIONID)
+			{
+				EOS_P2P_RemoveNotifyPeerConnectionEstablished(P2P, (EOS_NotificationId)PeerNotifyId);
+			}
+			if (PeerClosedNotifyId != 0 && PeerClosedNotifyId != (uint64)EOS_INVALID_NOTIFICATIONID)
+			{
+				EOS_P2P_RemoveNotifyPeerConnectionClosed(P2P, (EOS_NotificationId)PeerClosedNotifyId);
+			}
 		}
-		PeerNotifyId = 0;
+		PeerNotifyId = PeerClosedNotifyId = 0;
 	}
 	delete static_cast<RixePeer::FWeak*>(PeerNotifyCtx);
 	PeerNotifyCtx = nullptr;
 }
 
-void URixeOnlineSubsystem::OnPeerReconnected(const FString& RemoteProductUserId)
+void URixeOnlineSubsystem::OnPeerLinkEvent(const FString& RemoteProductUserId, bool bLinkClosed)
 {
 	UGameInstance* GI = GetGameInstance();
 	if (!GI || RemoteProductUserId.IsEmpty())
 	{
 		return;
 	}
-	const double Since = FPlatformTime::Seconds();
+	// Link closed: silent for 2 s already means no live game traffic. Reconnected: give a live client 8 s to send.
+	const double Now = FPlatformTime::Seconds();
+	const double SilentSince = bLinkClosed ? Now - 2.0 : Now;
 	FTimerHandle Handle;
-	GI->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [this, RemoteProductUserId, Since]()
+	GI->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [this, RemoteProductUserId, SilentSince, bLinkClosed]()
 	{
 		UGameInstance* G = GetGameInstance();
 		UWorld* W = G ? G->GetWorld() : nullptr;
@@ -494,7 +522,7 @@ void URixeOnlineSubsystem::OnPeerReconnected(const FString& RemoteProductUserId)
 		TArray<UNetConnection*> Stale;
 		for (UNetConnection* Conn : Driver->ClientConnections)
 		{
-			if (Conn && Conn->GetConnectionState() == USOCK_Open && Conn->LastReceiveRealtime < Since
+			if (Conn && Conn->GetConnectionState() == USOCK_Open && Conn->LastReceiveRealtime < SilentSince
 				&& Conn->LowLevelGetRemoteAddress().Contains(RemoteProductUserId, ESearchCase::IgnoreCase))
 			{
 				Stale.Add(Conn);
@@ -502,11 +530,11 @@ void URixeOnlineSubsystem::OnPeerReconnected(const FString& RemoteProductUserId)
 		}
 		for (UNetConnection* Conn : Stale)
 		{
-			UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P: player %s came back as a new game session while the old connection is silent: closing the old connection."),
-				*Redact(RemoteProductUserId));
+			UE_LOG(LogRixeEOS, Log, TEXT("EOS P2P: player %s: %s; closing their silent game connection."), *Redact(RemoteProductUserId),
+				bLinkClosed ? TEXT("EOS closed the P2P link") : TEXT("EOS reconnected the peer but the game connection stays silent (new game session)"));
 			Conn->Close();
 		}
-	}), 8.0f, false);
+	}), bLinkClosed ? 0.1f : 8.0f, false);
 }
 
 void* URixeOnlineSubsystem::GetConnectHandle() const

@@ -84,12 +84,16 @@ public:
 	void HandleCreateUser(int32 ResultCode, void* LocalUserId);
 
 	/**
-	 * Internal (EOS callback). Host: EOS P2P reconnected a peer (EOS_CET_Reconnection). If that player's game
-	 * connection then stays silent, a new game process of the same EOS user replaced the old one (crash and
-	 * rejoin) and the stale connection swallows the new handshake; it is closed after 8 s of silence. A live
-	 * client (short outage, direct/relay switch) keeps sending and is never touched; the time-out is unchanged.
+	 * Internal (EOS callbacks), host side. A player whose game process ends and who rejoins at once has the same EOS
+	 * product user id, so the same net address, and the old game connection swallows the new handshake until the
+	 * 60 s time-out. Two EOS signals end that stale connection:
+	 * - the P2P link to the peer was closed by EOS (time-out, peer, failure): the game connection can never send
+	 *   again; it is closed if it was already silent for 2 s;
+	 * - EOS reconnected the peer (EOS_CET_Reconnection): a live client (short outage, direct/relay switch) keeps
+	 *   sending; if the game connection stays silent 8 s, a new game process replaced the old one: closed.
+	 * The engine time-out itself is unchanged.
 	 */
-	void OnPeerReconnected(const FString& RemoteProductUserId);
+	void OnPeerLinkEvent(const FString& RemoteProductUserId, bool bLinkClosed);
 
 private:
 	void* GetConnectHandle() const;
@@ -120,6 +124,7 @@ private:
 	bool bP2PActive = false;
 	/** EOS P2P "connection established" notification (host side stale-session cleanup) and its weak pointer. */
 	uint64 PeerNotifyId = 0;
+	uint64 PeerClosedNotifyId = 0;
 	void* PeerNotifyCtx = nullptr;
 	FDelegateHandle NetFailureHandle;
 	FTimerHandle ReconnectHandle;
