@@ -3,14 +3,17 @@
 # then waits for the VM's address. Phase 2 item 5 test tooling.
 # Requires the optional feature Containers-DisposableClientVM (admin + reboot once).
 # Usage: powershell -File Tools\net_vm_start.ps1 -Build D:\RIXE_Builds\dev-<sha>\Windows
-param([Parameter(Mandatory = $true)][string]$Build, [int]$MemoryMB = 4096, [int]$TimeoutS = 300)
+# -HostArgs: extra game arguments for the VM host, e.g. a shorter connection time-out:
+#   -HostArgs "-ini:Engine:[/Script/OnlineSubsystemUtils.IpNetDriver]:ConnectionTimeout=30"
+param([Parameter(Mandatory = $true)][string]$Build, [int]$MemoryMB = 4096, [int]$TimeoutS = 300,
+      [string]$HostArgs = "")
 
 $ErrorActionPreference = "Stop"
 $Build = (Resolve-Path $Build).Path
 $tools = $PSScriptRoot
 $logs = Join-Path $Build "fps\Saved\Logs"
 New-Item -ItemType Directory -Force $logs | Out-Null
-Remove-Item (Join-Path $logs "vm_ip.txt"), (Join-Path $logs "stop_host.flag"), (Join-Path $logs "host_exited.flag") -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $logs "vm_ip.txt"), (Join-Path $logs "vm_logon.txt"), (Join-Path $logs "stop_host.flag"), (Join-Path $logs "host_exited.flag") -ErrorAction SilentlyContinue
 
 # A fresh sandbox has no VC++ runtime and the build has no prerequisite installer:
 # copy this PC's runtime next to the game (local test copy only, never distributed).
@@ -21,6 +24,13 @@ foreach ($dll in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
 }
 
 # Windows 10 maps folders to the sandbox user's desktop under their own name.
+$hostCmd = "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\WDAGUtilityAccount\Desktop\$(Split-Path $tools -Leaf)\net_vm_host.ps1"
+# Host arguments go through a file: powershell -File reads a value starting with "-" as a parameter name.
+$argsFile = Join-Path $logs "vm_host_args.txt"
+if ($HostArgs) { $HostArgs | Out-File $argsFile -Encoding ascii -NoNewline } else { Remove-Item $argsFile -ErrorAction SilentlyContinue }
+# Trace the logon step into the mapped build folder (the sandbox window is not visible to scripts).
+$vmLogs = "C:\Users\WDAGUtilityAccount\Desktop\$(Split-Path $Build -Leaf)\fps\Saved\Logs"
+$hostCmd = "cmd.exe /c `"dir C:\Users\WDAGUtilityAccount\Desktop > $vmLogs\vm_logon.txt 2>&1 & $hostCmd >> $vmLogs\vm_logon.txt 2>&1`""
 $wsb = @"
 <Configuration>
   <VGpu>Disable</VGpu>
@@ -31,7 +41,7 @@ $wsb = @"
     <MappedFolder><HostFolder>$tools</HostFolder><ReadOnly>true</ReadOnly></MappedFolder>
   </MappedFolders>
   <LogonCommand>
-    <Command>powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\WDAGUtilityAccount\Desktop\$(Split-Path $tools -Leaf)\net_vm_host.ps1</Command>
+    <Command>$([System.Security.SecurityElement]::Escape($hostCmd))</Command>
   </LogonCommand>
 </Configuration>
 "@
