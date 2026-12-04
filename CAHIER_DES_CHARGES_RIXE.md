@@ -385,7 +385,6 @@ La chronologie est un ordre de dépendances, pas une promesse de durée. Toute e
 - Utiliser en priorité les outils, logiciels, services et assets gratuits dont les licences autorisent réellement l'usage et la redistribution du jeu.
 - Tenir un registre des coûts réels, y compris les frais de paiement, taxes, commissions, coûts d'IA et éventuelles redevances.
 - Avant toute publication ou collecte de dons, vérifier les obligations légales, fiscales, de protection des consommateurs et de propriété intellectuelle applicables en France et dans les pays ciblés.
-
 ## 14. Licence — audit indispensable
 
 ### Objectif approuvé
