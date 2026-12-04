@@ -1,7 +1,7 @@
 # RIXE — Cahier des charges consolidé
 
 **Version :** 28 novembre 2026 — mise à jour des décisions de licence et de parité du contenu ; aucune implémentation Unreal n'est incluse dans cette mise à jour.  
-**Dépôt :** https://github.com/zallyx62/FRAYSHIFT  
+**Dépôt :** https://github.com/zouavi/FRAYSHIFT  
 **Branche de référence documentaire :** `main`  
 **Moteur :** Unreal Engine 5.8 — projet principalement Blueprint.
 
@@ -360,9 +360,9 @@ La chronologie est un ordre de dépendances, pas une promesse de durée. Toute e
 - Claude et les agents peuvent préparer et exécuter les tâches dans les limites des outils, licences, quotas et validations disponibles. Ne pas supposer que les services cloud, l'IA ou la génération d'assets sont gratuits.
 
 ### Ordre de publication sans avance de frais
-1. **itch.io en premier** : publier gratuitement une version prototype/alpha. La page peut être configurée sans paiement. D'éventuels dons ne sont permis que selon la règle stricte ci-dessous : financer les frais Steam Direct, sans contrepartie.
+1. **itch.io en premier** : publier gratuitement une version prototype/alpha. La page peut être configurée en téléchargement gratuit, sans paiement obligatoire. La part de revenus itch.io est configurable ; les frais des prestataires de paiement s'appliquent si des transactions ont lieu. D'éventuels dons ne sont permis que selon la règle stricte ci-dessous : financer les frais Steam Direct, sans contrepartie.
 2. **Steam plus tard** : la publication demande un Steam Direct Fee de 100 USD par produit (taxes éventuelles en sus). Ce montant n'est pas remboursable, mais Valve le récupère sur les paiements dus après que le produit atteint 1 000 USD de revenu brut ajusté éligible. Ne pas payer tant que le financement nécessaire n'est pas réuni et que le propriétaire n'a pas donné son accord.
-3. **Epic Games Store éventuellement plus tard** : frais de soumission de 100 USD par produit (taxes locales éventuelles), non remboursables mais récupérables après 1 000 USD de revenus éligibles. Aucune dépense ne doit être engagée sans accord explicite et financement préalable.
+3. **Epic Games Store éventuellement plus tard** : frais de soumission de 100 USD par produit (taxes locales éventuelles), non remboursables mais récupérables après 1 000 USD de revenus éligibles. Pour un jeu multijoueur PC, vérifier notamment les exigences de crossplay PC et les conditions de publication en vigueur. Aucune dépense ne doit être engagée sans accord explicite et financement préalable.
 4. Ne pas promettre une sortie simultanée sur toutes les boutiques. La stabilité, le coût zéro et la validation communautaire restent prioritaires.
 
 ### Dons facultatifs — destination unique
@@ -385,6 +385,7 @@ La chronologie est un ordre de dépendances, pas une promesse de durée. Toute e
 - Utiliser en priorité les outils, logiciels, services et assets gratuits dont les licences autorisent réellement l'usage et la redistribution du jeu.
 - Tenir un registre des coûts réels, y compris les frais de paiement, taxes, commissions, coûts d'IA et éventuelles redevances.
 - Avant toute publication ou collecte de dons, vérifier les obligations légales, fiscales, de protection des consommateurs et de propriété intellectuelle applicables en France et dans les pays ciblés.
+
 ## 14. Licence — audit indispensable
 
 ### Objectif approuvé
