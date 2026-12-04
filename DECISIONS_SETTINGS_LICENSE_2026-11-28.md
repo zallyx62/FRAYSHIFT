@@ -56,4 +56,8 @@ The owner decided on 2 Dec 2026 (in the working session) that FRAYSHIFT has **no
 
 Cosmetics, if any, are unlocked through free gameplay (progression), under the same rules for everyone. Nothing is on sale and no payment system is planned.
 
-The `spec/` sections that mention paid or commercial cosmetics are not edited by this change and must be aligned later with `python Tools/split_spec.py join` and `python Tools/split_spec.py check`.
+The approved `spec/` rules and the generated `CAHIER_DES_CHARGES_RIXE.md` mirror were aligned with this decision in the 4 Dec 2026 documentation update; verify the mirror with `python Tools/split_spec.py check`.
+
+## 8. Decision, 4 December 2026: donations reserved for the Steam listing fee
+
+The owner-approved rule recorded on 4 Dec 2026 allows optional, voluntary donations for one purpose only: funding the Steam Direct Fee required to list the otherwise free game on Steam. Donations provide no content, cosmetic, gameplay, matchmaking, early-access or other advantage. They must not be used for servers, tools, subscriptions, assets, advertising, contractors or fees for another store. No fee may be committed until the required funds are actually available and the owner explicitly approves the expense. Any other financing arrangement requires a new explicit owner decision. The corresponding rule is recorded in `spec/013-distribution-et-modele-economique-zero-budget.md`.
