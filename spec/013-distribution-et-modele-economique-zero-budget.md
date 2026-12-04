@@ -23,6 +23,13 @@
 - Les dons ne sont jamais des revenus garantis. Ne pas engager le Steam Direct Fee tant que la somme nécessaire n'est pas effectivement disponible et que le propriétaire n'a pas confirmé la dépense.
 - Aucun financement participatif, partenariat ou mécénat n'est prévu. Toute autre source de financement nécessiterait une nouvelle décision explicite du propriétaire.
 
+### Règles de création cosmétique et de présentation
+
+- Les cosmétiques créés pour FRAYSHIFT peuvent proposer des variations d'apparence, de couleur, d'emblème, de pose ou d'effets purement visuels, après validation des droits, de la qualité et de l'équité.
+- Toute création cosmétique officielle reste soumise à la parité du catalogue et des règles de déblocage : aucun skin officiel n'est vendu, rendu exclusivement payant ou retiré du catalogue commun au profit d'une plateforme, d'une région ou d'un groupe de joueurs.
+- Les options graphiques peuvent adapter localement la qualité de rendu aux capacités matérielles, mais elles ne doivent pas retirer de contenu, modifier les règles de gameplay ni fournir un avantage compétitif.
+- Sur itch.io, choisir le téléchargement gratuit sans paiement obligatoire. Si les dons facultatifs sont activés, indiquer clairement leur destination unique : le Steam Direct Fee, sans contrepartie.
+
 ### Gestion stricte du budget
 - Coût autorisé par défaut : **0 €**.
 - Aucun abonnement payant, achat d'asset, plugin payant, publicité, serveur, nom de domaine ou frais de boutique sans approbation préalable.
