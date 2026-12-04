@@ -1,9 +1,12 @@
-# Propriétaire des fichiers sensibles (CI, sécurité, licences, outils).
+# Propriétaire des fichiers sensibles (CI, sécurité, licences, outils, réseau du prototype web).
 # Ne pas activer « Require review from Code Owners » tant qu'il n'y a qu'un propriétaire :
 # il ne peut pas approuver sa propre PR et main serait bloquée.
-/.github/ @zallyx62
-/SECURITY.md @zallyx62
-/LICENSE @zallyx62
-/LICENSE-ARTWORK.md @zallyx62
-/LICENCE_DISTRIBUTION.md @zallyx62
-/Tools/ @zallyx62
+# 4 déc. 2026 : @zallyx62 n'existe pas sur GitHub (compte réel : @zouavi). Un nom inexistant
+# pourrait être réservé par un tiers, qui deviendrait alors propriétaire de ces fichiers.
+/.github/ @zouavi
+/SECURITY.md @zouavi
+/LICENSE @zouavi
+/LICENSE-ARTWORK.md @zouavi
+/LICENCE_DISTRIBUTION.md @zouavi
+/Tools/ @zouavi
+/prototype-web/net.js @zouavi
