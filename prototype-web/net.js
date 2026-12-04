@@ -8,12 +8,19 @@
    =================================================================== */
 const SIG_DEF = 'wss://0.peerjs.com:443/peerjs?key=peerjs';
 const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }];
+// 4 déc. 2026 — durcissement : un serveur de signalisation personnalisé doit être en wss://
+// (chiffré) ou en boucle locale ; le paramètre d'URL ?sig= n'est accepté qu'en boucle locale
+// (un lien piégé ne peut plus rediriger les joueurs vers un serveur tiers).
+const SIG_LOOP = /^ws:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?([/?]|$)/i;
+const sigOk = (u, fromUrl) => typeof u === 'string' && u.length <= 300 && !/\s/.test(u) && (SIG_LOOP.test(u) || (!fromUrl && /^wss:\/\/[^/?#]+/i.test(u)));
+// identifiants de signalisation : aléa cryptographique (Math.random est prévisible)
+const srid = n => { const c = 'abcdefghjkmnpqrstuvwxyz23456789', a = new Uint8Array(n); let s = ''; try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < n; i++) a[i] = Math.random() * 256 | 0; } for (let i = 0; i < n; i++) s += c[a[i] % c.length]; return s; };
 
 const Rtc = {
   kind: 'rtc', me: '', tok: '', roomId: '', cap: 16, url: SIG_DEF, sig: null, gs: null, greeter: false, up: false, peers: new Map(), mic: null, jres: null, ht: 0, tries: 0, lastGr: 0,
   start() {
-    let u = QS.get('sig') || store.get('sigurl', '') || SIG_DEF; if (!/^wss?:\/\//.test(u)) u = SIG_DEF; if (!u.includes('?')) u += '?key=peerjs'; this.url = u;
-    this.me = 'p' + rid(14); this.tok = rid(12);
+    const qs = QS.get('sig'); let u = SIG_DEF; if (sigOk(qs, true)) u = qs; else { const sv = store.get('sigurl', ''); if (sigOk(sv, false)) u = sv; } if (!u.includes('?')) u += '?key=peerjs'; this.url = u;
+    this.me = 'p' + srid(14); this.tok = srid(12);
     return new Promise(res => {
       let done = false; const fin = ok => { if (!done) { done = true; res(ok); } };
       const open = () => { this.sig = this.sock(this.me, this.tok, m => this.onSig(m), () => { this.up = true; fin(true); if (this.roomId) this.claim(); }, () => { this.up = false; fin(false); setTimeout(open, 6000); }); };
@@ -23,7 +30,7 @@ const Rtc = {
   },
   sock(id, tok, onmsg, onopen, onfail) {
     let ws, hb, dead = false; const fail = why => { if (dead) return; dead = true; clearInterval(hb); onfail(why); };
-    try { ws = new WebSocket(this.url + '&id=' + encodeURIComponent(id) + '&token=' + tok + '&version=1.5.5'); } catch (e) { setTimeout(() => fail('ERR'), 0); return null; }
+    try { ws = new WebSocket(this.url + '&id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(tok) + '&version=1.5.5'); } catch (e) { setTimeout(() => fail('ERR'), 0); return null; }
     ws.onopen = () => { hb = setInterval(() => { if (ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }, 5000); };
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (!m || typeof m !== 'object') return; if (m.type === 'OPEN') onopen(); else if (m.type === 'ID-TAKEN' || m.type === 'INVALID-KEY') { fail(m.type); try { ws.close(); } catch (_) { } } else if (m.type !== 'ERROR') onmsg(m); };
     ws.onclose = () => fail('CLOSE'); ws.onerror = () => { };
@@ -34,7 +41,7 @@ const Rtc = {
   // tente de devenir le point d'entrée de la salle ; sinon demande la liste des membres
   claim() {
     if (!this.up || !this.roomId) return; const r0 = this.roomId; this.closeG();
-    const g = this.sock(r0, rid(12), m => {
+    const g = this.sock(r0, srid(12), m => {
       if (m.type === 'OFFER' && m.payload && m.payload.k === 'hello' && this.roomId === r0 && typeof m.src === 'string') {
         const ids = [this.me]; for (const [id, p] of this.peers) if (p.open) ids.push(id);
         try { g.send(JSON.stringify({ type: 'ANSWER', dst: m.src, payload: ids.length >= this.cap ? { k: 'full' } : { k: 'members', ids } })); } catch (e) { }
