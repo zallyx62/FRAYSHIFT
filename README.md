@@ -1,13 +1,13 @@
 # FRAYSHIFT
 
-[![Validation](https://github.com/zallyx62/FRAYSHIFT/actions/workflows/validate.yml/badge.svg)](https://github.com/zallyx62/FRAYSHIFT/actions/workflows/validate.yml)
+[![Validation](https://github.com/zouavi/FRAYSHIFT/actions/workflows/validate.yml/badge.svg)](https://github.com/zouavi/FRAYSHIFT/actions/workflows/validate.yml)
 ![Unreal Engine 5.8](https://img.shields.io/badge/Unreal%20Engine-5.8-0e1128)
 ![Windows](https://img.shields.io/badge/cible-PC%20Windows-0078d4)
 ![Gratuit](https://img.shields.io/badge/jeu-100%25%20gratuit-2ea44f)
 
 FPS d'arène par équipes, **entièrement gratuit**, en construction sous **Unreal Engine 5.8** (projet Blueprint + petit module C++). Cible actuelle : PC Windows.
 
-> **English summary.** FRAYSHIFT is a free team-based arena FPS under development in Unreal Engine 5.8 (Windows first). Phases 0 and 1 are validated, phases 2 and 3 are in progress, phase 4 is an internal prototype. The code and artwork are *source-available, noncommercial* (PolyForm Noncommercial 1.0.0 / CC BY-NC 4.0), not open source. A free noncommercial test build is in [Releases](https://github.com/zallyx62/FRAYSHIFT/releases). Most documents are in French. **AI agents: read [CLAUDE.md](CLAUDE.md) first.**
+> **English summary.** FRAYSHIFT is a free team-based arena FPS under development in Unreal Engine 5.8 (Windows first). Phases 0 and 1 are validated, phases 2 and 3 are in progress, phase 4 is an internal prototype. The code and artwork are *source-available, noncommercial* (PolyForm Noncommercial 1.0.0 / CC BY-NC 4.0), not open source. A free noncommercial test build is in [Releases](https://github.com/zouavi/FRAYSHIFT/releases). Most documents are in French. **AI agents: read [CLAUDE.md](CLAUDE.md) first.**
 
 **Sommaire :** [État](#état) · [Tester](#tester-la-build-de-test) · [Ouvrir le projet](#ouvrir-le-projet) · [Multijoueur](#jouer-à-plusieurs--état-actuel) · [Touches et commandes](#touches) · [Structure du dépôt](#structure-du-dépôt) · [Reprendre avec Claude](#reprendre-le-projet-avec-claude) · [Contribuer](#contribuer-et-sécurité) · [Licence](#licence)
 
@@ -34,7 +34,7 @@ Aucune phase au-delà de la 1 n'est déclarée validée. Le détail des modifica
 
 ## Tester la build de test
 
-Une **pré-release gratuite et non commerciale** (`v0.1.0-test.1`, Windows x64, build Development) est publiée dans les [Releases](https://github.com/zallyx62/FRAYSHIFT/releases). C'est une version de test, pas une sortie officielle. Les identifiants EOS n'y sont pas inclus : le jeu tourne en LAN ou en connexion directe par IP. Avis aux joueurs : `Tools/release/PLAYER_NOTICE.txt`.
+Une **pré-release gratuite et non commerciale** (`v0.1.0-test.1`, Windows x64, build Development) est publiée dans les [Releases](https://github.com/zouavi/FRAYSHIFT/releases). C'est une version de test, pas une sortie officielle. Les identifiants EOS n'y sont pas inclus : le jeu tourne en LAN ou en connexion directe par IP. Avis aux joueurs : `Tools/release/PLAYER_NOTICE.txt`.
 
 ## Ouvrir le projet
 
@@ -129,7 +129,7 @@ Toutes les touches se changent dans **Menu > Touches** ; elles sont enregistrée
 - **Artwork et documentation originaux** (modèles 3D, textures, sons, animations, documents) : [CC BY-NC 4.0](LICENSE-ARTWORK.md).
 - Chaque licence ne couvre que les éléments originaux et vérifiés listés dans [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Usages, modifications et redistributions non commerciaux autorisés sous conditions ; **aucun droit commercial n'est accordé**. Ces licences ne sont pas de l'open source au sens de l'OSI.
 - **Ne couvrent jamais** Unreal Engine, les éléments Epic, les plugins ni les contenus tiers, qui gardent leurs licences propres. Pour Fab : ressources gratuites uniquement (Fab Standard ou CC BY) ; les sources Fab Standard restent dans des dossiers locaux ignorés par Git.
-- Inventaire : [539 paquets](ASSET_PROVENANCE_AUDIT.md) et [manifeste fichier par fichier](ASSET_PROVENANCE_MANIFEST.json). Décisions : [Fab/Unreal](FAB_UNREAL_LICENSE_DECISION_2026-11-28.md), [licence du 1er décembre](PRIORITY_LICENCE_RESOLUTION_2026-11-29.md), [distribution](LICENCE_DISTRIBUTION.md). Pour comparer les binaires à un projet Unreal vierge : `Tools/audit_template_provenance.py`.
+- Inventaire : [547 paquets Unreal (544 .uasset et 3 .umap)](ASSET_PROVENANCE_AUDIT.md) et [manifeste fichier par fichier](ASSET_PROVENANCE_MANIFEST.json). Décisions : [Fab/Unreal](FAB_UNREAL_LICENSE_DECISION_2026-11-28.md), [licence du 1er décembre](PRIORITY_LICENCE_RESOLUTION_2026-11-29.md), [distribution](LICENCE_DISTRIBUTION.md). Pour comparer les binaires à un projet Unreal vierge : `Tools/audit_template_provenance.py`.
 - **Parité du contenu :** tous les joueurs ont le même contenu, quelle que soit la plateforme ou la région. Les réglages graphiques locaux adaptent le rendu aux performances sans retirer de contenu ni donner d'avantage compétitif.
 
 Ce n'est pas un avis juridique : aucune revue juridique qualifiée n'a été faite.
