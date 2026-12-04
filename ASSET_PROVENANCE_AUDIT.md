@@ -130,3 +130,21 @@ The comparison described in section 5 was run against the exact UE 5.8 wizard la
 ## 9. Owner licence decision (1 December 2026)
 
 The owner decided on 1 Dec 2026 to classify the 206 remaining entries: the 123 modified Examples and the 8 added map packages are redistributed as modified Epic Examples under Unreal EULA section 5(b) only (`EPIC_EULA_TERMS_ONLY`, classifications `EPIC_EXAMPLE_DERIVATIVE_MODIFIED` and `EPIC_EXAMPLE_MAP_DATA_ADDED`); the 75 `Content/Rixe` files are original RIXE assets (`RIXE_ORIGINAL_OWNER_APPROVED`: 30 logic/input/UI Blueprints under PolyForm Noncommercial 1.0.0, 45 meshes, materials, textures and the RIXE map under CC BY-NC 4.0). Each entry carries a `clearance` field; `Tools/validate_project.py` enforces the licence per path. Sections 4 and 6 above describe the state before this decision. No qualified legal review was obtained; this is not legal advice.
+
+## 10. Current public-tree inventory — 4 December 2026
+
+The live `main` tree at commit `5ee68118187b8684e2f7f545b0b51792ca14d1e7` contains **547 Unreal packages: 544 `.uasset` and 3 `.umap`**. The current `ASSET_PROVENANCE_MANIFEST.json` contains 547 unique paths. Every current package path is present exactly once in the manifest, no manifest path is missing from the tree, and every recorded Git blob SHA-1 matches the current file at that path. This verifies inventory coverage and hash synchronisation; it does not by itself establish legal clearance.
+
+Current per-file classifications in the manifest:
+
+| Current classification | Files |
+|---|---:|
+| `EPIC_EXAMPLE_VERIFIED_EXACT` | 331 |
+| `EPIC_EXAMPLE_DERIVATIVE_MODIFIED` | 124 |
+| `EPIC_EXAMPLE_MAP_DATA_ADDED` | 16 |
+| `RIXE_ORIGINAL_OWNER_APPROVED` | 76 |
+| **Total** | **547** |
+
+The 76 RIXE-original entries are split into 31 software/logic assets under PolyForm Noncommercial 1.0.0 and 45 artwork/map assets under CC BY-NC 4.0. The remaining 471 entries are marked `EPIC_EULA_TERMS_ONLY`; they are not covered by either RIXE licence.
+
+**Historical-count clarification:** sections 1–9 and the manifest's `provenance_audit` field preserve the earlier 28 November / 1 December snapshots (539 files and the then-current 333 / 123 / 83 binary-comparison result). Those dated results are retained as audit history and are not the current inventory totals. The 4 December totals above come from comparing the live Git tree with every entry in the current manifest. Do not treat this inventory check as a new binary-provenance audit or as qualified legal advice.
