@@ -54,7 +54,7 @@ The owner decided on 2 Dec 2026 (in the working session) that FRAYSHIFT has **no
 - no paid gameplay advantage;
 - all content and all updates are free for every player.
 
-Cosmetics, if any, are unlocked through free gameplay (progression), under the same rules for everyone. Nothing is on sale and no payment system is planned.
+Cosmetics, if any, are unlocked through free gameplay (progression), under the same rules for everyone. Nothing is sold in-game; no store, premium currency or paid-content payment system is planned. The only permitted voluntary donations are external and reserved solely for the Steam Direct listing fee under section 8.
 
 The approved `spec/` rules and the generated `CAHIER_DES_CHARGES_RIXE.md` mirror were aligned with this decision in the 4 Dec 2026 documentation update; verify the mirror with `python Tools/split_spec.py check`.
 
