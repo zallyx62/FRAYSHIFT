@@ -12,7 +12,7 @@ The root `LICENSE` applies only to original software/source code whose necessary
 - Original UI logic Blueprints matching `Content/Rixe/UI/WBP_*.uasset`.
 - Original C++ game module source in `Source/**`.
 
-Owner decision of 1 December 2026: the 30 `Content/Rixe` software assets above are classified `RIXE_ORIGINAL_OWNER_APPROVED` / `POLYFORM_NONCOMMERCIAL_1_0_0` in `ASSET_PROVENANCE_MANIFEST.json` (authorship: owner account and Claude Code sessions for the owner; references only `/Engine/`, Epic template and `/Game/Rixe/` packages, which keep their own terms).
+Owner decision of 1 December 2026: the 31 `Content/Rixe` software assets currently classified in the manifest are classified `RIXE_ORIGINAL_OWNER_APPROVED` / `POLYFORM_NONCOMMERCIAL_1_0_0` in `ASSET_PROVENANCE_MANIFEST.json` (authorship: owner account and Claude Code sessions for the owner; references only `/Engine/`, Epic template and `/Game/Rixe/` packages, which keep their own terms).
 - Original source-code files in `prototype-web/**` (for example HTML/CSS/JavaScript), excluding image, audio, font, model and other artistic files.
 
 PolyForm is not being used here as a blanket licence for artwork, documents, Unreal Engine, Epic content, third-party plugins, third-party dependencies, or unverified material.
@@ -115,7 +115,7 @@ CC BY assets may be tracked in the public repository when the listing and the ex
 
 PolyForm Noncommercial applies only to original rights-cleared RIXE software. CC BY-NC 4.0 applies only to original rights-cleared RIXE artwork and documentation. Neither licence applies to Unreal Engine, Epic examples, Fab Standard assets, Fab CC BY assets, or other third-party content merely because the files are imported into the RIXE project.
 
-No Fab-origin asset is currently identified in the 539-entry Unreal package manifest. That statement is limited to the manifest's paths and metadata; package-internal dependencies have not been inspected and each new Fab asset must be registered individually.
+No Fab-origin asset is currently identified in the 547-entry Unreal package manifest (current inventory checked 4 Dec 2026). That statement is limited to the manifest's paths and metadata; package-internal dependencies have not been inspected and each new Fab asset must be registered individually.
 
 ## 6. Plugins declared in `fps.uproject`
 
@@ -137,7 +137,7 @@ The shared default in `Config/DefaultEditorPerProjectUserSettings.ini` sets `bAu
 
 The official RIXE release must provide the same base-game content and the same official cosmetic catalogue to all players. No paid-exclusive skin, paid cosmetic advantage, platform-exclusive catalogue, or region-exclusive official skin is permitted. Official cosmetics use the same availability and unlock rules for everyone. Local graphics presets may scale rendering for hardware performance, but must not withhold game content or create a competitive gameplay advantage. This is a product rule and does not change third-party asset licences or guarantee identical pixels across different hardware.
 
-The file-level inventory is maintained in `ASSET_PROVENANCE_MANIFEST.json`, with the human-readable status in `ASSET_PROVENANCE_AUDIT.md`. The manifest currently covers all 539 `.uasset` / `.umap` files in the audited Git tree. Since 1 Dec 2026 every entry has a classification, licence and redistribution status (333 + 131 Epic Examples under the Unreal EULA only, 75 RIXE originals); the CI checks coverage, file size and Git blob hash so changed/new assets cannot silently inherit a prior status.
+The file-level inventory is maintained in `ASSET_PROVENANCE_MANIFEST.json`, with the human-readable status in `ASSET_PROVENANCE_AUDIT.md`. On 4 Dec 2026 the manifest covers all 547 current `.uasset` / `.umap` files (544 `.uasset`, 3 `.umap`): 331 exact Epic Examples, 124 modified Epic Examples, 16 added map-data packages, and 76 RIXE-original assets (31 PolyForm Noncommercial software assets and 45 CC BY-NC artwork/map assets). Thus 471 files are marked for Epic EULA terms only and 76 for the applicable RIXE licence. The 1 Dec binary-comparison table above is a historical 539-file snapshot; it is retained as such. CI checks current path coverage, file size and Git blob hash so changed/new assets cannot silently inherit a prior status.
 
 ## 9. Release evidence still required
 
