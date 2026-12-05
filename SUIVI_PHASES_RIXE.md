@@ -1,6 +1,6 @@
 # RIXE — Suivi vérifiable des phases
 
-**Dernière mise à jour :** 4 décembre 2026  
+**Dernière mise à jour :** 5 décembre 2026  
 **Dépôt canonique :** `zouavi/FRAYSHIFT` (anciennement `zallyx62/FRAYSHIFT` et `zallyx62/fps-` ; les anciennes URL redirigent)  
 **Référence fonctionnelle :** `spec/INDEX.md` et les fichiers `spec/*.md`. `CAHIER_DES_CHARGES_RIXE.md` est un miroir généré ; ne pas l'éditer directement.
 
@@ -88,24 +88,24 @@ GitHub renvoie `protected=false` pour les deux branches et aucun ruleset n'est p
 
 ## État courant vérifié sur GitHub — 5 décembre 2026
 
-Contrôle effectué après la fusion de la PR #173. Le dépôt canonique est désormais \`zouavi/FRAYSHIFT\`.
+Contrôle effectué après la fusion de la PR #173. Le dépôt canonique est désormais `zouavi/FRAYSHIFT`.
 
 | Élément | État vérifié |
 |---|---|
-| \`main\` | \`15a9d19d609f1adf5832029cd29ef8c3594972fe\` |
-| \`jeu-unreal\` | SHA identique à \`main\` au moment du contrôle |
-| Rulesets | \`Protect main\`, \`Protect jeu-unreal\` et \`Protect tags\` actifs |
-| Protection de \`main\` et \`jeu-unreal\` | \`protected=true\` |
+| `main` | `15a9d19d609f1adf5832029cd29ef8c3594972fe` |
+| `jeu-unreal` | SHA identique à `main` au moment du contrôle |
+| Rulesets | `Protect main`, `Protect jeu-unreal` et `Protect tags` actifs |
+| Protection de `main` et `jeu-unreal` | `protected=true` |
 | Pull requests ouvertes | 0 au moment du contrôle |
-| Branches distantes | 8 au total : \`main\`, \`jeu-unreal\` et six branches de travail |
+| Branches distantes | 8 au total : `main`, `jeu-unreal` et six branches de travail |
 
-Branches de travail présentes au moment du contrôle : \`chore/git-lfs-tracking\`, \`ci/workflow-timeouts\`, \`claude/decision-online-modes\`, \`claude/phase3-group\`, \`claude/phase4-public-lobby\` et \`docs/agent-eos-status-2026-12-05\`. Leur présence ne dit pas si leur contenu doit être conservé, fusionné ou supprimé ; comparer chaque branche avec \`main\` avant toute décision.
+Branches de travail présentes au moment du contrôle : `chore/git-lfs-tracking`, `ci/workflow-timeouts`, `claude/decision-online-modes`, `claude/phase3-group`, `claude/phase4-public-lobby` et `docs/agent-eos-status-2026-12-05`. Leur présence ne dit pas si leur contenu doit être conservé, fusionné ou supprimé ; comparer chaque branche avec `main` avant toute décision.
 
 Validations associées au commit courant :
 
-- [Validation de \`main\` — exécution 47564456895](https://github.com/zouavi/FRAYSHIFT/actions/runs/47564456895) : réussie.
+- [Validation de `main` — exécution 47564456895](https://github.com/zouavi/FRAYSHIFT/actions/runs/47564456895) : réussie.
 - [Synchronisation du miroir — exécution 47564456881](https://github.com/zouavi/FRAYSHIFT/actions/runs/47564456881) : réussie.
-- [Validation de \`jeu-unreal\` — exécution 47564475219](https://github.com/zouavi/FRAYSHIFT/actions/runs/47564475219) : réussie.
+- [Validation de `jeu-unreal` — exécution 47564475219](https://github.com/zouavi/FRAYSHIFT/actions/runs/47564475219) : réussie.
 
 Ces workflows vérifient les contrôles statiques et outils configurés dans le dépôt. Ils ne compilent pas Unreal, ne prouvent pas la compilation des Blueprints, ne vérifient pas une build Windows récente et ne démontrent pas le jeu sur deux machines ou sur Internet.
 
@@ -520,7 +520,7 @@ Scope: audit section 6 item 9 (M3). Branch `phase2/m3-weapon-index`, based on `m
 
 ### Working-tree decision before this change
 
-The editor checkout still held five locally modified, never-committed assets of unverified origin (`BP_ShooterCharacter`, `BP_ShooterNPC`, `BP_RixeGameInstance`, `WBP_RixeMenu`, `BP_ShooterProjectileBase`, saved 25 Nov 2026 00:24; see sections 15–17). M3 must edit `BP_ShooterCharacter`, and binary assets cannot separate those unknown edits from new work. They were backed up with checksums to `D:\RIXE_Backups\uncommitted-assets-2026-11-25\` (copies verified byte-identical), and the checkout was reset to `main`. A string comparison of the binaries showed that the local `BP_ShooterCharacter` had lost the `Event Tick` that drives aim, scope and HUD bars (`ReceiveTick` present on `main`, absent locally); the committed version, which was already tested in build `29780b3`, is the baseline. The backup lets the owner restore them if they were intended.
+The editor checkout still held five locally modified, never-committed assets of unverified origin (`BP_ShooterCharacter`, `BP_ShooterNPC`, `BP_RixeGameInstance`, `WBP_RixeMenu`, `BP_ShooterProjectileBase`, saved 25 Nov 2026 00:24; see sections 15–17). M3 must edit `BP_ShooterCharacter`, and binary assets cannot separate those unknown edits from new work. They were backed up with checksums to `D:\RIXE_Backups\uncommitted-assets-2026-11-25` (copies verified byte-identical), and the checkout was reset to `main`. A string comparison of the binaries showed that the local `BP_ShooterCharacter` had lost the `Event Tick` that drives aim, scope and HUD bars (`ReceiveTick` present on `main`, absent locally); the committed version, which was already tested in build `29780b3`, is the baseline. The backup lets the owner restore them if they were intended.
 
 ### Change (code commit `1c4ae92`; only `BP_ShooterCharacter` and `BP_ShooterPlayerController`)
 
@@ -743,7 +743,7 @@ Helper `Saved/rixe_i14_test.py` (not shipped; modes `census`, `aim`, `fire`, `am
 - The harness misses projectiles that hit a wall within one frame (~8 fps PIE with 3 windows), so counts were taken while aiming at the open sky.
 - Single machine; no Internet or latency test; no dedicated server.
 - Editor incidents:
-  - At session start, 6 assets that differed from `main` after a save were backed up to `D:\RIXE_Backups\dirty-editor-assets-2026-11-25-item14\` (with SHA256SUMS), restored from git and reloaded. Graph reads through the MCP mark Blueprints dirty, which is the likely cause.
+  - At session start, 6 assets that differed from `main` after a save were backed up to `D:\RIXE_Backups\dirty-editor-assets-2026-11-25-item14` (with SHA256SUMS), restored from git and reloaded. Graph reads through the MCP mark Blueprints dirty, which is the likely cause.
   - The editor crashed once ("pure virtual function call") when a package was reloaded while its Blueprint editor was open. The crash report was not sent. No saved work was lost.
 
 **Next verifiable action:** audit item 14b (authority-only replicated weapons), or item 15 (L14), as the owner prefers. The queued owner-decision items (L2, L13, respawn delay) are unchanged.
@@ -1491,7 +1491,7 @@ These defects are recorded as **not reproduced** on the current code. The earlie
 
 **Test:** `Tools/packaged_listen_restart_test.py --build D:/RIXE_Builds/dev-5df9d3e/Windows --travels 2 --tag p49` on one PC (loopback): packaged listen host + packaged client, two server travels.
 - Result: `travels=2 host_listens=3 client_welcomes=3 bad_lines=0` — PASSED. The scan for `NetworkFailure`, `TravelFailure`, `Connection TIMED OUT`, `Blueprint Runtime Error` and `Accessed None` found nothing in either log, across the pawn spawns and the two travels (the real weapon resolve windows of section 49).
-- Logs (local): `p49_host.log`, `p49_client.log` under `D:\RIXE_Builds\dev-5df9d3e\Windowsps\Saved\Logs\`.
+- Logs (local): `p49_host.log`, `p49_client.log` under `D:\RIXE_Builds\dev-5df9d3e\Windowsps\Saved\Logs`.
 
 **Not verified / limitations:**
 - No input was driven in the packaged run: no shot, swap or reload, so the predicted HUD value (section 48) and the guarded swap (section 49) are not exercised in the packaged build, only shown not to break startup, listen, join and travel.
@@ -1878,7 +1878,7 @@ These targets are engineering starting points, not owner-approved product rules.
 **Runs** (one PC, loopback, OnlineSubsystem Null, UE bundled Python 3):
 - `Tools/packaged_listen_restart_test.py --travels 2 --tag p59`: `travels=2 host_listens=3 client_welcomes=3 bad_lines=0`, PASSED.
 - `Tools/packaged_late_join_test.py --tag latejoin3`: `host_alive=True host_listens=3 host_travels=2 host_joins=3 welcomes_A=1 welcomes_B=2`, 0 script errors, 0 network errors, PASSED. Client A joined 41.7 s into a running match and was killed; client B joined 16.0 s into a running match, then followed a match restart (rejoined 1.6 s after the new listen).
-- Logs in `D:\RIXE_Builds\dev-d8fc02b\Windows\fps\Saved\Logs\` (`p59_*`, `latejoin3_*`), not committed.
+- Logs in `D:\RIXE_Builds\dev-d8fc02b\Windows\fps\Saved\Logs` (`p59_*`, `latejoin3_*`), not committed.
 
 **Not verified / limits:** same as section 59 (one PC, loopback, no EOS, idle clients, log-based checks). The build predates the crosshair change of section 60 (`main` `1a71d8a`). Doors are in the build but were not used by these idle clients.
 
