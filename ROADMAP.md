@@ -4,7 +4,7 @@
 
 FRAYSHIFT is a free team-based arena FPS. There is no paid content of any kind: no paid skins, cosmetics, DLC, packs, loot boxes, premium currency or paid gameplay advantages. All official content and updates are free.
 
-The free, non-commercial Windows test build was published on 1 December 2026 as [v0.1.0-test.1](https://github.com/zouavi/FRAYSHIFT/releases/tag/v0.1.0-test.1). It is a playable prototype, not a finished game or alpha, and was built from commit \`27b98e4\`. It predates the current \`main\` branch.
+The free, non-commercial Windows test build was published on 1 December 2026 as [v0.1.0-test.1](https://github.com/zouavi/FRAYSHIFT/releases/tag/v0.1.0-test.1). It is a playable prototype, not a finished game or alpha, and was built from commit `27b98e4`. It predates the current `main` branch.
 
 ## Mandatory development sequence
 
@@ -34,6 +34,6 @@ The free, non-commercial Windows test build was published on 1 December 2026 as 
 
 Community protection (mute, block, simple reporting and anti-spam) is prepared in phase 3 and reinforced in phase 4, before public matchmaking is opened.
 
-Everything else in \`spec/\` remains scheduled according to its dependencies. The existence of an approved feature in the specification does not mean that it is already implemented or part of the current test build.
+Everything else in `spec/` remains scheduled according to its dependencies. The existence of an approved feature in the specification does not mean that it is already implemented or part of the current test build.
 
 For verified test evidence, blockers and the next actions, see [SUIVI_PHASES_RIXE.md](SUIVI_PHASES_RIXE.md). For task workflow and the document map, see [DEVELOPMENT.md](DEVELOPMENT.md).
