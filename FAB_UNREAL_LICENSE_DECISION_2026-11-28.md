@@ -49,7 +49,7 @@ Pour RIXE, ce point renforce le choix des deux types actuellement proposés par 
 
 ## Inventaire des actifs Fab
 
-Aucun asset Fab n'est actuellement identifié dans le manifeste des 539 paquets Unreal de RIXE. Cet énoncé est limité aux chemins et empreintes disponibles dans le manifeste ; les nouveaux téléchargements doivent être ajoutés au registre individuellement.
+Aucun asset Fab n'est actuellement identifié dans le manifeste des paquets Unreal de RIXE (547 paquets au 4 décembre 2026, tous classés ; 539 à la date de cette décision). Cet énoncé est limité aux chemins et empreintes disponibles dans le manifeste ; les nouveaux téléchargements doivent être ajoutés au registre individuellement.
 
 Pour chaque nouvel asset, consigner au minimum :
 - nom du produit et de l'éditeur ;
@@ -70,4 +70,4 @@ Pour chaque nouvel asset, consigner au minimum :
 - Contenu gratuit Epic sur Fab : https://dev.epicgames.com/documentation/unreal-engine/free-epic-games-content-for-unreal-engine?lang=en-US
 - Réponse publique historique d'Epic sur CC BY : https://forums.unrealengine.com/t/licensing-and-eula-of-engine/108354
 
-Cette décision donne une procédure pratique pour utiliser des modèles gratuits ; elle ne transforme pas les 539 paquets historiques non vérifiés en ressources dont la provenance serait démontrée.
+Cette décision donne une procédure pratique pour utiliser des modèles gratuits. Les paquets historiques ont depuis été classés (décision du propriétaire du 1er décembre 2026, `ASSET_PROVENANCE_AUDIT.md`) ; la présente décision ne démontre pas à elle seule la provenance d'un asset.
