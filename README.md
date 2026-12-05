@@ -15,18 +15,18 @@ FRAYSHIFT is free for every player: there are no paid skins, cosmetics, DLC, pac
 
 <https://github.com/zouavi/FRAYSHIFT/releases/tag/v0.1.0-test.1>
 
-The currently published Windows x64 test build is **v0.1.0-test.1**, published on 1 December 2026. It was built from commit \`27b98e4\` in Development configuration. **It is older than the current \`main\` branch and does not include every feature that has since been developed in the repository.**
+The currently published Windows x64 test build is **v0.1.0-test.1**, published on 1 December 2026. It was built from commit `27b98e4` in Development configuration. **It is older than the current `main` branch and does not include every feature that has since been developed in the repository.**
 
 ### Install and launch
 
-1. Download \`FRAYSHIFT-test-27b98e4-win64.zip\` from the release and extract the whole folder.
-2. Run \`fps.exe\`.
+1. Download `FRAYSHIFT-test-27b98e4-win64.zip` from the release and extract the whole folder.
+2. Run `fps.exe`.
 3. The game starts in the arena with bots. Press **M** to open the menu.
 4. Windows SmartScreen may warn because the build is unsigned. Only proceed when the archive came from the official FRAYSHIFT release and its SHA-256 matches the value below.
 
 SHA-256:
 
-\`b1cf4fc8647120256c80cb8b0bb1fe14aa2f9531d51572a98d314ea4b985e897\`
+`b1cf4fc8647120256c80cb8b0bb1fe14aa2f9531d51572a98d314ea4b985e897`
 
 ### What is included in this build
 
@@ -47,7 +47,7 @@ For the exact test record and limitations, see the [published release notes](htt
 
 ## Project status
 
-**Status checked: 5 December 2026.** The table below describes the development project on \`main\`, not the older downloadable test build.
+**Status checked: 5 December 2026.** The table below describes the development project on `main`, not the older downloadable test build.
 
 | Phase | Scope | Status |
 |---|---|---|
@@ -68,7 +68,7 @@ The development project requires:
 - Windows and Visual Studio with the C++ components required by Unreal Engine.
 - A local clone of this repository.
 
-Then open \`fps.uproject\` at the repository root in Unreal Editor. The project currently uses a **listen-server** model: one player hosts a session. A dedicated-server target has not been produced.
+Then open `fps.uproject` at the repository root in Unreal Editor. The project currently uses a **listen-server** model: one player hosts a session. A dedicated-server target has not been produced.
 
 See [DEVELOPMENT.md](DEVELOPMENT.md) before changing the project. CI checks repository consistency and tools; a green CI result does not mean Unreal has compiled the project or that multiplayer has been tested over the Internet.
 
@@ -89,13 +89,13 @@ Most detailed project documents are currently written in French. The short proje
 
 ## Repository layout
 
-- \`Content/\` — Unreal maps, Blueprints and assets.
-- \`Source/\` — C++ game module.
-- \`Config/\` — shared Unreal project configuration.
-- \`Tools/\` — validation, asset-generation and test scripts.
-- \`spec/\` — authoritative feature specification and decisions.
-- \`.github/\` — CI workflows, repository rules and issue/PR templates.
-- \`.claude/\` and \`CLAUDE.md\` — Claude Code project instructions and agent workflows.
+- `Content/` — Unreal maps, Blueprints and assets.
+- `Source/` — C++ game module.
+- `Config/` — shared Unreal project configuration.
+- `Tools/` — validation, asset-generation and test scripts.
+- `spec/` — authoritative feature specification and decisions.
+- `.github/` — CI workflows, repository rules and issue/PR templates.
+- `.claude/` and `CLAUDE.md` — Claude Code project instructions and agent workflows.
 
 ## Contributing and security
 
