@@ -55,11 +55,11 @@ Voir les [notes de publication](https://github.com/zouavi/FRAYSHIFT/releases/tag
 | 0 | Sécurisation du dépôt et état de référence vérifié | Validée |
 | 1 | Première boucle FPS jouable sous Windows | Validée |
 | 2 | Combat, autorité serveur et fondations réseau | En cours, non validée |
-| 3 | Epic Online Services et parties privées | En cours, non validée |
+| 3 | EOS, invitations et groupes privés intégrés dans le code ; validation complète restante | Implémentation intégrée, phase non validée |
 | 4 | Matchmaking public et contenu de lancement | Prototype interne, non validé |
 | 5 à 9 | Données persistantes, qualité, version PC complète, Steam Deck et consoles | Non commencées |
 
-**Seules les phases 0 et 1 sont officiellement validées.** La phase 4 est un prototype interne : ce n'est pas un matchmaking public ouvert.
+**Seules les phases 0 et 1 sont officiellement validées.** Les systèmes EOS (connexion, P2P, invitations, groupes privés) sont intégrés dans le code de `main` et ont passé plusieurs tests contrôlés PC + machine virtuelle. La phase 3 reste toutefois non validée : des essais sur deux PC/réseaux distincts et d'autres critères de validation restent à effectuer. La phase 4 est un prototype interne : ce n'est pas un matchmaking public ouvert.
 
 Consulter la [feuille de route](ROADMAP.md) pour l'ordre des phases et le [suivi vérifiable](SUIVI_PHASES_RIXE.md) pour les tests, les preuves et les blocages.
 
