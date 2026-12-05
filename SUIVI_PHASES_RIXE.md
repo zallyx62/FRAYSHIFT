@@ -30,7 +30,7 @@ Les workflows verts attestent uniquement les contrôles statiques et tests d'out
 
 **Mise à jour du 29 novembre 2026 :** les rulesets de `.github/rulesets/` ont été importés ; `main` et `jeu-unreal` renvoient `protected=true`. Le relevé ci-dessus est historique ; l'état courant et les contrôles à refaire sont dans `GITHUB_BRANCH_PROTECTION.md`.
 
-## 1c. État courant vérifié sur GitHub — 4 décembre 2026
+## 1c. Snapshot GitHub du 4 décembre 2026 (historique, remplacé par le contrôle du 5 décembre)
 
 - Branche canonique `main` : `5ee68118187b8684e2f7f545b0b51792ca14d1e7`.
 - Branche miroir `jeu-unreal` : SHA identique à `main` au moment du contrôle.
@@ -84,6 +84,33 @@ La règle du cahier des charges reste inchangée : `main` est la branche canoniq
 GitHub renvoie `protected=false` pour les deux branches et aucun ruleset n'est présent dans la réponse de l'API. L'intégration ne permet pas de lire le point de terminaison détaillé de protection. La protection côté serveur n'est donc pas confirmée : ne jamais présenter ces branches comme protégées.
 
 **Mise à jour du 29 novembre 2026 :** cette limite est levée (protections actives, voir `GITHUB_BRANCH_PROTECTION.md`) ; elle est conservée ici comme historique.
+
+
+## État courant vérifié sur GitHub — 5 décembre 2026
+
+Contrôle effectué après la fusion de la PR #173. Le dépôt canonique est désormais \`zouavi/FRAYSHIFT\`.
+
+| Élément | État vérifié |
+|---|---|
+| \`main\` | \`15a9d19d609f1adf5832029cd29ef8c3594972fe\` |
+| \`jeu-unreal\` | SHA identique à \`main\` au moment du contrôle |
+| Rulesets | \`Protect main\`, \`Protect jeu-unreal\` et \`Protect tags\` actifs |
+| Protection de \`main\` et \`jeu-unreal\` | \`protected=true\` |
+| Pull requests ouvertes | 0 au moment du contrôle |
+| Branches distantes | 8 au total : \`main\`, \`jeu-unreal\` et six branches de travail |
+
+Branches de travail présentes au moment du contrôle : \`chore/git-lfs-tracking\`, \`ci/workflow-timeouts\`, \`claude/decision-online-modes\`, \`claude/phase3-group\`, \`claude/phase4-public-lobby\` et \`docs/agent-eos-status-2026-12-05\`. Leur présence ne dit pas si leur contenu doit être conservé, fusionné ou supprimé ; comparer chaque branche avec \`main\` avant toute décision.
+
+Validations associées au commit courant :
+
+- [Validation de \`main\` — exécution 47564456895](https://github.com/zouavi/FRAYSHIFT/actions/runs/47564456895) : réussie.
+- [Synchronisation du miroir — exécution 47564456881](https://github.com/zouavi/FRAYSHIFT/actions/runs/47564456881) : réussie.
+- [Validation de \`jeu-unreal\` — exécution 47564475219](https://github.com/zouavi/FRAYSHIFT/actions/runs/47564475219) : réussie.
+
+Ces workflows vérifient les contrôles statiques et outils configurés dans le dépôt. Ils ne compilent pas Unreal, ne prouvent pas la compilation des Blueprints, ne vérifient pas une build Windows récente et ne démontrent pas le jeu sur deux machines ou sur Internet.
+
+**Sécurité GitHub :** l'état de Secret Scanning, Push Protection, Dependabot alerts et Private vulnerability reporting n'a pas pu être lu via l'intégration disponible. Ces paramètres restent à confirmer directement dans GitHub Settings ; leur état n'est pas présumé actif ou inactif.
+
 
 ## 2. Autorité de la spécification
 
