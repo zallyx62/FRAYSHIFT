@@ -1,41 +1,49 @@
-# RIXE — protection des branches GitHub
+# FRAYSHIFT — GitHub branch protection
 
-**État vérifié le 29 novembre 2026 : ACTIVE pour `main` et `jeu-unreal`.** L'API de lecture retourne `protected=true` pour les deux branches. Les rulesets viennent des fichiers de [`.github/rulesets/`](.github/rulesets/README.md), importés manuellement dans les paramètres du dépôt.
+**Last verified: 5 December 2026.** The repository API currently reports the two branches as protected, and all three repository rulesets are active.
 
-Non vérifié depuis le dépôt (la connexion des assistants n'a pas accès aux endpoints d'administration) : le ruleset des tags, les options Code security (Secret scanning, Push protection, Dependabot alerts, Private vulnerability reporting) et le bon fonctionnement du miroir après activation. À contrôler dans Settings.
+## Current state
 
-## Configuration appliquée
-
-### main
-
-- Pull request obligatoire (0 approbation requise, propriétaire unique).
-- Check obligatoire : `Static checks and asset-generator smoke tests`, branche à jour avant fusion.
-- Conversations résolues avant fusion.
-- Force-push et suppression interdits.
-- Aucun bypass.
-- Ne pas activer la revue obligatoire des Code Owners tant qu'il n'y a qu'un propriétaire : il ne peut pas approuver sa propre PR.
-
-### jeu-unreal — miroir automatique de main
-
-- Force-push et suppression interdits.
-- Aucune règle PR : `.github/workflows/sync-mirror.yml` pousse en fast-forward avec `GITHUB_TOKEN`, ce qui reste autorisé.
-- Ne pas ajouter de règle PR sans bypass limité à GitHub Actions, sinon le miroir ne pourrait plus avancer.
-
-### Tags
-
-- Suppression, modification et force-push interdits (`.github/rulesets/protect-tags.json`).
-
-## Contrôles à faire après un changement de règle
-
-1. Lancer le workflow `Keep jeu-unreal synchronized with main` : il doit rester vert.
-2. Vérifier dans Settings → Rules → Rulesets que les rulesets sont `Active`.
-3. Vérifier que `protected=true` pour `main` et `jeu-unreal`.
-
-## État de contrôle
-
-| Cible | État observé le 29/11/2026 |
+| Target | Observed state |
 |---|---|
-| main | protected=true |
-| jeu-unreal | protected=true ; synchronisée avec main (SHA identiques ; à revérifier après chaque fusion) |
-| tags | non vérifiable via l'API disponible |
-| Code security | non vérifiable via l'API disponible |
+| \`main\` | Protected; pull request required; static CI check required; force-push and deletion prohibited |
+| \`jeu-unreal\` | Protected against force-push and deletion; automatic fast-forward mirror of \`main\` |
+| Tags | Active ruleset prohibits deletion, updates and non-fast-forward changes |
+
+Active rulesets, verified from GitHub:
+
+- \`Protect main\` — active
+- \`Protect jeu-unreal\` — active
+- \`Protect tags\` — active
+
+Current branch heads at the time of this check:
+
+- \`main\`: \`15a9d19d609f1adf5832029cd29ef8c3594972fe\`
+- \`jeu-unreal\`: same SHA; mirror synchronized
+
+## Main branch rules
+
+- Changes must go through a pull request.
+- No approval is required because the repository currently has a single owner.
+- Required status check: \`Static checks and asset-generator smoke tests\`.
+- The branch must be up to date before merging.
+- Review conversations must be resolved.
+- Force-push and branch deletion are prohibited.
+- No bypass actor is configured.
+
+## Mirror branch rules
+
+\`jeu-unreal\` is not a development branch. The \`sync-mirror.yml\` workflow advances it by fast-forward after a change to \`main\`, then dispatches repository validation against the mirror. Do not add a pull-request requirement to this branch unless the workflow's narrowly scoped permission to update it is deliberately redesigned and tested.
+
+## Security settings not verified here
+
+The repository connector does not expose the settings needed to confirm the current state of Secret Scanning, Push Protection, Dependabot alerts or private vulnerability reporting. This is **unverified**, not a claim that those features are disabled. Check them in GitHub **Settings → Code security and analysis**.
+
+## Recheck after changing rules
+
+1. Confirm all three rulesets show **Active** in **Settings → Rules → Rulesets**.
+2. Check that \`main\` and \`jeu-unreal\` remain protected.
+3. Run **Keep jeu-unreal synchronized with main** and confirm the two branch SHAs match.
+4. Confirm the required validation check still has the exact name configured in \`.github/workflows/validate.yml\`.
+
+The repository rule definitions are stored in [\`.github/rulesets/\`](.github/rulesets/README.md). Their presence in Git does not by itself apply them; the live GitHub settings remain authoritative.
