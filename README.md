@@ -2,118 +2,121 @@
 
 [![Validation](https://github.com/zouavi/FRAYSHIFT/actions/workflows/validate.yml/badge.svg)](https://github.com/zouavi/FRAYSHIFT/actions/workflows/validate.yml)
 ![Unreal Engine 5.8](https://img.shields.io/badge/Unreal%20Engine-5.8-0e1128)
-![Windows](https://img.shields.io/badge/Platform-Windows%20PC-0078d4)
-![Free game](https://img.shields.io/badge/Game-Free-2ea44f)
+![Cible Windows](https://img.shields.io/badge/Cible-PC%20Windows-0078d4)
+![Jeu gratuit](https://img.shields.io/badge/Jeu-100%25%20gratuit-2ea44f)
 
-**FRAYSHIFT is a free team-based arena FPS in development with Unreal Engine 5.8.** The first target is Windows PC. This repository contains the game project, development tools and project documentation.
+**FRAYSHIFT est un FPS d'arène par équipes, entièrement gratuit, en développement sous Unreal Engine 5.8.** La première cible est le PC Windows. Ce dépôt contient le projet Unreal, ses outils et sa documentation.
 
-FRAYSHIFT is free for every player: there are no paid skins, cosmetics, DLC, packs, premium currency or paid gameplay advantages.
+Aucun contenu payant n'est prévu : ni skins payants, ni cosmétiques payants, ni DLC, ni packs, ni monnaie premium, ni avantage payant.
 
-> **English summary:** FRAYSHIFT is a free team-based arena FPS under development in Unreal Engine 5.8. Windows PC comes first. The current public download is an early, non-commercial test build, not a finished game or alpha. The project is source-available under non-commercial terms, not OSI-approved open source.
+> **English summary:** FRAYSHIFT is a free team-based arena FPS in development with Unreal Engine 5.8. Windows PC comes first. The current public download is an early non-commercial test build, not a finished game or alpha. The project is source-available under non-commercial terms, not OSI-approved open source.
 
-## Play the public test build
+## Télécharger et essayer le jeu
 
-<https://github.com/zouavi/FRAYSHIFT/releases/tag/v0.1.0-test.1>
+**[Télécharger la version de test Windows — v0.1.0-test.1](https://github.com/zouavi/FRAYSHIFT/releases/tag/v0.1.0-test.1)**
 
-The currently published Windows x64 test build is **v0.1.0-test.1**, published on 1 December 2026. It was built from commit `27b98e4` in Development configuration. **It is older than the current `main` branch and does not include every feature that has since been developed in the repository.**
+Cette pré-version Windows x64 a été publiée le **1er décembre 2026**. Elle a été construite à partir du commit **27b98e4**, en configuration Development.
 
-### Install and launch
+**Important : cette build est plus ancienne que la branche principale actuelle.** Elle ne contient donc pas nécessairement les fonctionnalités qui ont été développées depuis dans le dépôt.
 
-1. Download `FRAYSHIFT-test-27b98e4-win64.zip` from the release and extract the whole folder.
-2. Run `fps.exe`.
-3. The game starts in the arena with bots. Press **M** to open the menu.
-4. Windows SmartScreen may warn because the build is unsigned. Only proceed when the archive came from the official FRAYSHIFT release and its SHA-256 matches the value below.
+### Installation
 
-SHA-256:
+1. Télécharger l'archive **FRAYSHIFT-test-27b98e4-win64.zip** depuis la release officielle et extraire l'intégralité du dossier.
+2. Lancer **fps.exe**.
+3. Le joueur arrive dans l'arène avec des bots. Appuyer sur **M** pour ouvrir le menu.
+4. Windows SmartScreen peut afficher un avertissement, car la build n'est pas signée. Ne continuer que si le fichier provient de la release officielle et si son empreinte SHA-256 correspond à celle-ci :
 
-`b1cf4fc8647120256c80cb8b0bb1fe14aa2f9531d51572a98d314ea4b985e897`
+**b1cf4fc8647120256c80cb8b0bb1fe14aa2f9531d51572a98d314ea4b985e897**
 
-### What is included in this build
+### Ce qui est disponible dans cette build
 
-- A playable arena with bots.
-- Direct-IP multiplayer using a listen host and UDP port **7777**.
-- The host selects **M → Héberger**; other players enter the host's IP address and select **Rejoindre**.
-- Over the Internet, the host may need to forward UDP 7777 on their router. A virtual LAN can also be used.
+- Une arène jouable avec des bots.
+- Le multijoueur par connexion directe à une adresse IP : un joueur héberge la partie, les autres le rejoignent.
+- Le port réseau utilisé est **UDP 7777**.
+- Pour héberger : menu **M → Héberger**. Pour rejoindre : saisir l'adresse IP de l'hôte puis sélectionner **Rejoindre**.
+- Sur Internet, l'hôte peut devoir rediriger le port UDP 7777 sur son routeur. Un réseau local virtuel peut aussi être utilisé.
 
-**Not included:** Epic Online Services lobbies, invitations, EOS voice chat and public matchmaking. This download is a test prototype, not a finished game or an alpha.
+**Non inclus dans ce téléchargement :** les salons Epic Online Services, les invitations EOS, le chat vocal EOS et le matchmaking public. Cette version est un prototype de test, pas un jeu terminé ni une alpha.
 
-### What has actually been tested
+### Tests réellement effectués
 
-- The archive was extracted to a clean folder and launched without a crash.
-- Host and client were tested on the same physical PC over loopback, including two match restarts.
-- **Play between separate physical computers and play over the Internet have not been verified.**
+- L'archive a été extraite dans un dossier propre et le jeu a démarré sans crash.
+- L'hôte et le client ont été testés sur le même PC, en boucle locale, avec deux redémarrages de partie.
+- **Le jeu entre deux ordinateurs physiques distincts et le jeu sur Internet ne sont pas encore vérifiés.**
 
-For the exact test record and limitations, see the [published release notes](https://github.com/zouavi/FRAYSHIFT/releases/tag/v0.1.0-test.1) and [player notice](Tools/release/PLAYER_NOTICE.txt).
+Voir les [notes de publication](https://github.com/zouavi/FRAYSHIFT/releases/tag/v0.1.0-test.1) et la [notice destinée aux joueurs](Tools/release/PLAYER_NOTICE.txt) pour les limites détaillées.
 
-## Project status
+## État du développement
 
-**Status checked: 5 December 2026.** The table below describes the development project on `main`, not the older downloadable test build.
+**État vérifié le 5 décembre 2026.** Ce tableau décrit le projet sur la branche principale, et non la build de test plus ancienne proposée au téléchargement.
 
-| Phase | Scope | Status |
+| Phase | Objectif | État |
 |---|---|---|
-| 0 | Repository safeguards and verified baseline | Validated |
-| 1 | First playable Windows FPS loop | Validated |
-| 2 | Combat, server authority and network foundations | In progress; not validated |
-| 3 | EOS and private parties | In progress; not validated |
-| 4 | Public matchmaking and launch content | Internal prototype; not validated |
-| 5–9 | Persistent data, quality, complete PC version, Steam Deck and consoles | Not started |
+| 0 | Sécurisation du dépôt et état de référence vérifié | Validée |
+| 1 | Première boucle FPS jouable sous Windows | Validée |
+| 2 | Combat, autorité serveur et fondations réseau | En cours, non validée |
+| 3 | Epic Online Services et parties privées | En cours, non validée |
+| 4 | Matchmaking public et contenu de lancement | Prototype interne, non validé |
+| 5 à 9 | Données persistantes, qualité, version PC complète, Steam Deck et consoles | Non commencées |
 
-No phase after phase 1 is formally validated. Read the [roadmap](ROADMAP.md) for the phase sequence and [verified progress log](SUIVI_PHASES_RIXE.md) for evidence, blockers and exact test coverage.
+**Seules les phases 0 et 1 sont officiellement validées.** La phase 4 est un prototype interne : ce n'est pas un matchmaking public ouvert.
 
-## Run the project from source
+Consulter la [feuille de route](ROADMAP.md) pour l'ordre des phases et le [suivi vérifiable](SUIVI_PHASES_RIXE.md) pour les tests, les preuves et les blocages.
 
-The development project requires:
+## Ouvrir le projet pour le développer
+
+Prérequis :
 
 - Unreal Engine **5.8**.
-- Windows and Visual Studio with the C++ components required by Unreal Engine.
-- A local clone of this repository.
+- Windows et Visual Studio avec les composants C++ nécessaires à Unreal Engine.
+- Une copie locale de ce dépôt.
 
-Then open `fps.uproject` at the repository root in Unreal Editor. The project currently uses a **listen-server** model: one player hosts a session. A dedicated-server target has not been produced.
+Cloner le dépôt puis ouvrir **fps.uproject**, à la racine, dans Unreal Editor. Le modèle réseau actuel repose sur un **serveur d'écoute** : un joueur héberge la partie. Aucune cible de serveur dédié n'a encore été produite.
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) before changing the project. CI checks repository consistency and tools; a green CI result does not mean Unreal has compiled the project or that multiplayer has been tested over the Internet.
+Lire le [guide développeur](DEVELOPMENT.md) avant de modifier le projet. Une validation CI verte contrôle les fichiers et les outils du dépôt ; elle ne prouve pas qu'Unreal a compilé le jeu ni que le multijoueur fonctionne sur Internet.
 
 ## Documentation
 
-| Start here for… | Document |
+| Pour comprendre… | Document |
 |---|---|
-| Development phases and their order | [ROADMAP.md](ROADMAP.md) |
-| Verified implementation status, tests and blockers | [SUIVI_PHASES_RIXE.md](SUIVI_PHASES_RIXE.md) |
-| Developer workflow and document map | [DEVELOPMENT.md](DEVELOPMENT.md) |
-| Approved features and acceptance criteria | [spec/INDEX.md](spec/INDEX.md) |
-| Technical state observed in Unreal | [UNREAL.md](UNREAL.md) |
-| Reporting security issues | [SECURITY.md](SECURITY.md) |
-| Contributing code or documentation | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| Licence scope and third-party notices | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
+| Les phases et leur ordre | [ROADMAP.md](ROADMAP.md) |
+| L'avancement réellement testé et les blocages | [SUIVI_PHASES_RIXE.md](SUIVI_PHASES_RIXE.md) |
+| La méthode de travail et les documents développeur | [DEVELOPMENT.md](DEVELOPMENT.md) |
+| Les fonctionnalités approuvées et leurs critères | [spec/INDEX.md](spec/INDEX.md) |
+| L'état technique constaté dans Unreal | [UNREAL.md](UNREAL.md) |
+| Les contributions | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| La sécurité et les signalements de vulnérabilités | [SECURITY.md](SECURITY.md) |
+| Les licences et les contenus tiers | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
 
-Most detailed project documents are currently written in French. The short project overview above is also summarised in English.
+La plupart des documents détaillés du projet sont actuellement en français.
 
-## Repository layout
+## Organisation du dépôt
 
-- `Content/` — Unreal maps, Blueprints and assets.
-- `Source/` — C++ game module.
-- `Config/` — shared Unreal project configuration.
-- `Tools/` — validation, asset-generation and test scripts.
-- `spec/` — authoritative feature specification and decisions.
-- `.github/` — CI workflows, repository rules and issue/PR templates.
-- `.claude/` and `CLAUDE.md` — Claude Code project instructions and agent workflows.
+- **Content/** — cartes, Blueprints et assets Unreal.
+- **Source/** — module de jeu en C++.
+- **Config/** — configuration partagée du projet Unreal.
+- **Tools/** — outils de validation, de génération et de test.
+- **spec/** — spécification fonctionnelle et décisions approuvées.
+- **.github/** — validations automatiques, règles du dépôt et modèles de contributions.
+- **.claude/** et **CLAUDE.md** — instructions de travail réservées à Claude Code et aux agents.
 
-## Contributing and security
+## Contribuer et signaler un problème
 
-Bug reports and feature proposals should use the repository's issue templates. A proposal is not approval to change the project's scope or roadmap.
+Utiliser les modèles GitHub pour signaler un bug ou proposer une amélioration. Une proposition ne vaut pas approbation d'un changement de périmètre ou de calendrier.
 
-External contributions are not merged into an official release until the contributor's rights and the required written agreement have been reviewed. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+Les contributions externes ne seront intégrées à une version officielle qu'après vérification des droits et de l'accord écrit nécessaire. Lire [CONTRIBUTING.md](CONTRIBUTING.md) avant d'ouvrir une pull request.
 
-Do not publish credentials, exploitable vulnerabilities or private player data in public issues. Follow [SECURITY.md](SECURITY.md) for security reports.
+Ne jamais publier de clés, de jetons, de vulnérabilités exploitables ou de données privées dans une issue publique. Pour un problème de sécurité, suivre [SECURITY.md](SECURITY.md).
 
-## Licence
+## Licences
 
-The project is **free to play**, but that does not make every repository file open source:
+Le jeu est **gratuit pour les joueurs**, mais cela ne signifie pas que tous les fichiers du dépôt sont en open source :
 
-- Original RIXE/FRAYSHIFT software is covered by [PolyForm Noncommercial 1.0.0](LICENSE).
-- Original artwork and documentation are covered by [CC BY-NC 4.0](LICENSE-ARTWORK.md).
-- These are non-commercial, source-available terms, not OSI-approved open-source licences.
-- Unreal Engine, Epic template Examples, Fab content, plugins and other third-party material remain under their own applicable terms. The FRAYSHIFT licences do not replace those terms.
+- Le logiciel original RIXE/FRAYSHIFT relève de [PolyForm Noncommercial 1.0.0](LICENSE).
+- Les œuvres artistiques et la documentation originales relèvent de [CC BY-NC 4.0](LICENSE-ARTWORK.md).
+- Ces licences sont non commerciales et « source available » ; elles ne sont pas approuvées comme licences open source par l'OSI.
+- Unreal Engine, les exemples Epic, les contenus Fab, les plugins et les autres éléments tiers conservent leurs propres conditions.
 
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [ASSET_PROVENANCE_AUDIT.md](ASSET_PROVENANCE_AUDIT.md) and [LICENCE_DISTRIBUTION.md](LICENCE_DISTRIBUTION.md) for the documented scope and limitations. No qualified legal review has been obtained; these documents are not legal advice.
+Consulter [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [ASSET_PROVENANCE_AUDIT.md](ASSET_PROVENANCE_AUDIT.md) et [LICENCE_DISTRIBUTION.md](LICENCE_DISTRIBUTION.md) pour le périmètre documenté et ses limites. Aucune revue juridique qualifiée n'a été effectuée ; ces documents ne constituent pas un avis juridique.
 
-**Public name:** FRAYSHIFT. RIXE is the former internal code name and remains in some source paths and historical documents.
+**Nom public :** FRAYSHIFT. RIXE est l'ancien nom de code interne, encore présent dans certains chemins de fichiers et documents historiques.
