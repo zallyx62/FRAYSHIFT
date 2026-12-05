@@ -1,13 +1,14 @@
 # RIXE / FRAYSHIFT — privacy rules (draft for owner review)
 
-Status: **draft, 2 December 2026**. Phase 3 item 6 asks for privacy rules before any public test. This file describes what the game does today, based on the code. It is not legal advice. Before an official public release, the owner must review it and adapt it into a player-facing policy, for example in `Tools/release/PLAYER_NOTICE.txt`.
+Status: **draft, 2 December 2026, updated 5 December 2026**. Phase 3 item 6 asks for privacy rules before any public test. This file describes what the game does today, based on the code. It is not legal advice. Before an official public release, the owner must review it and adapt it into a player-facing policy, for example in `Tools/release/PLAYER_NOTICE.txt`.
 
 ## 1. Data the game handles
 
 | Data | Where it lives | Who can see it | Kept for |
 |---|---|---|---|
-| Display name (chosen in game, max 24 characters after server sanitising) | Saved locally; sent to the host and shown to players in the same match | Players in the match | Locally until changed; not stored by the host after the match |
-| EOS product user id (anonymous; created from a device id; no Epic account, email or real name) | Created by Epic Online Services (EOS); replicated to the players in the same match so they can block or report a stable identity | Epic (as service provider); the game code of players in the same match (never shown in the UI) | As long as the EOS user exists (Epic's terms) |
+| Display name (chosen in game, max 20 characters after server sanitising, `RixeName::MaxLength`) | Saved locally; sent to the host and shown to players in the same match | Players in the match | Locally until changed; not stored by the host after the match |
+| EOS product user id (anonymous by default; created from a device id; no email or real name) | Created by Epic Online Services (EOS); replicated to the players in the same match so they can block or report a stable identity | Epic (as service provider); the game code of players in the same match (never shown in the UI) | As long as the EOS user exists (Epic's terms) |
+| Optional Epic account (`/epic`; added 3 Dec 2026): Epic account id, display name, friends list, presence | Handled by EOS Auth, Friends, UserInfo and Presence. The Epic account is linked to the EOS product user id. A stored sign-in token is kept by the EOS SDK until `/epic off`. The preference is saved in `Saved/RixeEpic.txt` | Epic; the player's Epic friends see "RIXE : au menu" or "RIXE : en partie". While hosting, the private code is shared with Epic friends only if `/presence on` (default on, `/presence off` to stop) | Until the player signs out (`/epic off`) or removes the link in their Epic account |
 | Text chat | In memory on the host and clients (last 8 lines) | Players in the match | Not saved to disk by the game; gone when the match ends |
 | Voice chat | Streamed during the match only | Players in the match | **Never recorded** |
 | Block list | `Saved/RixeSafety/Blocked.txt` on the player's own PC (display name plus EOS id when known) | Only that PC; never sent | Until the player unblocks, or deletes the file |
