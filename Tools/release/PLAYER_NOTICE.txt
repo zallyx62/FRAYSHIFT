@@ -48,7 +48,7 @@ responsible for this game.
 
 Original FRAYSHIFT/RIXE software (C++ and Blueprint game logic): PolyForm
 Noncommercial License 1.0.0. Original FRAYSHIFT/RIXE artwork (meshes,
-materials, textures, map): CC BY-NC 4.0 - "RIXE - original work by zallyx62;
+materials, textures, map): CC BY-NC 4.0 - "FRAYSHIFT (formerly RIXE) - original work by zouavi;
 licensed under CC BY-NC 4.0." No commercial use is granted. Full texts and the
 file-by-file register: LICENSE, LICENSE-ARTWORK.md, THIRD_PARTY_NOTICES.md and
 ASSET_PROVENANCE_MANIFEST.json in the source repository.
