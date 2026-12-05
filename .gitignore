@@ -28,7 +28,8 @@ Thumbs.db
 /Content/FabPrivate/
 ASSET_PROVENANCE_COMPARISON.json
 
-# Source files of future paid cosmetic skins stay private (see COMMERCIAL_COSMETICS_PLAN_2026-12-01.md).
+# Private sources of any future paid content stay out of the public tree. Nothing is paid today (owner
+# decision of 2 Dec 2026; the former COMMERCIAL_COSMETICS_PLAN_2026-12-01.md was removed); this is only a safeguard.
 /PaidPrivate/
 /Content/PaidPrivate/
 

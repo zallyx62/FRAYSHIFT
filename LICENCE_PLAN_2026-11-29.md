@@ -4,9 +4,9 @@ Not legal advice. This records the practical plan; it grants no licence and does
 
 ## Update, 1 December 2026
 
-- The provenance step below is done. The 539 Unreal packages were compared with a pristine First Person / Arena Shooter project and classified; the owner then decided how the remaining 206 packages are licensed (`SUIVI_PHASES_RIXE.md` sections 25 and 35).
+- The provenance step below is done. The 539 Unreal packages were compared with a pristine First Person / Arena Shooter project and classified; the owner then decided how the remaining 206 packages are licensed (`SUIVI_PHASES_RIXE.md` sections 25 and 35). The manifest now covers 547 packages (`ASSET_PROVENANCE_AUDIT.md`).
 - A free noncommercial test build, `v0.1.0-test.1`, is published. This does not authorise any commercial use.
-- Commercial distribution, including paid cosmetic skins, stays blocked until a qualified legal review. The plan and the repository rules for paid cosmetics are in `COMMERCIAL_COSMETICS_PLAN_2026-12-01.md`.
+- Commercial distribution stays blocked until a qualified legal review. Owner decision of 2 Dec 2026: nothing is paid in the game, so the paid cosmetic skins plan (`COMMERCIAL_COSMETICS_PLAN_2026-12-01.md`, added 1 Dec) was removed (commit `803c1c0`); that file no longer exists.
 - The history of the repository still contains every file ever pushed. Only a private repository or an approved history rewrite changes that.
 
 ## What is already settled
@@ -14,13 +14,13 @@ Not legal advice. This records the practical plan; it grants no licence and does
 - The code licence is no longer GPL (incompatible with Unreal EULA §6(c)). RIXE original code is PolyForm Noncommercial 1.0.0; original artwork/docs are CC BY-NC 4.0.
 - No Fab asset is currently in the repository (`THIRD_PARTY_NOTICES.md`).
 
-## What is still open
+## What was still open on 29 November (historical; resolved by the update above)
 
-The public repository tracks 539 Unreal packages. The manifest classifies 251 as Epic template candidates (about 153 MB) and 213 as map external actors. Their provenance is not yet proven.
+The public repository tracked 539 Unreal packages. The manifest classified 251 as Epic template candidates (about 153 MB) and 213 as map external actors. Their provenance was not yet proven.
 
 Under the Unreal EULA, "Examples" are the content in the engine's `Samples` and `Templates` folders, and the EULA allows distributing Examples (including modified) in source form. This is why template files can stay public, **but only if each file is proven to come from Templates**. "Starter Content" and Fab/Marketplace assets do not get that permission.
 
-## Plan
+## Plan (historical: steps 1 and 2 were carried out on 1 December 2026)
 
 1. **Prove provenance (owner, about 15 minutes, on a PC with UE 5.8).**
    Create a fresh project from the First Person template with the Arena Shooter variant, then run:
