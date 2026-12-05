@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability (private report)
-    url: https://github.com/zallyx62/FRAYSHIFT/security/policy
+    url: https://github.com/zouavi/FRAYSHIFT/security/policy
     about: Never post exploits, credentials, tokens or player data in a public issue. Follow SECURITY.md.
